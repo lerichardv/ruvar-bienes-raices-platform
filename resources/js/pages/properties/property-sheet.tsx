@@ -1,5 +1,5 @@
 import { useForm } from "@inertiajs/react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,18 +11,28 @@ import {
     SheetTitle,
 } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
+import { useGalleryState } from "@/hooks/use-gallery-state";
+import { buildFormData, getXsrfToken } from "@/lib/form-data";
 import { PropertyForm } from "./property-form";
-import type { GalleryItem, PropertyFormData, PropertyItem } from "./types";
+import type { PropertyFormData, PropertyItem, PropertyProjectSummary } from "./types";
 
 interface PropertySheetProps {
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
     property: PropertyItem | null;
+    projects?: PropertyProjectSummary[];
+    defaultProjectId?: number | null;
+    lockProject?: boolean;
+    onCreated?: (property: PropertyItem) => void;
 }
 
-function buildInitialData(property: PropertyItem | null): PropertyFormData {
+function buildInitialData(
+    property: PropertyItem | null,
+    defaultProjectId: number | null = null,
+): PropertyFormData {
     if (!property) {
         return {
+            project_id: defaultProjectId !== null ? String(defaultProjectId) : "",
             name: "",
             listing_type: "sale",
             price: "",
@@ -51,6 +61,7 @@ function buildInitialData(property: PropertyItem | null): PropertyFormData {
     const coverImage = property.images.find((img) => img.is_cover) ?? property.images[0] ?? null;
 
     return {
+        project_id: property.project_id !== null ? String(property.project_id) : "",
         name: property.name,
         listing_type: property.listing_type,
         price: String(property.price),
@@ -77,156 +88,125 @@ function buildInitialData(property: PropertyItem | null): PropertyFormData {
     };
 }
 
-export function PropertySheet({ isOpen, onOpenChange, property }: PropertySheetProps) {
+export function PropertySheet({
+    isOpen,
+    onOpenChange,
+    property,
+    projects = [],
+    defaultProjectId = null,
+    lockProject = false,
+    onCreated,
+}: PropertySheetProps) {
     const isEditing = Boolean(property);
-    const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
-    const [coverUid, setCoverUid] = useState<string>("");
-    const [deletedImageIds, setDeletedImageIds] = useState<number[]>([]);
-    const nextFileUidRef = useRef(0);
-    const activeObjectUrlsRef = useRef<string[]>([]);
+    const [jsonProcessing, setJsonProcessing] = useState(false);
 
-    const { data, setData, post, transform, processing, errors, reset, clearErrors } =
-        useForm<PropertyFormData>(buildInitialData(null));
+    const {
+        galleryItems,
+        coverUid,
+        setCoverUid,
+        resetGallery,
+        handleAddFiles,
+        handleReorderGallery,
+        handleRemoveGalleryItem,
+        buildSubmissionPayload,
+    } = useGalleryState();
 
-    const revokeObjectUrls = (urls: string[]) => {
-        for (const url of urls) {
-            URL.revokeObjectURL(url);
-        }
-    };
+    const { data, setData, post, transform, processing, errors, setError, reset, clearErrors } =
+        useForm<PropertyFormData>(buildInitialData(null, defaultProjectId));
 
     useEffect(() => {
-        revokeObjectUrls(activeObjectUrlsRef.current);
-        activeObjectUrlsRef.current = [];
         clearErrors();
-
-        const initial = buildInitialData(property);
+        const initial = buildInitialData(property, defaultProjectId);
         setData(initial);
-        setDeletedImageIds([]);
+        resetGallery(property?.images ?? []);
+    }, [property, defaultProjectId, isOpen]);
 
-        if (property) {
-            const existing: GalleryItem[] = property.images.map((img) => ({
-                uid: `existing:${img.id}`,
-                kind: "existing",
-                id: img.id,
-                url: img.url,
-                name: img.original_name || `Imagen #${img.id}`,
-            }));
-            setGalleryItems(existing);
-            const cover = property.images.find((img) => img.is_cover) ?? property.images[0] ?? null;
-            setCoverUid(cover ? `existing:${cover.id}` : "");
-        } else {
-            setGalleryItems([]);
-            setCoverUid("");
-        }
+    const buildNormalizedPayload = (currentData: PropertyFormData) => {
+        const galleryPayload = buildSubmissionPayload();
+        const resolvedProjectId =
+            lockProject && defaultProjectId !== null
+                ? String(defaultProjectId)
+                : currentData.project_id || null;
 
-        return () => {
-            revokeObjectUrls(activeObjectUrlsRef.current);
-            activeObjectUrlsRef.current = [];
-        };
-    }, [property, isOpen]);
-
-    const handleAddFiles = (fileList: FileList | null) => {
-        if (!fileList || fileList.length === 0) {
-            return;
-        }
-
-        const newItems: GalleryItem[] = Array.from(fileList).map((file) => {
-            const uid = `upload:${nextFileUidRef.current++}`;
-            const url = URL.createObjectURL(file);
-            activeObjectUrlsRef.current.push(url);
-
-            return {
-                uid,
-                kind: "new",
-                file,
-                url,
-                name: file.name,
-            };
-        });
-
-        setGalleryItems((prev) => {
-            const next = [...prev, ...newItems];
-            if (!coverUid && next[0]) {
-                setCoverUid(next[0].uid);
-            }
-            return next;
-        });
-    };
-
-    const handleReorderGallery = (startIndex: number, endIndex: number) => {
-        setGalleryItems((prev) => {
-            const updated = [...prev];
-            const [moved] = updated.splice(startIndex, 1);
-            if (!moved) {
-                return prev;
-            }
-            updated.splice(endIndex, 0, moved);
-            return updated;
-        });
-    };
-
-    const handleRemoveGalleryItem = (uid: string) => {
-        const target = galleryItems.find((item) => item.uid === uid);
-
-        if (target?.kind === "existing") {
-            setDeletedImageIds((prev) => [...prev, target.id]);
-        } else if (target?.kind === "new") {
-            URL.revokeObjectURL(target.url);
-            activeObjectUrlsRef.current = activeObjectUrlsRef.current.filter(
-                (url) => url !== target.url,
-            );
-        }
-
-        const remaining = galleryItems.filter((item) => item.uid !== uid);
-        setGalleryItems(remaining);
-
-        if (coverUid === uid) {
-            setCoverUid(remaining[0]?.uid ?? "");
-        }
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        const newFiles: File[] = [];
-        const imageOrder: string[] = [];
-        const existingOrder: number[] = [];
-        let mappedCoverSelection = "";
-
-        for (const item of galleryItems) {
-            let token: string;
-
-            if (item.kind === "existing") {
-                token = `existing:${item.id}`;
-                existingOrder.push(item.id);
-            } else {
-                const uploadIndex = newFiles.length;
-                newFiles.push(item.file);
-                token = `new:${uploadIndex}`;
-            }
-
-            imageOrder.push(token);
-
-            if (item.uid === coverUid) {
-                mappedCoverSelection = token;
-            }
-        }
-
-        transform((currentData) => ({
+        return {
             ...currentData,
             ...(isEditing ? { _method: "put" } : {}),
+            project_id: resolvedProjectId,
             is_active: currentData.is_active ? "1" : "0",
             has_deal: currentData.has_deal ? "1" : "0",
             deal_price:
                 currentData.has_deal && currentData.deal_price ? currentData.deal_price : null,
             construction_area_m2: currentData.construction_area_m2 || null,
             rental_rules: currentData.listing_type === "rent" ? currentData.rental_rules : [],
-            images: newFiles,
-            deleted_image_ids: deletedImageIds,
-            existing_image_order: existingOrder,
-            image_order: imageOrder,
-            cover_selection: mappedCoverSelection,
-        }));
+            ...galleryPayload,
+        };
+    };
+
+    const handleEmbeddedJsonCreate = async () => {
+        if (!onCreated) {
+            return;
+        }
+
+        clearErrors();
+        setJsonProcessing(true);
+
+        try {
+            const payload = buildNormalizedPayload(data);
+            const formData = buildFormData(payload);
+
+            const response = await fetch("/propiedades", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-XSRF-TOKEN": getXsrfToken(),
+                },
+                body: formData,
+            });
+
+            if (response.status === 422) {
+                const body = (await response.json()) as {
+                    errors?: Record<string, string[]>;
+                };
+                if (body.errors) {
+                    for (const [field, messages] of Object.entries(body.errors)) {
+                        if (messages[0]) {
+                            setError(field as keyof PropertyFormData, messages[0]);
+                        }
+                    }
+                }
+                toast.error("Revisa los campos del formulario antes de guardar.");
+                return;
+            }
+
+            if (!response.ok) {
+                toast.error("No se pudo crear la propiedad. Intenta nuevamente.");
+                return;
+            }
+
+            const body = (await response.json()) as { property: PropertyItem };
+            toast.success("Propiedad creada y agregada al proyecto.");
+            onCreated(body.property);
+            onOpenChange(false);
+            reset();
+        } catch {
+            toast.error("Error de conexión al guardar la propiedad.");
+        } finally {
+            setJsonProcessing(false);
+        }
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!isEditing && onCreated) {
+            void handleEmbeddedJsonCreate();
+            return;
+        }
+
+        transform((currentData) => buildNormalizedPayload(currentData));
 
         const targetUrl = isEditing && property ? `/propiedades/${property.id}` : "/propiedades";
 
@@ -247,6 +227,8 @@ export function PropertySheet({ isOpen, onOpenChange, property }: PropertySheetP
             },
         });
     };
+
+    const isSubmitting = processing || jsonProcessing;
 
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -271,6 +253,8 @@ export function PropertySheet({ isOpen, onOpenChange, property }: PropertySheetP
                         data={data}
                         setData={setData}
                         errors={errors as Partial<Record<string, string>>}
+                        projects={projects}
+                        lockedProjectId={lockProject ? defaultProjectId : null}
                         galleryItems={galleryItems}
                         coverUid={coverUid}
                         onAddFiles={handleAddFiles}
@@ -293,10 +277,10 @@ export function PropertySheet({ isOpen, onOpenChange, property }: PropertySheetP
                     <Button
                         type="submit"
                         form="property-sheet-form"
-                        disabled={processing}
+                        disabled={isSubmitting}
                         className="rounded-xl bg-[#0b1a30] px-6 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#15233c] cursor-pointer"
                     >
-                        {processing && <Spinner className="mr-2" />}
+                        {isSubmitting && <Spinner className="mr-2" />}
                         {isEditing ? "Guardar Cambios" : "Crear Propiedad"}
                     </Button>
                 </SheetFooter>

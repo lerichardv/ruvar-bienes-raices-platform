@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int|null $project_id
  * @property string $name
  * @property string $slug
  * @property PropertyListingType $listing_type
@@ -50,6 +51,7 @@ class Property extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'project_id',
         'name',
         'slug',
         'listing_type',
@@ -95,6 +97,16 @@ class Property extends Model
             'rental_rules' => 'array',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Get the project this property belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class)->withTrashed();
     }
 
     /**

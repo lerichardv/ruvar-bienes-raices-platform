@@ -28,6 +28,10 @@ final class PropertyPresenter
 
         return [
             'id' => $property->id,
+            'project_id' => $property->project_id,
+            'project' => $property->relationLoaded('project') && $property->project !== null
+                ? ProjectPresenter::toOption($property->project)
+                : null,
             'name' => $property->name,
             'slug' => $property->slug,
             'listing_type' => $property->listing_type->value,

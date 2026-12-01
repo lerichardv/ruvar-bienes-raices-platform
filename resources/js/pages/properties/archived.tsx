@@ -5,6 +5,7 @@ import {
     ArrowLeft,
     Building2,
     Eye,
+    FolderKanban,
     Info,
     RotateCcw,
     Search,
@@ -150,6 +151,7 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                 <tr className="border-b border-slate-200/80 bg-slate-50/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-slate-900/40">
                                     <th className="py-4 pl-6 pr-3">IMAGEN</th>
                                     <th className="px-4 py-4">PROPIEDAD</th>
+                                    <th className="px-4 py-4">PROYECTO</th>
                                     <th className="px-4 py-4">TIPO</th>
                                     <th className="px-4 py-4">PRECIO</th>
                                     <th className="px-4 py-4">ARCHIVADA</th>
@@ -160,7 +162,7 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                 {filteredProperties.length === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan={6}
+                                            colSpan={7}
                                             className="py-12 text-center text-slate-400"
                                         >
                                             <div className="flex flex-col items-center gap-2">
@@ -205,6 +207,21 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                                         {property.bathrooms} baños
                                                     </span>
                                                 </div>
+                                            </td>
+
+                                            <td className="px-4 py-4">
+                                                {property.project ? (
+                                                    <span className="inline-flex max-w-44 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                                        <FolderKanban className="size-3.5 shrink-0 text-slate-400" />
+                                                        <span className="truncate">
+                                                            {property.project.name}
+                                                        </span>
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-slate-400">
+                                                        Sin proyecto
+                                                    </span>
+                                                )}
                                             </td>
 
                                             <td className="px-4 py-4">

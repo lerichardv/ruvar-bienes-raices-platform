@@ -26,7 +26,7 @@ class ArchivedPropertyController extends Controller
         $search = trim((string) $request->input('search', ''));
 
         $properties = Property::onlyTrashed()
-            ->with('images')
+            ->with(['images', 'project.images'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where('name', 'like', "%{$search}%");
             })

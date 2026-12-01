@@ -24,6 +24,7 @@ trait PropertyValidationRules
         $sourceUnit = $this->input('area_source_unit');
 
         return [
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'name' => ['required', 'string', 'max:255'],
             'listing_type' => ['required', Rule::enum(PropertyListingType::class)],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
@@ -99,6 +100,7 @@ trait PropertyValidationRules
     protected function propertyValidationMessages(): array
     {
         return [
+            'project_id.exists' => 'El proyecto seleccionado no existe.',
             'name.required' => 'El nombre de la propiedad es obligatorio.',
             'listing_type.required' => 'Selecciona si la propiedad es para venta o alquiler.',
             'price.required' => 'El precio de la propiedad es obligatorio.',

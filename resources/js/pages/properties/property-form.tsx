@@ -4,6 +4,7 @@ import {
     Building2,
     Car,
     DollarSign,
+    FolderKanban,
     Layers,
     Minus,
     Plus,
@@ -15,6 +16,13 @@ import {
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { PropertyGalleryField } from "./property-gallery-field";
 import { TagListEditor } from "./tag-list-editor";
@@ -22,6 +30,7 @@ import {
     formatPropertyPrice,
     type GalleryItem,
     type PropertyFormData,
+    type PropertyProjectSummary,
     type PropertyTagItem,
     SQUARE_METERS_PER_VARA,
 } from "./types";
@@ -31,6 +40,8 @@ interface PropertyFormProps {
     data: PropertyFormData;
     setData: <K extends keyof PropertyFormData>(key: K, value: PropertyFormData[K]) => void;
     errors: Partial<Record<string, string>>;
+    projects?: PropertyProjectSummary[];
+    lockedProjectId?: number | null;
     galleryItems: GalleryItem[];
     coverUid: string;
     onAddFiles: (files: FileList | null) => void;
@@ -64,6 +75,8 @@ export function PropertyForm({
     data,
     setData,
     errors,
+    projects = [],
+    lockedProjectId = null,
     galleryItems,
     coverUid,
     onAddFiles,
@@ -205,6 +218,55 @@ export function PropertyForm({
                         )}
                     </div>
                 </div>
+
+                {(projects.length > 0 || lockedProjectId !== null) && (
+                    <div className="space-y-1.5 border-t border-slate-200/70 pt-3.5 dark:border-white/10">
+                        <Label
+                            htmlFor="property-project"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            <FolderKanban className="size-3.5 text-slate-400" />
+                            <span>Proyecto Asignado (Opcional)</span>
+                        </Label>
+                        <Select
+                            value={
+                                lockedProjectId !== null
+                                    ? String(lockedProjectId)
+                                    : data.project_id || "none"
+                            }
+                            onValueChange={(value) =>
+                                setData("project_id", value === "none" ? "" : value)
+                            }
+                            disabled={lockedProjectId !== null}
+                        >
+                            <SelectTrigger
+                                id="property-project"
+                                className="w-full rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
+                            >
+                                <SelectValue placeholder="Sin proyecto asignado" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl border-slate-200 bg-white dark:border-slate-700 dark:bg-[#0d1627]">
+                                <SelectItem value="none" className="text-xs">
+                                    Sin proyecto asignado
+                                </SelectItem>
+                                {projects.map((project) => (
+                                    <SelectItem
+                                        key={project.id}
+                                        value={String(project.id)}
+                                        className="text-xs"
+                                    >
+                                        {project.name} — {project.location}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {errors.project_id && (
+                            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                                {errors.project_id}
+                            </p>
+                        )}
+                    </div>
+                )}
             </section>
 
             {/* Sección 2: Precio y Moneda */}

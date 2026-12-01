@@ -38,6 +38,7 @@ class PropertyAuthorizationTest extends TestCase
         $this->actingAs($user)->get(route('properties.archived'))->assertForbidden();
         $this->actingAs($user)->post(route('properties.store'), $this->validPayload())->assertForbidden();
         $this->actingAs($user)->put(route('properties.update', $property), $this->validPayload())->assertForbidden();
+        $this->actingAs($user)->patch(route('properties.assign-project', $property), ['project_id' => null])->assertForbidden();
         $this->actingAs($user)->patch(route('properties.toggle-status', $property))->assertForbidden();
         $this->actingAs($user)->delete(route('properties.destroy', $property))->assertForbidden();
         $this->actingAs($user)->post(route('properties.restore', $archivedProperty))->assertForbidden();
@@ -66,6 +67,7 @@ class PropertyAuthorizationTest extends TestCase
 
         $this->actingAs($asesor)->post(route('properties.store'), $this->validPayload())->assertForbidden();
         $this->actingAs($asesor)->put(route('properties.update', $property), $this->validPayload())->assertForbidden();
+        $this->actingAs($asesor)->patch(route('properties.assign-project', $property), ['project_id' => null])->assertForbidden();
         $this->actingAs($asesor)->patch(route('properties.toggle-status', $property))->assertForbidden();
         $this->actingAs($asesor)->delete(route('properties.destroy', $property))->assertForbidden();
         $this->actingAs($asesor)->post(route('properties.restore', $archivedProperty))->assertForbidden();

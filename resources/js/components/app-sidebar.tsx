@@ -1,5 +1,13 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Building2, ChevronDown, LayoutGrid, ShieldCheck, User, Users } from "lucide-react";
+import {
+    Building2,
+    ChevronDown,
+    FolderKanban,
+    LayoutGrid,
+    ShieldCheck,
+    User,
+    Users,
+} from "lucide-react";
 import { useState } from "react";
 import {
     Sidebar,
@@ -17,8 +25,10 @@ export function AppSidebar() {
     const { state } = useSidebar();
     const user = auth?.user;
     const isCollapsed = state === "collapsed";
+    const canViewProjects = auth?.permissions?.proyectos?.view ?? false;
     const canViewProperties = auth?.permissions?.propiedades?.view ?? false;
 
+    const isProjectsActive = url.startsWith("/proyectos");
     const isPropertiesActive = url.startsWith("/propiedades");
     const isUsersActive = url.startsWith("/usuarios") || url.startsWith("/roles");
     const [usersOpen, setUsersOpen] = useState(true);
@@ -72,6 +82,21 @@ export function AppSidebar() {
                         {!isCollapsed && <span>Resumen</span>}
                     </Link>
 
+                    {/* Proyectos */}
+                    {canViewProjects && (
+                        <Link
+                            href="/proyectos"
+                            className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${
+                                isProjectsActive
+                                    ? "border border-slate-700/60 bg-[#131f37] font-medium text-white shadow-sm"
+                                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                            }`}
+                        >
+                            <FolderKanban className="size-4 shrink-0" />
+                            {!isCollapsed && <span>Proyectos</span>}
+                        </Link>
+                    )}
+
                     {/* Propiedades */}
                     {canViewProperties && (
                         <Link
@@ -87,7 +112,7 @@ export function AppSidebar() {
                         </Link>
                     )}
 
-                    {/* Opciones temporalmente ocultas: Proyectos, Artículos */}
+                    {/* Opción temporalmente oculta: Artículos */}
 
                     {/* Usuarios (Collapsible group) */}
                     <div className="pt-1">

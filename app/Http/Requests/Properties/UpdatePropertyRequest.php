@@ -32,7 +32,13 @@ class UpdatePropertyRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $rawProjectId = $this->input('project_id');
+        $projectId = is_scalar($rawProjectId) && trim((string) $rawProjectId) !== '' && $rawProjectId !== 'none'
+            ? $rawProjectId
+            : null;
+
         $this->merge([
+            'project_id' => $projectId,
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : false,
             'has_deal' => $this->has('has_deal') ? $this->boolean('has_deal') : false,
             'amenities' => $this->input('amenities', []),

@@ -5,7 +5,9 @@ import {
     CalendarClock,
     Car,
     CheckCircle2,
+    FolderKanban,
     Layers,
+    MapPin,
     Pencil,
     Ruler,
     ScrollText,
@@ -87,6 +89,13 @@ export function PropertyDetailSheet({
                                             Archivada
                                         </span>
                                     )}
+
+                                    {property.project && (
+                                        <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-[#0b1a30] dark:bg-slate-800 dark:text-slate-200">
+                                            <FolderKanban className="size-3" />
+                                            <span>{property.project.name}</span>
+                                        </span>
+                                    )}
                                 </div>
 
                                 <SheetTitle className="mt-2 text-xl font-black uppercase tracking-tight text-[#0b1a30] dark:text-white">
@@ -94,7 +103,16 @@ export function PropertyDetailSheet({
                                 </SheetTitle>
 
                                 <SheetDescription asChild>
-                                    <div className="pt-1">
+                                    <div className="space-y-1.5 pt-1">
+                                        {property.project && (
+                                            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                <MapPin className="size-3.5 text-slate-400" />
+                                                <span>
+                                                    Proyecto: {property.project.name} (
+                                                    {property.project.location})
+                                                </span>
+                                            </div>
+                                        )}
                                         <PropertyPrice
                                             price={property.price}
                                             currency={property.currency}

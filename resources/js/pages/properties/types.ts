@@ -1,10 +1,21 @@
+import type { GalleryItem } from "@/components/image-gallery-field";
+import type { TagItem } from "@/components/tag-list-editor";
+
 export type PropertyListingType = "sale" | "rent";
 export type PropertyCurrency = "USD" | "HNL";
 export type AreaUnit = "v2" | "m2";
 
-export interface PropertyTagItem {
-    label: string;
-    icon: string | null;
+export type PropertyTagItem = TagItem;
+export type { GalleryItem };
+
+export interface PropertyProjectSummary {
+    id: number;
+    name: string;
+    slug: string;
+    location: string;
+    is_active: boolean;
+    is_archived?: boolean;
+    cover_image_url: string | null;
 }
 
 export interface PropertyImageItem {
@@ -15,24 +26,10 @@ export interface PropertyImageItem {
     is_cover: boolean;
 }
 
-export type GalleryItem =
-    | {
-          uid: string;
-          kind: "existing";
-          id: number;
-          url: string;
-          name: string;
-      }
-    | {
-          uid: string;
-          kind: "new";
-          file: File;
-          url: string;
-          name: string;
-      };
-
 export interface PropertyItem {
     id: number;
+    project_id: number | null;
+    project: PropertyProjectSummary | null;
     name: string;
     slug: string;
     listing_type: PropertyListingType;
@@ -73,9 +70,11 @@ export interface PropertyFilters {
     listing_type: string;
     status: string;
     currency: string;
+    project_id?: string;
 }
 
 export interface PropertyFormData {
+    project_id: string;
     name: string;
     listing_type: PropertyListingType;
     price: string;

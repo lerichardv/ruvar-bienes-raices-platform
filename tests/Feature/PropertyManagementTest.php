@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\PropertyAreaConverter;
@@ -454,5 +455,56 @@ class PropertyManagementTest extends TestCase
         ]);
 
         $invalidResponse->assertSessionHasErrors(['amenities.0.icon']);
+    }
+
+    public function test_property_can_be_assigned_and_unassigned_to_a_project_via_sheet_endpoint(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create(['name' => 'Torre Ruvar']);
+        $property = Property::factory()->create(['project_id' => null]);
+
+        $this->actingAs($admin)
+            ->patch(route('properties.assign-project', $property), [
+                'project_id' => $project->id,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame($project->id, $property->fresh()?->project_id);
+
+        $this->actingAs($admin)
+            ->patch(route('properties.assign-project', $property), [
+                'project_id' => null,
+            ])
+            ->assertRedirect();
+
+        $this->assertNull($property->fresh()?->project_id);
+    }
+
+    public function test_property_can_be_created_with_a_project_id(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create();
+
+        $response = $this->actingAs($admin)->post(route('properties.store'), [
+            'project_id' => $project->id,
+            'name' => 'Residencia Asignada',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '290000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '350',
+            'bedrooms' => 3,
+            'bathrooms' => 2.5,
+            'floors' => 2,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ]);
+
+        $response->assertRedirect(route('properties.index'));
+
+        $property = Property::where('name', 'Residencia Asignada')->firstOrFail();
+        $this->assertSame($project->id, $property->project_id);
     }
 }

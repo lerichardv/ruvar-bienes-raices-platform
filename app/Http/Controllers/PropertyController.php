@@ -9,9 +9,12 @@ use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
 use App\Http\Requests\Properties\StorePropertyRequest;
 use App\Http\Requests\Properties\UpdatePropertyRequest;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\ProjectPresenter;
 use App\Support\PropertyPresenter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -32,9 +35,10 @@ class PropertyController extends Controller
         $listingType = (string) $request->input('listing_type', 'all');
         $status = (string) $request->input('status', 'all');
         $currency = (string) $request->input('currency', 'all');
+        $projectFilter = (string) $request->input('project_id', 'all');
 
         $properties = Property::query()
-            ->with('images')
+            ->with(['images', 'project.images'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where('name', 'like', "%{$search}%");
             })
@@ -47,9 +51,23 @@ class PropertyController extends Controller
             ->when(in_array($currency, [PropertyCurrency::Usd->value, PropertyCurrency::Hnl->value], true), function ($query) use ($currency): void {
                 $query->where('currency', $currency);
             })
+            ->when($projectFilter === 'none', function ($query): void {
+                $query->whereNull('project_id');
+            })
+            ->when(ctype_digit($projectFilter) && (int) $projectFilter > 0, function ($query) use ($projectFilter): void {
+                $query->where('project_id', (int) $projectFilter);
+            })
             ->latest('id')
             ->get()
             ->map(fn (Property $property): array => PropertyPresenter::toArray($property))
+            ->values()
+            ->all();
+
+        $projects = Project::query()
+            ->with('images')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Project $project): array => ProjectPresenter::toOption($project))
             ->values()
             ->all();
 
@@ -68,12 +86,14 @@ class PropertyController extends Controller
 
         return Inertia::render('properties/index', [
             'properties' => $properties,
+            'projects' => $projects,
             'stats' => $stats,
             'filters' => [
                 'search' => $search,
                 'listing_type' => $listingType,
                 'status' => $status,
                 'currency' => $currency,
+                'project_id' => $projectFilter,
             ],
             'can' => [
                 'manage' => $user?->hasPermission('propiedades', 'manage') ?? false,
@@ -84,7 +104,7 @@ class PropertyController extends Controller
     /**
      * Store a newly created property.
      */
-    public function store(StorePropertyRequest $request, SavePropertyAction $action): RedirectResponse
+    public function store(StorePropertyRequest $request, SavePropertyAction $action): RedirectResponse|JsonResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -94,11 +114,18 @@ class PropertyController extends Controller
             ? array_values($rawImages)
             : ($rawImages !== null ? [$rawImages] : []);
 
-        $action->execute(
+        $property = $action->execute(
             validated: $request->validated(),
             newImages: $uploadedImages,
             actor: $actor,
         );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Propiedad creada exitosamente.',
+                'property' => PropertyPresenter::toArray($property),
+            ], 201);
+        }
 
         return redirect()->route('properties.index')
             ->with('success', 'Propiedad creada exitosamente.');
@@ -126,6 +153,40 @@ class PropertyController extends Controller
 
         return redirect()->route('properties.index')
             ->with('success', 'Propiedad actualizada exitosamente.');
+    }
+
+    /**
+     * Assign or unassign the project for a property.
+     */
+    public function assignProject(Request $request, Property $property): RedirectResponse
+    {
+        Gate::authorize('update', $property);
+
+        $rawProjectId = $request->input('project_id');
+        $normalizedProjectId = is_scalar($rawProjectId) && trim((string) $rawProjectId) !== '' && $rawProjectId !== 'none'
+            ? (int) $rawProjectId
+            : null;
+
+        $request->merge(['project_id' => $normalizedProjectId]);
+
+        $validated = $request->validate([
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+        ], [
+            'project_id.exists' => 'El proyecto seleccionado no existe.',
+        ]);
+
+        /** @var User|null $actor */
+        $actor = $request->user();
+
+        $property->project_id = $validated['project_id'];
+        $property->updated_by = $actor?->id;
+        $property->save();
+
+        $message = $property->project_id !== null
+            ? 'Propiedad asignada al proyecto correctamente.'
+            : 'Propiedad desvinculada del proyecto correctamente.';
+
+        return redirect()->back()->with('success', $message);
     }
 
     /**

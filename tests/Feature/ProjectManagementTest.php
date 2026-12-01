@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\PropertyCurrency;
+use App\Enums\PropertyListingType;
+use App\Models\Project;
+use App\Models\Property;
+use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class ProjectManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleAndPermissionSeeder::class);
+    }
+
+    public function test_projects_screen_can_be_rendered(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create();
+        Property::factory()->count(2)->create(['project_id' => $project->id]);
+        Property::factory()->create(['project_id' => null]);
+
+        $response = $this->actingAs($admin)->get(route('projects.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('projects/index')
+            ->has('projects', 1)
+            ->has('availableProperties', 3)
+            ->where('stats.total', 1)
+            ->where('stats.assigned_properties', 2)
+            ->where('stats.unassigned_properties', 1)
+            ->where('can.manage', true)
+            ->where('can.manage_properties', true)
+        );
+    }
+
+    public function test_project_can_be_created_with_gallery_amenities_and_assigned_properties(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $propA = Property::factory()->create(['project_id' => null]);
+        $propB = Property::factory()->create(['project_id' => null]);
+
+        $response = $this->actingAs($admin)->post(route('projects.store'), [
+            'name' => 'Residencial Monte Real',
+            'location' => 'Lomas del Guijarro, Tegucigalpa',
+            'description' => 'Proyecto exclusivo con seguridad y casa club.',
+            'is_active' => true,
+            'amenities' => [
+                ['label' => 'Seguridad 24/7', 'icon' => 'ShieldCheck'],
+                ['label' => 'Casa Club', 'icon' => 'Building2'],
+                ['label' => 'Sendero Ecológico', 'icon' => 'Compass'],
+            ],
+            'property_ids' => [$propA->id, $propB->id],
+            'images' => [
+                UploadedFile::fake()->image('cover.jpg'),
+                UploadedFile::fake()->image('amenities.jpg'),
+            ],
+            'cover_selection' => 'new:1',
+        ]);
+
+        $response->assertRedirect(route('projects.index'));
+
+        $project = Project::where('name', 'Residencial Monte Real')->firstOrFail();
+        $this->assertSame('Lomas del Guijarro, Tegucigalpa', $project->location);
+        $this->assertCount(3, $project->amenities);
+        $this->assertCount(2, $project->images);
+
+        $cover = $project->images()->where('is_cover', true)->firstOrFail();
+        $this->assertSame('amenities.jpg', $cover->original_name);
+        Storage::disk('public')->assertExists($cover->path);
+
+        $this->assertSame($project->id, $propA->fresh()?->project_id);
+        $this->assertSame($project->id, $propB->fresh()?->project_id);
+    }
+
+    public function test_project_can_be_updated_and_reassigned_properties(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create(['name' => 'Proyecto Original']);
+        $oldImage = $project->images()->create([
+            'disk' => 'public',
+            'path' => (string) UploadedFile::fake()->image('old.jpg')->store("projects/{$project->id}", 'public'),
+            'original_name' => 'old.jpg',
+            'sort_order' => 0,
+            'is_cover' => true,
+        ]);
+
+        $propKeep = Property::factory()->create(['project_id' => $project->id]);
+        $propRemove = Property::factory()->create(['project_id' => $project->id]);
+        $propAdd = Property::factory()->create(['project_id' => null]);
+
+        $response = $this->actingAs($admin)->put(route('projects.update', $project), [
+            'name' => 'Proyecto Renovado',
+            'location' => 'Colonia Palmira, Tegucigalpa',
+            'description' => 'Descripción actualizada.',
+            'is_active' => false,
+            'amenities' => [
+                ['label' => 'Gimnasio', 'icon' => 'Dumbbell'],
+                ['label' => 'Pet Park', 'icon' => 'PawPrint'],
+            ],
+            'property_ids' => [$propKeep->id, $propAdd->id],
+            'deleted_image_ids' => [$oldImage->id],
+            'images' => [UploadedFile::fake()->image('new.jpg')],
+            'image_order' => ['new:0'],
+            'cover_selection' => 'new:0',
+        ]);
+
+        $response->assertRedirect(route('projects.index'));
+
+        $project->refresh();
+        $this->assertSame('Proyecto Renovado', $project->name);
+        $this->assertFalse($project->is_active);
+        $this->assertCount(1, $project->images);
+        $this->assertDatabaseMissing('project_images', ['id' => $oldImage->id]);
+
+        $this->assertSame($project->id, $propKeep->fresh()?->project_id);
+        $this->assertSame($project->id, $propAdd->fresh()?->project_id);
+        $this->assertNull($propRemove->fresh()?->project_id);
+    }
+
+    public function test_project_properties_can_be_synced_from_sheet_endpoint(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create();
+        $otherProject = Project::factory()->create();
+        $prop1 = Property::factory()->create(['project_id' => $project->id]);
+        $prop2 = Property::factory()->create(['project_id' => null]);
+        $propInOther = Property::factory()->create(['project_id' => $otherProject->id]);
+
+        $response = $this->actingAs($admin)->patch(route('projects.sync-properties', $project), [
+            'property_ids' => [$prop2->id, $propInOther->id],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertNull($prop1->fresh()?->project_id);
+        $this->assertSame($project->id, $prop2->fresh()?->project_id);
+        $this->assertSame($otherProject->id, $propInOther->fresh()?->project_id);
+    }
+
+    public function test_project_status_can_be_toggled_and_archived(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create(['is_active' => true]);
+
+        $this->actingAs($admin)
+            ->patch(route('projects.toggle-status', $project))
+            ->assertRedirect();
+        $this->assertFalse($project->fresh()?->is_active);
+
+        $this->actingAs($admin)
+            ->delete(route('projects.destroy', $project))
+            ->assertRedirect(route('projects.index'));
+        $this->assertSoftDeleted('projects', ['id' => $project->id]);
+    }
+
+    public function test_property_can_be_created_as_json_for_embedded_project_flow(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create();
+
+        $response = $this->actingAs($admin)->postJson(route('properties.store'), [
+            'project_id' => $project->id,
+            'name' => 'Casa Modelo A',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '320000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '450',
+            'bedrooms' => 3,
+            'bathrooms' => 2.5,
+            'floors' => 2,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [['label' => 'Terraza', 'icon' => 'Sun']],
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('property.name', 'Casa Modelo A')
+            ->assertJsonPath('property.project_id', $project->id);
+    }
+}
