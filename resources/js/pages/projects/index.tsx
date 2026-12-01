@@ -10,11 +10,9 @@ import {
     Pencil,
     Plus,
     Search,
-    Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { LucideIconByName } from "@/components/lucide-icon-picker";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -297,7 +295,6 @@ export default function ProjectsIndex({
                                     <th className="px-4 py-4">PROYECTO</th>
                                     <th className="px-4 py-4">UBICACIÓN</th>
                                     <th className="px-4 py-4">PROPIEDADES</th>
-                                    <th className="px-4 py-4">AMENIDADES</th>
                                     <th className="px-4 py-4">ESTADO</th>
                                     <th className="px-4 py-4">FECHAS</th>
                                     <th className="py-4 pl-4 pr-6 text-right">ACCIONES</th>
@@ -307,243 +304,196 @@ export default function ProjectsIndex({
                                 {paginatedProjects.length === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan={8}
+                                            colSpan={7}
                                             className="py-12 text-center text-slate-400"
                                         >
                                             No se encontraron proyectos coincidentes.
                                         </td>
                                     </tr>
                                 ) : (
-                                    paginatedProjects.map((project) => {
-                                        const previewAmenities = project.amenities.slice(0, 2);
-                                        const extraCount = Math.max(
-                                            0,
-                                            project.amenities.length - 2,
-                                        );
-
-                                        return (
-                                            <tr
-                                                key={project.id}
-                                                className="group transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                                            >
-                                                {/* Imagen */}
-                                                <td className="py-4 pl-6 pr-3">
-                                                    <div className="size-14 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-slate-800">
-                                                        {project.cover_image_url ? (
-                                                            <img
-                                                                src={project.cover_image_url}
-                                                                alt={project.name}
-                                                                className="size-full object-cover transition-transform duration-200 group-hover:scale-105"
-                                                            />
-                                                        ) : (
-                                                            <div className="flex size-full items-center justify-center text-slate-400">
-                                                                <FolderKanban className="size-5" />
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </td>
-
-                                                {/* Proyecto */}
-                                                <td className="max-w-xs px-4 py-4">
-                                                    <div className="flex flex-col gap-0.5">
-                                                        <span className="font-bold text-slate-900 dark:text-white">
-                                                            {project.name}
-                                                        </span>
-                                                        <span className="line-clamp-2 text-[11px] text-slate-500 dark:text-slate-400">
-                                                            {project.description ||
-                                                                "Sin descripción registrada."}
-                                                        </span>
-                                                    </div>
-                                                </td>
-
-                                                {/* Ubicación */}
-                                                <td className="px-4 py-4">
-                                                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-                                                        <MapPin className="size-3.5 shrink-0 text-slate-400" />
-                                                        <span className="max-w-44 truncate">
-                                                            {project.location}
-                                                        </span>
-                                                    </div>
-                                                </td>
-
-                                                {/* Propiedades */}
-                                                <td className="px-4 py-4">
-                                                    {can.manage ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setAssigningProject(project)
-                                                            }
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#0b1a30] transition-colors hover:border-[#0b1a30]/30 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-                                                            title="Asignar o gestionar propiedades"
-                                                        >
-                                                            <Building2 className="size-3.5 text-slate-500" />
-                                                            <span className="tabular-nums">
-                                                                {project.properties_count}
-                                                            </span>
-                                                            <span>
-                                                                {project.properties_count === 1
-                                                                    ? "propiedad"
-                                                                    : "propiedades"}
-                                                            </span>
-                                                        </button>
+                                    paginatedProjects.map((project) => (
+                                        <tr
+                                            key={project.id}
+                                            className="group transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                                        >
+                                            {/* Imagen */}
+                                            <td className="py-4 pl-6 pr-3">
+                                                <div className="size-14 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-slate-800">
+                                                    {project.cover_image_url ? (
+                                                        <img
+                                                            src={project.cover_image_url}
+                                                            alt={project.name}
+                                                            className="size-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                                        />
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                                            <Building2 className="size-3.5 text-slate-400" />
-                                                            {project.properties_count}{" "}
+                                                        <div className="flex size-full items-center justify-center text-slate-400">
+                                                            <FolderKanban className="size-5" />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </td>
+
+                                            {/* Proyecto */}
+                                            <td className="max-w-xs px-4 py-4">
+                                                <div className="flex flex-col gap-0.5">
+                                                    <span className="font-bold text-slate-900 dark:text-white">
+                                                        {project.name}
+                                                    </span>
+                                                    <span className="line-clamp-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                                        {project.description ||
+                                                            "Sin descripción registrada."}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            {/* Ubicación */}
+                                            <td className="px-4 py-4">
+                                                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                    <MapPin className="size-3.5 shrink-0 text-slate-400" />
+                                                    <span className="max-w-44 truncate">
+                                                        {project.location}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            {/* Propiedades */}
+                                            <td className="px-4 py-4">
+                                                {can.manage ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setAssigningProject(project)}
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#0b1a30] transition-colors hover:border-[#0b1a30]/30 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                                                        title="Asignar o gestionar propiedades"
+                                                    >
+                                                        <Building2 className="size-3.5 text-slate-500" />
+                                                        <span className="tabular-nums">
+                                                            {project.properties_count}
+                                                        </span>
+                                                        <span>
                                                             {project.properties_count === 1
                                                                 ? "propiedad"
                                                                 : "propiedades"}
                                                         </span>
-                                                    )}
-                                                </td>
+                                                    </button>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                        <Building2 className="size-3.5 text-slate-400" />
+                                                        {project.properties_count}{" "}
+                                                        {project.properties_count === 1
+                                                            ? "propiedad"
+                                                            : "propiedades"}
+                                                    </span>
+                                                )}
+                                            </td>
 
-                                                {/* Amenidades */}
-                                                <td className="px-4 py-4">
-                                                    {project.amenities.length === 0 ? (
-                                                        <span className="text-xs text-slate-400">
-                                                            Sin amenidades
-                                                        </span>
-                                                    ) : (
-                                                        <div className="flex flex-wrap items-center gap-1">
-                                                            {previewAmenities.map((item, idx) => (
-                                                                <span
-                                                                    key={`${item.label}-${idx}`}
-                                                                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                                                >
-                                                                    {item.icon ? (
-                                                                        <LucideIconByName
-                                                                            name={item.icon}
-                                                                            className="size-3 text-slate-500"
-                                                                        />
-                                                                    ) : (
-                                                                        <Sparkles className="size-3 text-slate-400" />
-                                                                    )}
-                                                                    <span>{item.label}</span>
-                                                                </span>
-                                                            ))}
-                                                            {extraCount > 0 && (
-                                                                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                                                    +{extraCount}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </td>
-
-                                                {/* Estado */}
-                                                <td className="px-4 py-4">
-                                                    {can.manage ? (
-                                                        <div className="flex items-center gap-2">
-                                                            <Switch
-                                                                checked={project.is_active}
-                                                                disabled={togglingId === project.id}
-                                                                onCheckedChange={() =>
-                                                                    handleToggleStatus(project)
-                                                                }
-                                                                title={
-                                                                    project.is_active
-                                                                        ? "Desactivar proyecto"
-                                                                        : "Activar proyecto"
-                                                                }
-                                                            />
-                                                            <span
-                                                                className={`text-xs font-semibold ${
-                                                                    project.is_active
-                                                                        ? "text-emerald-600 dark:text-emerald-400"
-                                                                        : "text-slate-400"
-                                                                }`}
-                                                            >
-                                                                {project.is_active
-                                                                    ? "Activo"
-                                                                    : "Inactivo"}
-                                                            </span>
-                                                        </div>
-                                                    ) : (
+                                            {/* Estado */}
+                                            <td className="px-4 py-4">
+                                                {can.manage ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <Switch
+                                                            checked={project.is_active}
+                                                            disabled={togglingId === project.id}
+                                                            onCheckedChange={() =>
+                                                                handleToggleStatus(project)
+                                                            }
+                                                            title={
+                                                                project.is_active
+                                                                    ? "Desactivar proyecto"
+                                                                    : "Activar proyecto"
+                                                            }
+                                                        />
                                                         <span
-                                                            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                                                            className={`text-xs font-semibold ${
                                                                 project.is_active
                                                                     ? "text-emerald-600 dark:text-emerald-400"
                                                                     : "text-slate-400"
                                                             }`}
                                                         >
-                                                            <span
-                                                                className={`size-1.5 rounded-full ${
-                                                                    project.is_active
-                                                                        ? "bg-emerald-500"
-                                                                        : "bg-slate-400"
-                                                                }`}
-                                                            />
                                                             {project.is_active
                                                                 ? "Activo"
                                                                 : "Inactivo"}
                                                         </span>
+                                                    </div>
+                                                ) : (
+                                                    <span
+                                                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                                                            project.is_active
+                                                                ? "text-emerald-600 dark:text-emerald-400"
+                                                                : "text-slate-400"
+                                                        }`}
+                                                    >
+                                                        <span
+                                                            className={`size-1.5 rounded-full ${
+                                                                project.is_active
+                                                                    ? "bg-emerald-500"
+                                                                    : "bg-slate-400"
+                                                            }`}
+                                                        />
+                                                        {project.is_active ? "Activo" : "Inactivo"}
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            {/* Fechas */}
+                                            <td className="px-4 py-4 text-[11px] text-slate-500 dark:text-slate-400">
+                                                <div className="flex flex-col gap-0.5 tabular-nums">
+                                                    <span>Creado: {project.created_at}</span>
+                                                    <span>Act.: {project.updated_at}</span>
+                                                </div>
+                                            </td>
+
+                                            {/* Acciones */}
+                                            <td className="py-4 pl-4 pr-6 text-right">
+                                                <div className="flex items-center justify-end gap-1 text-slate-400">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setViewingProject(project)}
+                                                        className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                                                        title="Ver detalles"
+                                                    >
+                                                        <Eye className="size-4" />
+                                                    </button>
+
+                                                    {can.manage && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setAssigningProject(project)
+                                                                }
+                                                                className="rounded-lg p-1.5 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 cursor-pointer"
+                                                                title="Asignar propiedades"
+                                                            >
+                                                                <Building2 className="size-4" />
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openEditSheet(project)
+                                                                }
+                                                                className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                                                                title="Editar proyecto"
+                                                            >
+                                                                <Pencil className="size-4" />
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setProjectToArchive(project)
+                                                                }
+                                                                className="rounded-lg p-1.5 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 cursor-pointer"
+                                                                title="Archivar proyecto"
+                                                            >
+                                                                <Archive className="size-4" />
+                                                            </button>
+                                                        </>
                                                     )}
-                                                </td>
-
-                                                {/* Fechas */}
-                                                <td className="px-4 py-4 text-[11px] text-slate-500 dark:text-slate-400">
-                                                    <div className="flex flex-col gap-0.5 tabular-nums">
-                                                        <span>Creado: {project.created_at}</span>
-                                                        <span>Act.: {project.updated_at}</span>
-                                                    </div>
-                                                </td>
-
-                                                {/* Acciones */}
-                                                <td className="py-4 pl-4 pr-6 text-right">
-                                                    <div className="flex items-center justify-end gap-1 text-slate-400">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setViewingProject(project)
-                                                            }
-                                                            className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
-                                                            title="Ver detalles"
-                                                        >
-                                                            <Eye className="size-4" />
-                                                        </button>
-
-                                                        {can.manage && (
-                                                            <>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        setAssigningProject(project)
-                                                                    }
-                                                                    className="rounded-lg p-1.5 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/40 dark:hover:text-blue-400 cursor-pointer"
-                                                                    title="Asignar propiedades"
-                                                                >
-                                                                    <Building2 className="size-4" />
-                                                                </button>
-
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        openEditSheet(project)
-                                                                    }
-                                                                    className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
-                                                                    title="Editar proyecto"
-                                                                >
-                                                                    <Pencil className="size-4" />
-                                                                </button>
-
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        setProjectToArchive(project)
-                                                                    }
-                                                                    className="rounded-lg p-1.5 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40 dark:hover:text-amber-400 cursor-pointer"
-                                                                    title="Archivar proyecto"
-                                                                >
-                                                                    <Archive className="size-4" />
-                                                                </button>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
                                 )}
                             </tbody>
                         </table>
