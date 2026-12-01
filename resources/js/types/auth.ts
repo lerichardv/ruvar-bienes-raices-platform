@@ -1,9 +1,22 @@
+export type Role = {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string | null;
+    color?: string | null;
+    is_system_admin?: boolean;
+    users_count?: number;
+    [key: string]: unknown;
+};
+
 export type User = {
     id: number;
     name: string;
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    role?: Role | null;
+    role_id?: number | null;
     /* @chisel-2fa */
     two_factor_enabled?: boolean;
     /* @end-chisel-2fa */
@@ -12,8 +25,22 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type ModulePermission = {
+    view: boolean;
+    manage: boolean;
+};
+
+export type AuthPermissions = {
+    propiedades: ModulePermission;
+    proyectos: ModulePermission;
+    articulos: ModulePermission;
+    usuarios: ModulePermission;
+    roles: ModulePermission;
+};
+
 export type Auth = {
     user: User;
+    permissions?: AuthPermissions;
 };
 
 /* @chisel-passkeys */

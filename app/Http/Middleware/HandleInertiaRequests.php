@@ -35,11 +35,39 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        if ($user !== null) {
+            $user->loadMissing('role.permissions');
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'permissions' => [
+                    'propiedades' => [
+                        'view' => $user?->hasPermission('propiedades', 'view') ?? false,
+                        'manage' => $user?->hasPermission('propiedades', 'manage') ?? false,
+                    ],
+                    'proyectos' => [
+                        'view' => $user?->hasPermission('proyectos', 'view') ?? false,
+                        'manage' => $user?->hasPermission('proyectos', 'manage') ?? false,
+                    ],
+                    'articulos' => [
+                        'view' => $user?->hasPermission('articulos', 'view') ?? false,
+                        'manage' => $user?->hasPermission('articulos', 'manage') ?? false,
+                    ],
+                    'usuarios' => [
+                        'view' => $user?->hasPermission('usuarios', 'view') ?? false,
+                        'manage' => $user?->hasPermission('usuarios', 'manage') ?? false,
+                    ],
+                    'roles' => [
+                        'view' => $user?->hasPermission('roles', 'view') ?? false,
+                        'manage' => $user?->hasPermission('roles', 'manage') ?? false,
+                    ],
+                ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [

@@ -17,14 +17,14 @@ export default function AuthSimpleLayout({
                             className="flex flex-col items-center gap-2 transition-transform hover:opacity-95"
                         >
                             <img
-                                src="/images/logo-transparent.png"
+                                src="/images/ruvar.webp"
                                 alt="RUVAR Bienes Raíces"
-                                className="h-14 w-auto object-contain dark:hidden"
+                                className="h-16 w-auto object-contain dark:hidden"
                             />
                             <img
-                                src="/images/logo-white.png"
+                                src="/images/ruvar-white.webp"
                                 alt="RUVAR Bienes Raíces"
-                                className="h-14 w-auto object-contain hidden dark:block"
+                                className="h-16 w-auto object-contain hidden dark:block"
                             />
                             <span className="sr-only">RUVAR Bienes Raíces</span>
                         </Link>

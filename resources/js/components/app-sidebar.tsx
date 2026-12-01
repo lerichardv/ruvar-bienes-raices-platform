@@ -1,39 +1,36 @@
-import { Link, usePage } from '@inertiajs/react';
-import {
-    ChevronDown,
-    LayoutGrid,
-    ShieldCheck,
-    User,
-    Users,
-} from 'lucide-react';
-import { useState } from 'react';
+import { Link, usePage } from "@inertiajs/react";
+import { Building2, ChevronDown, LayoutGrid, ShieldCheck, User, Users } from "lucide-react";
+import { useState } from "react";
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
     useSidebar,
-} from '@/components/ui/sidebar';
-import { dashboard, logout } from '@/routes';
+} from "@/components/ui/sidebar";
+import { dashboard } from "@/routes";
+import type { Auth } from "@/types/auth";
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { auth } = usePage<{ auth?: Auth }>().props;
     const { url } = usePage();
     const { state } = useSidebar();
     const user = auth?.user;
-    const isCollapsed = state === 'collapsed';
+    const isCollapsed = state === "collapsed";
+    const canViewProperties = auth?.permissions?.propiedades?.view ?? false;
 
-    const isUsersActive = url.startsWith('/usuarios') || url.startsWith('/roles');
+    const isPropertiesActive = url.startsWith("/propiedades");
+    const isUsersActive = url.startsWith("/usuarios") || url.startsWith("/roles");
     const [usersOpen, setUsersOpen] = useState(true);
 
     const initials = user?.name
         ? user.name
-              .split(' ')
+              .split(" ")
               .map((n) => n[0])
-              .join('')
+              .join("")
               .toUpperCase()
               .slice(0, 2)
-        : 'CR';
+        : "CR";
 
     return (
         <Sidebar
@@ -49,10 +46,10 @@ export function AppSidebar() {
                         className="flex items-center justify-center transition-transform hover:opacity-95"
                     >
                         <img
-                            src="/images/logo-white.png"
+                            src="/images/ruvar-white.webp"
                             alt="RUVAR Bienes Raíces"
-                            className={`h-11 w-auto object-contain transition-all duration-200 ${
-                                isCollapsed ? 'max-h-7 max-w-7' : 'max-h-12'
+                            className={`w-auto object-contain transition-all duration-200 ${
+                                isCollapsed ? "h-7 max-w-7" : "h-13 max-h-14"
                             }`}
                         />
                     </Link>
@@ -66,16 +63,31 @@ export function AppSidebar() {
                     <Link
                         href={dashboard()}
                         className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${
-                            url === '/dashboard' || url === '/'
-                                ? 'border border-slate-700/60 bg-[#131f37] font-medium text-white shadow-sm'
-                                : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                            url === "/dashboard" || url === "/"
+                                ? "border border-slate-700/60 bg-[#131f37] font-medium text-white shadow-sm"
+                                : "text-slate-400 hover:bg-white/5 hover:text-white"
                         }`}
                     >
                         <LayoutGrid className="size-4 shrink-0" />
                         {!isCollapsed && <span>Resumen</span>}
                     </Link>
 
-                    {/* Opciones temporalmente ocultas: Propiedades, Proyectos, Artículos */}
+                    {/* Propiedades */}
+                    {canViewProperties && (
+                        <Link
+                            href="/propiedades"
+                            className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${
+                                isPropertiesActive
+                                    ? "border border-slate-700/60 bg-[#131f37] font-medium text-white shadow-sm"
+                                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                            }`}
+                        >
+                            <Building2 className="size-4 shrink-0" />
+                            {!isCollapsed && <span>Propiedades</span>}
+                        </Link>
+                    )}
+
+                    {/* Opciones temporalmente ocultas: Proyectos, Artículos */}
 
                     {/* Usuarios (Collapsible group) */}
                     <div className="pt-1">
@@ -84,8 +96,8 @@ export function AppSidebar() {
                             onClick={() => setUsersOpen(!usersOpen)}
                             className={`group flex w-full items-center justify-between rounded-lg px-3 py-2.5 transition-colors ${
                                 isUsersActive
-                                    ? 'text-white'
-                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                    ? "text-white"
+                                    : "text-slate-400 hover:bg-white/5 hover:text-white"
                             }`}
                         >
                             <div className="flex items-center gap-3">
@@ -95,7 +107,7 @@ export function AppSidebar() {
                             {!isCollapsed && (
                                 <ChevronDown
                                     className={`size-3.5 text-slate-500 transition-transform duration-200 ${
-                                        usersOpen ? 'rotate-180' : ''
+                                        usersOpen ? "rotate-180" : ""
                                     }`}
                                 />
                             )}
@@ -106,9 +118,9 @@ export function AppSidebar() {
                                 <Link
                                     href="/usuarios"
                                     className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                                        url.startsWith('/usuarios')
-                                            ? 'border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs'
-                                            : 'text-slate-400 hover:text-white'
+                                        url.startsWith("/usuarios")
+                                            ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
+                                            : "text-slate-400 hover:text-white"
                                     }`}
                                 >
                                     <User className="size-3.5" />
@@ -118,9 +130,9 @@ export function AppSidebar() {
                                 <Link
                                     href="/roles"
                                     className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                                        url.startsWith('/roles')
-                                            ? 'border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs'
-                                            : 'text-slate-400 hover:text-white'
+                                        url.startsWith("/roles")
+                                            ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
+                                            : "text-slate-400 hover:text-white"
                                     }`}
                                 >
                                     <ShieldCheck className="size-3.5" />
@@ -141,10 +153,10 @@ export function AppSidebar() {
                     {!isCollapsed && (
                         <div className="flex flex-col truncate leading-tight">
                             <span className="truncate text-sm font-semibold text-white">
-                                {user?.name || 'Ricardo Valladares'}
+                                {user?.name || "Ricardo Valladares"}
                             </span>
                             <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                                {user?.role?.name || 'ADMINISTRADOR'}
+                                {user?.role?.name || "ADMINISTRADOR"}
                             </span>
                         </div>
                     )}

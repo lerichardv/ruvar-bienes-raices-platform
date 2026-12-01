@@ -1,12 +1,51 @@
 import type { ImgHTMLAttributes } from 'react';
 
-export default function AppLogoIcon(props: ImgHTMLAttributes<HTMLImageElement>) {
+interface AppLogoIconProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
+    variant?: 'light' | 'dark' | 'auto';
+}
+
+export default function AppLogoIcon({
+    variant = 'auto',
+    className = 'h-8 w-auto',
+    alt = 'RUVAR Bienes Raíces',
+    ...props
+}: AppLogoIconProps) {
+    if (variant === 'light') {
+        return (
+            <img
+                src="/images/ruvar.webp"
+                alt={alt}
+                {...props}
+                className={`object-contain ${className}`}
+            />
+        );
+    }
+
+    if (variant === 'dark') {
+        return (
+            <img
+                src="/images/ruvar-white.webp"
+                alt={alt}
+                {...props}
+                className={`object-contain ${className}`}
+            />
+        );
+    }
+
     return (
-        <img
-            src="/images/logo-white.png"
-            alt="RUVAR"
-            {...props}
-            className={`object-contain ${props.className || 'size-7'}`}
-        />
+        <>
+            <img
+                src="/images/ruvar.webp"
+                alt={alt}
+                {...props}
+                className={`object-contain dark:hidden ${className}`}
+            />
+            <img
+                src="/images/ruvar-white.webp"
+                alt={alt}
+                {...props}
+                className={`object-contain hidden dark:block ${className}`}
+            />
+        </>
     );
 }
