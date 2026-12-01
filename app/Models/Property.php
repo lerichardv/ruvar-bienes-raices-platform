@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int|null $project_id
+ * @property string|null $deleted_project_name
  * @property string $name
  * @property string $slug
  * @property PropertyListingType $listing_type
@@ -52,6 +53,7 @@ class Property extends Model
      */
     protected $fillable = [
         'project_id',
+        'deleted_project_name',
         'name',
         'slug',
         'listing_type',

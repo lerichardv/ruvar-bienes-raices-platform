@@ -32,6 +32,7 @@ final class PropertyPresenter
             'project' => $property->relationLoaded('project') && $property->project !== null
                 ? ProjectPresenter::toOption($property->project)
                 : null,
+            'deleted_project_name' => $property->deleted_project_name,
             'name' => $property->name,
             'slug' => $property->slug,
             'listing_type' => $property->listing_type->value,

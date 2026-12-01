@@ -21,7 +21,10 @@ class ForceDeleteProjectAction
         DB::transaction(function () use ($project): void {
             Property::withTrashed()
                 ->where('project_id', $project->id)
-                ->update(['project_id' => null]);
+                ->update([
+                    'project_id' => null,
+                    'deleted_project_name' => $project->name,
+                ]);
 
             $project->images()->delete();
             $project->forceDelete();

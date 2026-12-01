@@ -43,6 +43,7 @@ class SyncProjectPropertiesAction
                 ->whereNull('project_id')
                 ->update([
                     'project_id' => $project->id,
+                    'deleted_project_name' => null,
                     'updated_by' => $actor->id,
                 ]);
         });

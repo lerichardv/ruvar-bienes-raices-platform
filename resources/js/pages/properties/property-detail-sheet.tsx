@@ -91,9 +91,30 @@ export function PropertyDetailSheet({
                                     )}
 
                                     {property.project && (
-                                        <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-[#0b1a30] dark:bg-slate-800 dark:text-slate-200">
+                                        <span
+                                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                                                property.project.is_archived
+                                                    ? "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                                    : "bg-slate-100 text-[#0b1a30] dark:bg-slate-800 dark:text-slate-200"
+                                            }`}
+                                        >
                                             <FolderKanban className="size-3" />
                                             <span>{property.project.name}</span>
+                                            {property.project.is_archived && (
+                                                <span className="rounded bg-amber-200/70 px-1 text-[10px] dark:bg-amber-900">
+                                                    Archivado
+                                                </span>
+                                            )}
+                                        </span>
+                                    )}
+
+                                    {!property.project && property.deleted_project_name && (
+                                        <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                                            <FolderKanban className="size-3" />
+                                            <span className="line-through opacity-80">
+                                                {property.deleted_project_name}
+                                            </span>
+                                            <span>· Eliminado</span>
                                         </span>
                                     )}
                                 </div>

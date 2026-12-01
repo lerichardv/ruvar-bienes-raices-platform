@@ -73,6 +73,7 @@ class ArchivedProjectTest extends TestCase
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
         $this->assertDatabaseMissing('project_images', ['id' => $image->id]);
         $this->assertNull($property->fresh()?->project_id);
+        $this->assertSame($project->name, $property->fresh()?->deleted_project_name);
         Storage::disk('public')->assertMissing((string) $storedPath);
     }
 }

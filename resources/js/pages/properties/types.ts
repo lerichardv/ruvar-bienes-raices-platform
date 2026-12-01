@@ -30,6 +30,7 @@ export interface PropertyItem {
     id: number;
     project_id: number | null;
     project: PropertyProjectSummary | null;
+    deleted_project_name: string | null;
     name: string;
     slug: string;
     listing_type: PropertyListingType;

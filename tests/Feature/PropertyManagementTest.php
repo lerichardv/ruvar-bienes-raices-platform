@@ -507,4 +507,34 @@ class PropertyManagementTest extends TestCase
         $property = Property::where('name', 'Residencia Asignada')->firstOrFail();
         $this->assertSame($project->id, $property->project_id);
     }
+
+    public function test_properties_screen_reports_archived_and_deleted_project_states(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $archivedProject = Project::factory()->archived()->create(['name' => 'Proyecto Archivado Test']);
+        $propWithArchived = Property::factory()->create(['project_id' => $archivedProject->id]);
+        $propWithDeleted = Property::factory()->create([
+            'project_id' => null,
+            'deleted_project_name' => 'Proyecto Borrado Test',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('properties.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('properties/index')
+            ->where('properties', function ($properties) use ($propWithArchived, $propWithDeleted): bool {
+                $collection = collect($properties);
+                $archivedRow = $collection->firstWhere('id', $propWithArchived->id);
+                $deletedRow = $collection->firstWhere('id', $propWithDeleted->id);
+
+                return ($archivedRow['project']['is_archived'] ?? false) === true
+                    && ($archivedRow['project']['name'] ?? null) === 'Proyecto Archivado Test'
+                    && is_array($deletedRow)
+                    && array_key_exists('project', $deletedRow)
+                    && $deletedRow['project'] === null
+                    && ($deletedRow['deleted_project_name'] ?? null) === 'Proyecto Borrado Test';
+            })
+        );
+    }
 }

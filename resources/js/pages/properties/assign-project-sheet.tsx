@@ -117,6 +117,25 @@ export function AssignProjectSheet({ property, projects, onOpenChange }: AssignP
                                 </div>
                             </div>
 
+                            {/* Previous Project Status Notice */}
+                            {property.project?.is_archived && (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
+                                    Esta propiedad pertenece actualmente a{" "}
+                                    <strong>{property.project.name}</strong>, el cual está{" "}
+                                    <strong>Archivado</strong>. Puedes reasignarla a otro proyecto
+                                    activo o desvincularla.
+                                </div>
+                            )}
+
+                            {!property.project && property.deleted_project_name && (
+                                <div className="rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-2 text-[11px] font-medium text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
+                                    El proyecto anterior (
+                                    <strong>{property.deleted_project_name}</strong>) fue{" "}
+                                    <strong>Eliminado</strong>. Selecciona un nuevo proyecto o deja
+                                    sin proyecto asignado para limpiar este aviso.
+                                </div>
+                            )}
+
                             {/* Search */}
                             <div className="relative">
                                 <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />

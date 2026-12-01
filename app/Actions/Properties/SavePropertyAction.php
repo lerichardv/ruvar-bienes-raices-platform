@@ -64,6 +64,7 @@ class SavePropertyAction
 
             $attributes = [
                 'project_id' => $projectId,
+                'deleted_project_name' => null,
                 'name' => trim((string) $validated['name']),
                 'listing_type' => $listingType,
                 'price' => round((float) $validated['price'], 2),

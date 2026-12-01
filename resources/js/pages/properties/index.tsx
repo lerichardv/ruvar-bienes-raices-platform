@@ -7,7 +7,6 @@ import {
     Car,
     CheckCircle2,
     Eye,
-    FolderKanban,
     Layers,
     Pencil,
     Plus,
@@ -33,6 +32,7 @@ import { dashboard } from "@/routes";
 import { AssignProjectSheet } from "./assign-project-sheet";
 import { PropertyDetailSheet } from "./property-detail-sheet";
 import { PropertyPrice } from "./property-price";
+import { PropertyProjectBadge } from "./property-project-badge";
 import { PropertySheet } from "./property-sheet";
 import type { PropertyFilters, PropertyItem, PropertyProjectSummary, PropertyStats } from "./types";
 
@@ -131,6 +131,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                 query === "" ||
                 property.name.toLowerCase().includes(query) ||
                 (property.project?.name.toLowerCase().includes(query) ?? false) ||
+                (property.deleted_project_name?.toLowerCase().includes(query) ?? false) ||
                 property.amenities.some((amenity) => amenity.label.toLowerCase().includes(query));
 
             const matchesType = selectedType === "all" || property.listing_type === selectedType;
@@ -441,38 +442,14 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
 
                                             {/* Proyecto */}
                                             <td className="px-4 py-4">
-                                                {can.manage ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setAssigningProperty(property)
-                                                        }
-                                                        title="Asignar o cambiar proyecto"
-                                                        className={`inline-flex max-w-44 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                                                            property.project
-                                                                ? "border-slate-200 bg-slate-50 text-[#0b1a30] hover:border-[#0b1a30]/30 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                                                                : "border-dashed border-slate-300 bg-white text-slate-500 hover:border-slate-400 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400"
-                                                        }`}
-                                                    >
-                                                        <FolderKanban className="size-3.5 shrink-0 text-slate-400" />
-                                                        <span className="truncate">
-                                                            {property.project
-                                                                ? property.project.name
-                                                                : "Asignar proyecto"}
-                                                        </span>
-                                                    </button>
-                                                ) : property.project ? (
-                                                    <span className="inline-flex max-w-44 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                                        <FolderKanban className="size-3.5 shrink-0 text-slate-400" />
-                                                        <span className="truncate">
-                                                            {property.project.name}
-                                                        </span>
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-slate-400">
-                                                        Sin proyecto
-                                                    </span>
-                                                )}
+                                                <PropertyProjectBadge
+                                                    property={property}
+                                                    onClick={
+                                                        can.manage
+                                                            ? () => setAssigningProperty(property)
+                                                            : undefined
+                                                    }
+                                                />
                                             </td>
 
                                             {/* Tipo */}

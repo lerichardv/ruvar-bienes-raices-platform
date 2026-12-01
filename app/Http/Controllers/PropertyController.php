@@ -179,6 +179,7 @@ class PropertyController extends Controller
         $actor = $request->user();
 
         $property->project_id = $validated['project_id'];
+        $property->deleted_project_name = null;
         $property->updated_by = $actor?->id;
         $property->save();
 

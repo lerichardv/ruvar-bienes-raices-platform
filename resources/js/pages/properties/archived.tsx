@@ -5,7 +5,6 @@ import {
     ArrowLeft,
     Building2,
     Eye,
-    FolderKanban,
     Info,
     RotateCcw,
     Search,
@@ -26,6 +25,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { dashboard } from "@/routes";
 import { PropertyDetailSheet } from "./property-detail-sheet";
 import { PropertyPrice } from "./property-price";
+import { PropertyProjectBadge } from "./property-project-badge";
 import type { PropertyItem } from "./types";
 
 interface Props {
@@ -210,18 +210,7 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                             </td>
 
                                             <td className="px-4 py-4">
-                                                {property.project ? (
-                                                    <span className="inline-flex max-w-44 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                                        <FolderKanban className="size-3.5 shrink-0 text-slate-400" />
-                                                        <span className="truncate">
-                                                            {property.project.name}
-                                                        </span>
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-slate-400">
-                                                        Sin proyecto
-                                                    </span>
-                                                )}
+                                                <PropertyProjectBadge property={property} />
                                             </td>
 
                                             <td className="px-4 py-4">
