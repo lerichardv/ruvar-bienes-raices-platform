@@ -63,6 +63,7 @@ export default function PropertyShow({ property, similarProperties }: Props) {
     const whatsappMessage = [
         `Hola, me interesa la propiedad *${property.name}* (${property.listing_type_label}).`,
         `Precio: ${effectivePrice}`,
+        property.address ? `Dirección: ${property.address}` : null,
         property.project
             ? `Proyecto / Ubicación: ${property.project.name} (${property.project.location})`
             : null,
@@ -152,10 +153,14 @@ export default function PropertyShow({ property, similarProperties }: Props) {
                                     {property.name}
                                 </h1>
 
-                                {property.project && (
+                                {(property.address || property.project) && (
                                     <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                                         <MapPin className="size-4 text-sky-400" />
-                                        <span>{property.project.location}</span>
+                                        <span>
+                                            {property.address && property.project
+                                                ? `${property.address} · ${property.project.location}`
+                                                : property.address || property.project?.location}
+                                        </span>
                                     </p>
                                 )}
                             </div>

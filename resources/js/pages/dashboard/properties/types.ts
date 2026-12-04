@@ -11,6 +11,7 @@ export type { GalleryItem };
 export interface PropertyProjectSummary {
     id: number;
     name: string;
+    address: string | null;
     slug: string;
     location: string;
     is_active: boolean;
@@ -32,6 +33,7 @@ export interface PropertyItem {
     project: PropertyProjectSummary | null;
     deleted_project_name: string | null;
     name: string;
+    address: string | null;
     slug: string;
     description: string | null;
     seo_description: string;
@@ -80,6 +82,7 @@ export interface PropertyFilters {
 export interface PropertyFormData {
     project_id: string;
     name: string;
+    address: string;
     description: string;
     listing_type: PropertyListingType;
     price: string;

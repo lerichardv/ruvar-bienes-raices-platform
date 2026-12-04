@@ -64,6 +64,7 @@ export default function PublicPropertiesIndex({
             const matchesQuery =
                 q === "" ||
                 property.name.toLowerCase().includes(q) ||
+                (property.address?.toLowerCase().includes(q) ?? false) ||
                 (property.description?.toLowerCase().includes(q) ?? false) ||
                 (property.project?.name.toLowerCase().includes(q) ?? false) ||
                 (property.project?.location.toLowerCase().includes(q) ?? false) ||

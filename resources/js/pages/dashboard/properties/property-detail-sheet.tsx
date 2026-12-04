@@ -127,6 +127,12 @@ export function PropertyDetailSheet({
 
                                 <SheetDescription asChild>
                                     <div className="space-y-1.5 pt-1">
+                                        {property.address && (
+                                            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                <MapPin className="size-3.5 text-sky-500" />
+                                                <span>{property.address}</span>
+                                            </div>
+                                        )}
                                         {property.project && (
                                             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                                 <MapPin className="size-3.5 text-slate-400" />

@@ -33,6 +33,7 @@ export interface PropertyItem {
     project: PropertyProjectSummary | null;
     deleted_project_name: string | null;
     name: string;
+    address: string | null;
     slug: string;
     description: string | null;
     seo_description: string;
@@ -73,6 +74,7 @@ export interface ProjectImageItem {
 export interface ProjectAssignedProperty {
     id: number;
     name: string;
+    address?: string | null;
     slug: string;
     listing_type: PropertyListingType;
     listing_type_label: string;

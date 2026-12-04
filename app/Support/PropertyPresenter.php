@@ -36,6 +36,7 @@ final class PropertyPresenter
                 : null,
             'deleted_project_name' => $property->deleted_project_name,
             'name' => $property->name,
+            'address' => $property->address,
             'slug' => $property->slug,
             'description' => $property->description,
             'seo_description' => self::buildSeoDescription($property),

@@ -647,4 +647,55 @@ class PropertyManagementTest extends TestCase
             ->has('properties', 7)
         );
     }
+
+    public function test_property_address_can_be_saved_updated_and_displayed_publicly(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'name' => 'Casa con Dirección',
+            'address' => '  Lomas del Guijarro, Blvd. Morazán, Tegucigalpa  ',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '320000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '500',
+            'bedrooms' => 3,
+            'bathrooms' => 2.5,
+            'floors' => 2,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertRedirect(route('properties.index'));
+
+        $property = Property::where('name', 'Casa con Dirección')->firstOrFail();
+        $this->assertSame('Lomas del Guijarro, Blvd. Morazán, Tegucigalpa', $property->address);
+
+        $this->get(route('properties.show', $property->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('properties/show')
+                ->where('property.address', 'Lomas del Guijarro, Blvd. Morazán, Tegucigalpa')
+            );
+
+        $this->actingAs($admin)->put(route('properties.update', $property), [
+            'name' => 'Casa con Dirección',
+            'address' => '',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '320000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '500',
+            'bedrooms' => 3,
+            'bathrooms' => 2.5,
+            'floors' => 2,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertRedirect(route('properties.index'));
+
+        $this->assertNull($property->fresh()->address);
+    }
 }

@@ -34,6 +34,7 @@ function buildInitialData(
         return {
             project_id: defaultProjectId !== null ? String(defaultProjectId) : "",
             name: "",
+            address: "",
             description: "",
             listing_type: "sale",
             price: "",
@@ -64,6 +65,7 @@ function buildInitialData(
     return {
         project_id: property.project_id !== null ? String(property.project_id) : "",
         name: property.name,
+        address: property.address ?? "",
         description: property.description ?? "",
         listing_type: property.listing_type,
         price: String(property.price),
@@ -134,6 +136,7 @@ export function PropertySheet({
             ...currentData,
             ...(isEditing ? { _method: "put" } : {}),
             project_id: resolvedProjectId,
+            address: currentData.address.trim() || null,
             is_active: currentData.is_active ? "1" : "0",
             has_deal: currentData.has_deal ? "1" : "0",
             deal_price:

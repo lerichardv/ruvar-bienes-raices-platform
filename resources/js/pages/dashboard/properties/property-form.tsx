@@ -7,6 +7,7 @@ import {
     FolderKanban,
     Globe,
     Layers,
+    MapPin,
     Minus,
     Plus,
     Ruler,
@@ -235,6 +236,30 @@ export function PropertyForm({
                             </p>
                         )}
                     </div>
+                </div>
+
+                <div className="space-y-1.5">
+                    <Label
+                        htmlFor="property-address"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    >
+                        <MapPin className="size-3.5 text-slate-400" />
+                        <span>Dirección / Ubicación</span>
+                    </Label>
+                    <Input
+                        id="property-address"
+                        type="text"
+                        value={data.address}
+                        onChange={(e) => setData("address", e.target.value)}
+                        placeholder="Ej. Lomas del Guijarro, Blvd. Morazán, Tegucigalpa"
+                        maxLength={255}
+                        className="rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    {errors.address && (
+                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                            {errors.address}
+                        </p>
+                    )}
                 </div>
 
                 {(projects.length > 0 || lockedProjectId !== null) && (

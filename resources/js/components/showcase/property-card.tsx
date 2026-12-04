@@ -31,6 +31,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
         property.construction_area_m2 !== null && property.construction_area_m2 > 0
             ? `${property.construction_area_m2} m²`
             : `${property.area_m2} m²`;
+    const displayLocation = property.address?.trim() || property.project?.location || null;
 
     return (
         <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -95,10 +96,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 {/* Content */}
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                     <div className="space-y-2.5">
-                        {property.project?.location && (
+                        {displayLocation && (
                             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                 <MapPin className="size-3.5 shrink-0 text-sky-400/80" />
-                                <span className="truncate">{property.project.location}</span>
+                                <span className="truncate">{displayLocation}</span>
                             </p>
                         )}
 

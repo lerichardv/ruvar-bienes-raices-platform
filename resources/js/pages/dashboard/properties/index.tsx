@@ -9,6 +9,7 @@ import {
     ExternalLink,
     Eye,
     Layers,
+    MapPin,
     Pencil,
     Search,
     Tag,
@@ -131,6 +132,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
             const matchesQuery =
                 query === "" ||
                 property.name.toLowerCase().includes(query) ||
+                (property.address?.toLowerCase().includes(query) ?? false) ||
                 (property.description?.toLowerCase().includes(query) ?? false) ||
                 (property.project?.name.toLowerCase().includes(query) ?? false) ||
                 (property.deleted_project_name?.toLowerCase().includes(query) ?? false) ||
@@ -397,6 +399,14 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                                                     <span className="font-bold text-slate-900 dark:text-white">
                                                         {property.name}
                                                     </span>
+                                                    {property.address && (
+                                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-300">
+                                                            <MapPin className="size-3 shrink-0 text-slate-400" />
+                                                            <span className="truncate">
+                                                                {property.address}
+                                                            </span>
+                                                        </span>
+                                                    )}
                                                     {property.description && (
                                                         <span className="line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
                                                             {property.description}

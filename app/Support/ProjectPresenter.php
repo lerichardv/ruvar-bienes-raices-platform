@@ -42,6 +42,7 @@ final class ProjectPresenter
                 return [
                     'id' => $property->id,
                     'name' => $property->name,
+                    'address' => $property->address,
                     'slug' => $property->slug,
                     'listing_type' => $property->listing_type->value,
                     'listing_type_label' => $property->listing_type->label(),

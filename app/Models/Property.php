@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $project_id
  * @property string|null $deleted_project_name
  * @property string $name
+ * @property string|null $address
  * @property string $slug
  * @property string|null $description
  * @property PropertyListingType $listing_type
@@ -56,6 +57,7 @@ class Property extends Model
         'project_id',
         'deleted_project_name',
         'name',
+        'address',
         'slug',
         'description',
         'listing_type',

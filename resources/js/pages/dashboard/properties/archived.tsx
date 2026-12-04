@@ -6,6 +6,7 @@ import {
     Building2,
     Eye,
     Info,
+    MapPin,
     RotateCcw,
     Search,
     Trash2,
@@ -198,6 +199,14 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                                     <span className="font-bold text-slate-900 dark:text-white">
                                                         {property.name}
                                                     </span>
+                                                    {property.address && (
+                                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-300">
+                                                            <MapPin className="size-3 shrink-0 text-slate-400" />
+                                                            <span className="truncate">
+                                                                {property.address}
+                                                            </span>
+                                                        </span>
+                                                    )}
                                                     <span className="text-[11px] font-semibold tabular-nums text-slate-400">
                                                         {property.area_v2.toLocaleString("en-US", {
                                                             minimumFractionDigits: 2,

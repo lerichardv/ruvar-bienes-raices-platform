@@ -32,6 +32,7 @@ class PropertyFactory extends Factory
 
         return [
             'name' => Str::title($name),
+            'address' => fake()->streetAddress().', '.fake()->city(),
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
             'description' => fake()->paragraph(2),
             'listing_type' => $listingType,
