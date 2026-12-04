@@ -1,0 +1,111 @@
+import { ArrowUpRight, Building2, FolderKanban, MapPin } from "lucide-react";
+import { LucideIconByName } from "@/components/lucide-icon-picker";
+import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
+import type { ProjectItem } from "@/pages/projects/types";
+
+interface ProjectCardProps {
+    project: ProjectItem;
+    onSelect?: (project: ProjectItem) => void;
+}
+
+export function ProjectCard({ project, onSelect }: ProjectCardProps) {
+    const visibleAmenities = project.amenities.slice(0, 3);
+    const remainingAmenities = Math.max(0, project.amenities.length - visibleAmenities.length);
+
+    return (
+        <article className="group transition-transform duration-300 hover:-translate-y-1">
+            <RuvarSurface
+                interactive
+                chamfer="16px"
+                className="h-full shadow-lg shadow-black/30"
+                innerClassName="flex flex-col"
+            >
+                {/* Cover Image */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#070e1c]">
+                    {project.cover_image_url ? (
+                        <img
+                            src={project.cover_image_url}
+                            alt={project.name}
+                            loading="lazy"
+                            className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                    ) : (
+                        <div className="flex size-full items-center justify-center bg-[#091224] text-slate-600">
+                            <FolderKanban className="size-10" />
+                        </div>
+                    )}
+
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1524] via-[#0d1524]/25 to-transparent"
+                    />
+
+                    <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-start gap-2">
+                        <RuvarBadge tone="emerald" className="shrink-0">
+                            <Building2 className="size-3" />
+                            <span>
+                                {project.properties_count}{" "}
+                                {project.properties_count === 1 ? "Unidad" : "Unidades"}
+                            </span>
+                        </RuvarBadge>
+                    </div>
+                </div>
+
+                {/* Body */}
+                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                    <div className="space-y-2.5">
+                        <h3 className="text-xl font-bold tracking-tight text-white transition-colors group-hover:text-sky-300">
+                            {project.name}
+                        </h3>
+
+                        {project.location && (
+                            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <MapPin className="size-3.5 shrink-0 text-sky-400/80" />
+                                <span>{project.location}</span>
+                            </p>
+                        )}
+
+                        {project.description && (
+                            <p className="line-clamp-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                                {project.description}
+                            </p>
+                        )}
+
+                        {visibleAmenities.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                                {visibleAmenities.map((amenity, idx) => (
+                                    <RuvarBadge key={`${amenity.label}-${idx}`} tone="neutral">
+                                        {amenity.icon && (
+                                            <LucideIconByName
+                                                name={amenity.icon}
+                                                className="size-3 text-sky-400"
+                                            />
+                                        )}
+                                        <span>{amenity.label}</span>
+                                    </RuvarBadge>
+                                ))}
+                                {remainingAmenities > 0 && (
+                                    <RuvarBadge tone="neutral">+{remainingAmenities}</RuvarBadge>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {onSelect && (
+                        <div className="border-t border-white/10 pt-3.5">
+                            <RuvarButton
+                                variant="subtle"
+                                size="md"
+                                className="w-full"
+                                onClick={() => onSelect(project)}
+                            >
+                                <span>Explorar Proyecto</span>
+                                <ArrowUpRight className="size-3.5" />
+                            </RuvarButton>
+                        </div>
+                    )}
+                </div>
+            </RuvarSurface>
+        </article>
+    );
+}

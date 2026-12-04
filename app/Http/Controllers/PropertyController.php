@@ -102,6 +102,35 @@ class PropertyController extends Controller
     }
 
     /**
+     * Display the public SEO-enabled detail view for a property.
+     */
+    public function show(Request $request, Property $property): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $canViewInactive = $user?->hasPermission('propiedades', 'view') ?? false;
+
+        if (! $property->is_active && ! $canViewInactive) {
+            abort(404);
+        }
+
+        $property->load(['images', 'project.images']);
+        $presented = PropertyPresenter::toArray($property);
+
+        $metaTitle = "{$property->name} - Ruvar Bienes Raíces";
+        $metaDescription = (string) $presented['seo_description'];
+        $metaImage = $presented['seo_image_url'] ?? asset('images/ruvar.webp');
+
+        return Inertia::render('properties/show', [
+            'property' => $presented,
+        ])->withViewData([
+            'metaTitle' => $metaTitle,
+            'metaDescription' => $metaDescription,
+            'metaImage' => $metaImage,
+        ]);
+    }
+
+    /**
      * Store a newly created property.
      */
     public function store(StorePropertyRequest $request, SavePropertyAction $action): RedirectResponse|JsonResponse

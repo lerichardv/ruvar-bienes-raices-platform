@@ -197,3 +197,36 @@ className="text-xs font-semibold tracking-wider text-slate-500 uppercase"
 1. **Uso Exclusivo del Logo Oficial:** Emplear únicamente los archivos vectoriales o PNG con transparencia provistos en `public/images/`. No deformar la relación de aspecto bajo ninguna circunstancia.
 2. **Jerarquía Bicolor Permanente:** Nunca transformar el fondo del sidebar a blanco en la vista de escritorio del panel administrativo; la distinción visual de Ruvar radica en su panel lateral oscuro en contraste con el lienzo claro de datos.
 3. **Control de Acceso Estricto:** La creación de nuevos usuarios debe realizarse exclusivamente por el Administrador mediante el panel interno (`UserSeeder` o administración futura), manteniendo la directiva de no permitir registro libre al público.
+
+---
+
+## Public Website Visual Direction (RUVAR Bienes Raíces)
+
+*Scope: Applies strictly to the public-facing marketing website (does not apply to the internal platform/dashboard).*
+
+### Core Design Paradigms
+* **Geometric Corporate Modernism & Architectural Minimalism:** Reduces architectural forms to pure geometric primitives—slanted vertical bars, sharp angles, and triangular rooflines—to communicate stability, modern engineering, and upward growth without visual clutter.
+* **Swiss / International Typographic Grid:** Uses rigid grid alignment, wide letter-spacing (tracking) on secondary labels (e.g., `B I E N E S   R A I C E S`), and clean horizontal rule dividers to project order, trust, and institutional professionalism.
+* **Combination Brand System:** Pairs an abstract architectural monogram ("R" integrated with building silhouettes) with a custom-modified wide sans-serif wordmark so visual elements can scale cleanly from hero headers to compact favicons and watermarks.
+
+### Visual Techniques & UI Treatments
+* **Semi-Flat Dimensionality:** Primarily flat vector geometry enhanced with subtle linear gradients and sharp shadow creases (evoking folded ribbon or architectural facets) to create depth without heavy drop shadows or glossy 3D effects.
+* **Sliced & Geometric Display Typography:** Features wide, extended sans-serif headings with custom architectural cuts (detached stems, omitted crossbars replaced by solid geometric triangles) for a bespoke, modern feel.
+* **High-Trust Corporate Color Palette:** Deep navy blue (`#0A2240` / brand navy) to convey authority and reliability, paired with cool slate/metallic grey (`#7A828C` / brand slate) to evoke concrete, steel, and glass.
+
+### Institutional Button & Shape Geometry (Logo-Derived Corner System)
+* **Strict Geometric Alignment with the RUVAR Logo:** Every button, interactive trigger, badge, tab, and architectural card surface on the public website **must** follow the corner geometry of the RUVAR monogram and wordmark—pairing crisp 90° structural corners with **45° beveled / chamfered cuts** (matching the 45° angular roofline of the monogram tower and the sliced diagonal vertices of the `RUVAR` letterforms).
+* **No Generic Rounded Pills on Public Surfaces:** Soft `rounded-full` pills and casual consumer-style rounding are prohibited on public marketing buttons and badges. Every CTA, navigation action, slider arrow, and status tag must feel **institutional, architectural, and authoritative**.
+* **Consistent 45° Chamfer Token (`clip-path`):** Public buttons and geometric frames apply symmetric diagonal chamfers on opposing corners (top-left and bottom-right 45° cuts: `polygon(var(--ruvar-chamfer) 0, 100% 0, 100% calc(100% - var(--ruvar-chamfer)), calc(100% - var(--ruvar-chamfer)) 100%, 0 100%, 0 var(--ruvar-chamfer))`), scaled cleanly across compact badges (`6px`), standard buttons (`10px`), hero CTAs (`12px`), and showcase cards (`14px`–`18px`). Outlined variants use a nested 1px border layer with the identical chamfer polygon so diagonal edges remain razor-sharp.
+* **Reusable Public Component Library (`resources/js/components/public/`):** All public website buttons (`RuvarButton`, `RuvarIconButton`) and chamfered shapes (`RuvarSurface`, `RuvarBadge`, `RuvarTabButton`) must be implemented as shared, reusable components and imported across `resources/js/pages/index.tsx` as well as every other public website page (such as property detail, project, and future marketing pages) so visual governance remains uniform.
+
+### Public Website Typography (`Syne` + `Plus Jakarta Sans`)
+* **Website-Only Scope:** The typography below applies **strictly to the public marketing website** (`.ruvar-public-site` wrapper on public pages and public portals/dialogs). The internal admin platform/dashboard **must remain untouched** using `Instrument Sans`.
+* **Headings & Display Font (`Syne`, weights 400–700):** Applied to all public headings (`h1`–`h6`), hero slide headlines, and display statements (`--font-public-display`) to echo the wide, architectural character of the RUVAR wordmark. **Do NOT use extra-bold (`800` / `font-extrabold`) or black (`900` / `font-black`) weights with `Syne`**—always cap `Syne` at `font-bold` (`700`) or `font-semibold` (`600`), as heavier weights over-stretch its wide geometric proportions.
+* **Body & Interface Font (`Plus Jakarta Sans`, weights 200–800, normal & italic):** Applied to all public body copy, descriptions, specifications, metadata, and button/navigation labels (`--font-public-body`).
+* **Google Fonts Import:**
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+```

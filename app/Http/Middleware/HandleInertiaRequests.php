@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -55,6 +56,14 @@ class HandleInertiaRequests extends Middleware
                         'view' => $user?->hasPermission('proyectos', 'view') ?? false,
                         'manage' => $user?->hasPermission('proyectos', 'manage') ?? false,
                     ],
+                    'sliders' => [
+                        'view' => $user?->hasPermission('sliders', 'view') ?? false,
+                        'manage' => $user?->hasPermission('sliders', 'manage') ?? false,
+                    ],
+                    'configuracion' => [
+                        'view' => $user?->hasPermission('configuracion', 'view') ?? false,
+                        'manage' => $user?->hasPermission('configuracion', 'manage') ?? false,
+                    ],
                     'articulos' => [
                         'view' => $user?->hasPermission('articulos', 'view') ?? false,
                         'manage' => $user?->hasPermission('articulos', 'manage') ?? false,
@@ -70,6 +79,7 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'siteSettings' => Setting::publicContactMap(),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

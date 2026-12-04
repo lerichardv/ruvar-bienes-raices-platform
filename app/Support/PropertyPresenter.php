@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Models\Property;
 use App\Models\PropertyImage;
+use Illuminate\Support\Str;
 
 final class PropertyPresenter
 {
@@ -25,6 +26,14 @@ final class PropertyPresenter
         ])->values()->all();
 
         $coverImage = $property->images->firstWhere('is_cover', true) ?? $property->images->first();
+        $coverImageUrl = $coverImage?->url;
+        $seoImageUrl = null;
+
+        if ($coverImageUrl !== null) {
+            $seoImageUrl = str_starts_with($coverImageUrl, 'http://') || str_starts_with($coverImageUrl, 'https://')
+                ? $coverImageUrl
+                : url($coverImageUrl);
+        }
 
         return [
             'id' => $property->id,
@@ -35,6 +44,9 @@ final class PropertyPresenter
             'deleted_project_name' => $property->deleted_project_name,
             'name' => $property->name,
             'slug' => $property->slug,
+            'description' => $property->description,
+            'seo_description' => self::buildSeoDescription($property),
+            'seo_image_url' => $seoImageUrl,
             'listing_type' => $property->listing_type->value,
             'listing_type_label' => $property->listing_type->label(),
             'price' => (float) $property->price,
@@ -52,12 +64,30 @@ final class PropertyPresenter
             'amenities' => $property->amenities ?? [],
             'rental_rules' => $property->rental_rules ?? [],
             'is_active' => $property->is_active,
-            'cover_image_url' => $coverImage?->url,
+            'cover_image_url' => $coverImageUrl,
             'images' => $images,
             'images_count' => count($images),
             'created_at' => $property->created_at?->format('d/m/Y H:i') ?? 'Reciente',
             'updated_at' => $property->updated_at?->format('d/m/Y H:i') ?? 'Reciente',
             'deleted_at' => $property->deleted_at?->format('d/m/Y H:i'),
         ];
+    }
+
+    /**
+     * Build a clean 160-character SEO meta description from the property's description or attributes.
+     */
+    private static function buildSeoDescription(Property $property): string
+    {
+        $rawDescription = trim(strip_tags((string) ($property->description ?? '')));
+        $cleanDescription = (string) preg_replace('/\s+/', ' ', $rawDescription);
+
+        if ($cleanDescription !== '') {
+            return Str::limit($cleanDescription, 160);
+        }
+
+        $listingPhrase = mb_strtolower($property->listing_type->label());
+        $fallback = "{$property->name} {$listingPhrase} en RUVAR Bienes Raíces. {$property->bedrooms} hab., {$property->bathrooms} baños y {$property->area_v2} v² de terreno.";
+
+        return Str::limit($fallback, 160);
     }
 }

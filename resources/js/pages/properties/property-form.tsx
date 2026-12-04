@@ -5,6 +5,7 @@ import {
     Car,
     DollarSign,
     FolderKanban,
+    Globe,
     Layers,
     Minus,
     Plus,
@@ -129,6 +130,23 @@ export function PropertyForm({
         data.has_deal && data.deal_price !== "" && !Number.isNaN(numericDealPrice)
             ? formatPropertyPrice(numericDealPrice, data.currency, data.listing_type)
             : null;
+
+    const activeCoverItem =
+        galleryItems.find((item) => item.uid === coverUid) ?? galleryItems[0] ?? null;
+    const cleanDescriptionForSeo = data.description.replace(/\s+/g, " ").trim();
+    const seoDescriptionPreview =
+        cleanDescriptionForSeo !== ""
+            ? cleanDescriptionForSeo.length > 160
+                ? `${cleanDescriptionForSeo.slice(0, 157)}...`
+                : cleanDescriptionForSeo
+            : `${data.name || "Propiedad"} ${data.listing_type === "rent" ? "en alquiler" : "en venta"} en RUVAR Bienes Raíces.`;
+    const previewSlug =
+        (data.name || "propiedad")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "propiedad";
 
     return (
         <form id={formId} onSubmit={onSubmit} className="space-y-7 pt-2">
@@ -267,6 +285,70 @@ export function PropertyForm({
                         )}
                     </div>
                 )}
+
+                <div className="space-y-2 border-t border-slate-200/70 pt-3.5 dark:border-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Label
+                            htmlFor="property-description"
+                            className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            Descripción de la Propiedad (Meta Description SEO)
+                        </Label>
+                        <span
+                            className={`text-[10px] font-bold tabular-nums ${
+                                cleanDescriptionForSeo.length === 0
+                                    ? "text-slate-400"
+                                    : cleanDescriptionForSeo.length <= 160
+                                      ? "text-emerald-600 dark:text-emerald-400"
+                                      : "text-amber-600 dark:text-amber-400"
+                            }`}
+                        >
+                            {cleanDescriptionForSeo.length} / 160 caracteres óptimos para SEO
+                        </span>
+                    </div>
+
+                    <textarea
+                        id="property-description"
+                        rows={3}
+                        value={data.description}
+                        onChange={(e) => setData("description", e.target.value)}
+                        placeholder="Describe los acabados, entorno y diferenciadores de la propiedad. Este texto alimenta la etiqueta meta description del SEO..."
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    />
+                    {errors.description && (
+                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                            {errors.description}
+                        </p>
+                    )}
+
+                    {/* Live SEO & Open Graph Preview */}
+                    <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/10 dark:bg-slate-800/70">
+                        {activeCoverItem && (
+                            <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
+                                <img
+                                    src={activeCoverItem.url}
+                                    alt={data.name || "OG Image"}
+                                    className="size-full object-cover"
+                                />
+                            </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <Globe className="size-3" />
+                                <span>Vista previa SEO (H1 · Meta Description · OG Image)</span>
+                            </div>
+                            <p className="truncate text-xs font-bold text-blue-700 dark:text-blue-400">
+                                {data.name || "Nombre de la Propiedad"} - Ruvar Bienes Raíces
+                            </p>
+                            <p className="truncate text-[10px] text-emerald-700 dark:text-emerald-400">
+                                /propiedades/{previewSlug}
+                            </p>
+                            <p className="line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                                {seoDescriptionPreview}
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             {/* Sección 2: Precio y Moneda */}

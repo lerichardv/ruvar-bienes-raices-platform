@@ -537,4 +537,71 @@ class PropertyManagementTest extends TestCase
             })
         );
     }
+
+    public function test_property_description_can_be_saved_and_exposed_for_seo_meta_and_og_image(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'name' => 'Villa Mirador SEO',
+            'description' => 'Residencia contemporánea con acabados de lujo, piscina infinita y vista panorámica a toda la ciudad.',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '520000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '750',
+            'bedrooms' => 4,
+            'bathrooms' => 3.5,
+            'floors' => 2,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+            'images' => [
+                UploadedFile::fake()->image('featured-villa.jpg'),
+            ],
+            'cover_selection' => 'new:0',
+        ])->assertRedirect(route('properties.index'));
+
+        $property = Property::where('name', 'Villa Mirador SEO')->firstOrFail();
+        $this->assertSame(
+            'Residencia contemporánea con acabados de lujo, piscina infinita y vista panorámica a toda la ciudad.',
+            $property->description,
+        );
+
+        $coverImage = $property->images()->where('is_cover', true)->firstOrFail();
+        $expectedOgImage = url(Storage::disk('public')->url($coverImage->path));
+
+        $publicResponse = $this->get(route('properties.show', $property->slug));
+        $publicResponse->assertOk();
+        $publicResponse->assertSee('<meta head-key="description" name="description" content="Residencia contemporánea con acabados de lujo, piscina infinita y vista panorámica a toda la ciudad.">', false);
+        $publicResponse->assertSee('<meta head-key="og:image" property="og:image" content="'.$expectedOgImage.'">', false);
+        $publicResponse->assertInertia(fn (Assert $page) => $page
+            ->component('properties/show')
+            ->where('property.name', 'Villa Mirador SEO')
+            ->where('property.description', $property->description)
+            ->where('property.seo_description', $property->description)
+            ->where('property.seo_image_url', $expectedOgImage)
+        );
+    }
+
+    public function test_inactive_property_public_page_is_hidden_from_guests_but_visible_to_authorized_staff(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $inactiveProperty = Property::factory()->inactive()->create([
+            'name' => 'Propiedad Oculta',
+            'description' => 'Descripción interna de prueba.',
+        ]);
+
+        $this->get(route('properties.show', $inactiveProperty->slug))->assertNotFound();
+
+        $this->actingAs($admin)
+            ->get(route('properties.show', $inactiveProperty->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('properties/show')
+                ->where('property.name', 'Propiedad Oculta')
+            );
+    }
 }

@@ -52,11 +52,18 @@ class PropertySeeder extends Seeder
         foreach ($properties as $index => $definition) {
             $slug = Str::slug($definition['name']);
             $areaV2 = (float) $definition['area_v2'];
+            $listingPhrase = mb_strtolower($definition['listing_type']->label());
+            $amenitySummary = collect($definition['amenities'])
+                ->take(3)
+                ->pluck('label')
+                ->implode(', ');
+            $defaultDescription = $definition['description'] ?? "{$definition['name']} disponible {$listingPhrase} con {$definition['bedrooms']} habitaciones, {$definition['bathrooms']} baños y {$areaV2} v² de terreno. Incluye {$amenitySummary}.";
 
             $property = Property::withTrashed()->firstOrCreate(
                 ['slug' => $slug],
                 [
                     'name' => $definition['name'],
+                    'description' => $defaultDescription,
                     'listing_type' => $definition['listing_type'],
                     'price' => $definition['price'],
                     'currency' => $definition['currency'],
@@ -76,6 +83,10 @@ class PropertySeeder extends Seeder
                     'updated_by' => $admin?->id,
                 ]
             );
+
+            if ($property->description === null) {
+                $property->update(['description' => $defaultDescription]);
+            }
 
             if ($property->images()->count() === 0) {
                 $imageSet = match ($index) {

@@ -34,6 +34,7 @@ function buildInitialData(
         return {
             project_id: defaultProjectId !== null ? String(defaultProjectId) : "",
             name: "",
+            description: "",
             listing_type: "sale",
             price: "",
             currency: "USD",
@@ -63,6 +64,7 @@ function buildInitialData(
     return {
         project_id: property.project_id !== null ? String(property.project_id) : "",
         name: property.name,
+        description: property.description ?? "",
         listing_type: property.listing_type,
         price: String(property.price),
         currency: property.currency,

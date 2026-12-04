@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Enums\SettingType;
+use App\Models\Setting;
+use Illuminate\Database\Seeder;
+
+class SettingSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $definitions = [
+            [
+                'key' => 'phone',
+                'label' => 'Teléfono / WhatsApp de Contacto',
+                'description' => 'Número institucional utilizado por el botón Contactar para dirigir a WhatsApp desde el sitio web.',
+                'group' => 'contacto',
+                'type' => SettingType::String,
+                'default_value' => '+504 9999-9999',
+                'meta' => [
+                    'input_type' => 'tel',
+                    'placeholder' => '+504 9999-9999',
+                ],
+                'sort_order' => 1,
+            ],
+            [
+                'key' => 'email',
+                'label' => 'Correo Electrónico Institucional',
+                'description' => 'Correo oficial de contacto de la organización RUVAR Bienes Raíces.',
+                'group' => 'contacto',
+                'type' => SettingType::String,
+                'default_value' => 'contacto@ruvarbienesraices.com',
+                'meta' => [
+                    'input_type' => 'email',
+                    'placeholder' => 'contacto@ruvarbienesraices.com',
+                ],
+                'sort_order' => 2,
+            ],
+        ];
+
+        foreach ($definitions as $definition) {
+            $setting = Setting::firstOrNew(['key' => $definition['key']]);
+
+            $setting->label = $definition['label'];
+            $setting->description = $definition['description'];
+            $setting->group = $definition['group'];
+            $setting->type = $definition['type'];
+            $setting->meta = $definition['meta'];
+            $setting->sort_order = $definition['sort_order'];
+
+            if (! $setting->exists) {
+                $setting->value = $definition['default_value'];
+            }
+
+            $setting->save();
+        }
+    }
+}

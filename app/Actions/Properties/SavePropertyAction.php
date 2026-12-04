@@ -62,10 +62,16 @@ class SavePropertyAction
                 ? (int) $rawProjectId
                 : null;
 
+            $rawDescription = $validated['description'] ?? null;
+            $description = is_string($rawDescription) && trim($rawDescription) !== ''
+                ? trim($rawDescription)
+                : null;
+
             $attributes = [
                 'project_id' => $projectId,
                 'deleted_project_name' => null,
                 'name' => trim((string) $validated['name']),
+                'description' => $description,
                 'listing_type' => $listingType,
                 'price' => round((float) $validated['price'], 2),
                 'currency' => $currency,

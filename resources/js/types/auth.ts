@@ -33,9 +33,16 @@ export type ModulePermission = {
 export type AuthPermissions = {
     propiedades: ModulePermission;
     proyectos: ModulePermission;
+    sliders: ModulePermission;
+    configuracion: ModulePermission;
     articulos: ModulePermission;
     usuarios: ModulePermission;
     roles: ModulePermission;
+};
+
+export type SiteSettings = {
+    phone: string | null;
+    email: string | null;
 };
 
 export type Auth = {

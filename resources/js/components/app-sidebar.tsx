@@ -3,7 +3,9 @@ import {
     Building2,
     ChevronDown,
     FolderKanban,
+    Images,
     LayoutGrid,
+    Settings,
     ShieldCheck,
     User,
     Users,
@@ -36,10 +38,14 @@ export function AppSidebar() {
     const isCollapsed = !isMobile && state === "collapsed";
     const canViewProjects = auth?.permissions?.proyectos?.view ?? false;
     const canViewProperties = auth?.permissions?.propiedades?.view ?? false;
+    const canViewSliders = auth?.permissions?.sliders?.view ?? false;
+    const canViewConfiguration = auth?.permissions?.configuracion?.view ?? false;
 
     const isResumenActive = url === "/dashboard" || url === "/";
     const isProjectsActive = url.startsWith("/proyectos");
     const isPropertiesActive = url.startsWith("/propiedades");
+    const isSlidersActive = url.startsWith("/sliders");
+    const isConfigurationActive = url.startsWith("/configuracion");
     const isUsersActive = url.startsWith("/usuarios") || url.startsWith("/roles");
     const [usersOpen, setUsersOpen] = useState(true);
 
@@ -182,6 +188,24 @@ export function AppSidebar() {
                             label: "Propiedades",
                             active: isPropertiesActive,
                             icon: <Building2 className="size-4 shrink-0" />,
+                        })}
+
+                    {/* Sliders */}
+                    {canViewSliders &&
+                        renderNavLink({
+                            href: "/sliders",
+                            label: "Sliders",
+                            active: isSlidersActive,
+                            icon: <Images className="size-4 shrink-0" />,
+                        })}
+
+                    {/* Configuración */}
+                    {canViewConfiguration &&
+                        renderNavLink({
+                            href: "/configuracion",
+                            label: "Configuración",
+                            active: isConfigurationActive,
+                            icon: <Settings className="size-4 shrink-0" />,
                         })}
 
                     {/* Opción temporalmente oculta: Artículos */}

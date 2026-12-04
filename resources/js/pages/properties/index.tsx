@@ -6,6 +6,7 @@ import {
     Building2,
     Car,
     CheckCircle2,
+    ExternalLink,
     Eye,
     Layers,
     Pencil,
@@ -130,6 +131,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
             const matchesQuery =
                 query === "" ||
                 property.name.toLowerCase().includes(query) ||
+                (property.description?.toLowerCase().includes(query) ?? false) ||
                 (property.project?.name.toLowerCase().includes(query) ?? false) ||
                 (property.deleted_project_name?.toLowerCase().includes(query) ?? false) ||
                 property.amenities.some((amenity) => amenity.label.toLowerCase().includes(query));
@@ -397,11 +399,16 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                                             </td>
 
                                             {/* Propiedad */}
-                                            <td className="px-4 py-4">
+                                            <td className="max-w-xs px-4 py-4">
                                                 <div className="flex flex-col gap-1">
                                                     <span className="font-bold text-slate-900 dark:text-white">
                                                         {property.name}
                                                     </span>
+                                                    {property.description && (
+                                                        <span className="line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                                            {property.description}
+                                                        </span>
+                                                    )}
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                                         <span className="inline-flex items-center gap-1">
                                                             <BedDouble className="size-3 text-slate-400" />
@@ -535,6 +542,16 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                                             {/* Acciones */}
                                             <td className="py-4 pl-4 pr-6 text-right">
                                                 <div className="flex items-center justify-end gap-1 text-slate-400">
+                                                    <a
+                                                        href={`/propiedades/${property.slug}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                                        title="Ver ficha pública (SEO)"
+                                                    >
+                                                        <ExternalLink className="size-4" />
+                                                    </a>
+
                                                     <button
                                                         type="button"
                                                         onClick={() => setViewingProperty(property)}

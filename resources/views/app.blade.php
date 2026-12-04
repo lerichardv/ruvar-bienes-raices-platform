@@ -39,11 +39,19 @@
         <link rel="manifest" href="/site.webmanifest">
 
         @fonts
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Syne:wght@400..800&display=swap" rel="stylesheet">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $metaTitle ?? config('app.name', 'Laravel') }}</title>
+            <meta head-key="description" name="description" content="{{ $metaDescription ?? 'RUVAR Bienes Raíces — Propiedades de lujo y proyectos residenciales exclusivos.' }}">
+            <meta head-key="og:type" property="og:type" content="website">
+            <meta head-key="og:title" property="og:title" content="{{ $metaTitle ?? config('app.name', 'Laravel') }}">
+            <meta head-key="og:description" property="og:description" content="{{ $metaDescription ?? 'RUVAR Bienes Raíces — Propiedades de lujo y proyectos residenciales exclusivos.' }}">
+            <meta head-key="og:image" property="og:image" content="{{ $metaImage ?? asset('images/ruvar.webp') }}">
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

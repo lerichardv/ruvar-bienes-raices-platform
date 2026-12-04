@@ -1,0 +1,363 @@
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RuvarBadge, RuvarButton, RuvarIconButton } from "@/components/public";
+import type { SlideItem, SliderItem } from "@/pages/sliders/types";
+
+interface HeroSliderProps {
+    slider: SliderItem | null;
+}
+
+function SlideActionButton({ slide }: { slide: SlideItem }) {
+    const label = slide.button_label?.trim() ?? "";
+    const action = slide.button_action?.trim() ?? "";
+
+    if (!label || !action) {
+        return null;
+    }
+
+    const handleAnchorClick = (e: React.MouseEvent<Element>) => {
+        if (!action.startsWith("#")) {
+            return;
+        }
+        const target = document.querySelector(action);
+        if (target) {
+            e.preventDefault();
+            const prefersReducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            target.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "start",
+            });
+        }
+    };
+
+    return (
+        <RuvarButton
+            href={action}
+            variant="primary"
+            size="lg"
+            openInNewTab={slide.open_in_new_tab}
+            onClick={action.startsWith("#") ? handleAnchorClick : undefined}
+        >
+            <span>{label}</span>
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </RuvarButton>
+    );
+}
+
+export function HeroSlider({ slider }: HeroSliderProps) {
+    const slides = useMemo(
+        () => (slider?.is_active ? slider.slides.filter((s) => s.is_active) : []),
+        [slider],
+    );
+
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
+    const [announcement, setAnnouncement] = useState("");
+    const hasInteractedRef = useRef(false);
+
+    useEffect(() => {
+        if (activeIndex >= slides.length) {
+            setActiveIndex(0);
+        }
+    }, [activeIndex, slides.length]);
+
+    const goToSlide = useCallback(
+        (nextIndex: number, announce = true) => {
+            if (slides.length === 0) {
+                return;
+            }
+            const normalized = ((nextIndex % slides.length) + slides.length) % slides.length;
+            setActiveIndex(normalized);
+            if (announce) {
+                hasInteractedRef.current = true;
+                setAnnouncement(`Diapositiva ${normalized + 1} de ${slides.length}`);
+            }
+        },
+        [slides.length],
+    );
+
+    const handleNext = useCallback(() => {
+        goToSlide(activeIndex + 1, true);
+    }, [activeIndex, goToSlide]);
+
+    const handlePrevious = useCallback(() => {
+        goToSlide(activeIndex - 1, true);
+    }, [activeIndex, goToSlide]);
+
+    useEffect(() => {
+        if (!slider?.autoplay || slides.length <= 1 || isPaused) {
+            return;
+        }
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reducedMotion) {
+            return;
+        }
+
+        const intervalMs = Math.max(2000, slider.autoplay_interval_ms || 6000);
+        const timer = window.setInterval(() => {
+            setActiveIndex((prev) => (prev + 1) % slides.length);
+        }, intervalMs);
+
+        return () => window.clearInterval(timer);
+    }, [slider?.autoplay, slider?.autoplay_interval_ms, slides.length, isPaused]);
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+        if (slides.length <= 1) {
+            return;
+        }
+
+        const targetTag = (e.target as HTMLElement).tagName;
+        if (targetTag === "INPUT" || targetTag === "TEXTAREA") {
+            return;
+        }
+
+        if (e.key === "ArrowRight") {
+            e.preventDefault();
+            handleNext();
+        } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            handlePrevious();
+        }
+    };
+
+    const handleScrollToContent = () => {
+        const target =
+            document.querySelector("#proyectos") ?? document.querySelector("#propiedades");
+        if (target) {
+            const prefersReducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            target.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "start",
+            });
+        }
+    };
+
+    if (slides.length === 0) {
+        return (
+            <section
+                id="inicio"
+                className="relative isolate flex h-svh min-h-[620px] w-full items-center overflow-hidden bg-[#060b16]"
+            >
+                <img
+                    src="/images/bg-hero.webp"
+                    alt="RUVAR Bienes Raíces"
+                    fetchPriority="high"
+                    className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#060b16] via-[#060b16]/65 to-[#060b16]/50"
+                />
+
+                <div className="w-full px-6 md:px-20 lg:px-24">
+                    <div className="mx-auto flex max-w-5xl flex-col items-center space-y-6 text-center md:mx-0 md:items-start md:text-left">
+                        <RuvarBadge tone="dark">
+                            <Sparkles className="size-3.5 text-amber-400" />
+                            <span>Portafolio Inmobiliario Exclusivo</span>
+                        </RuvarBadge>
+
+                        <h1 className="text-4xl font-bold uppercase tracking-tight text-white sm:text-5xl lg:text-6xl">
+                            RUVAR BIENES RAÍCES
+                        </h1>
+
+                        <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                            Propiedades residenciales de alto nivel, proyectos exclusivos y asesoría
+                            patrimonial integral.
+                        </p>
+
+                        <div className="pt-2">
+                            <RuvarButton
+                                href="#propiedades"
+                                variant="primary"
+                                size="lg"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    document
+                                        .querySelector("#propiedades")
+                                        ?.scrollIntoView({ behavior: "smooth" });
+                                }}
+                            >
+                                <span>Explorar Propiedades</span>
+                                <ArrowRight className="size-4" />
+                            </RuvarButton>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    const showArrows = Boolean(slider?.show_arrows && slides.length > 1);
+    const showIndicators = Boolean(slider?.show_indicators && slides.length > 1);
+
+    return (
+        <section
+            id="inicio"
+            aria-roledescription="carousel"
+            aria-label={slider?.name || "Carrusel principal RUVAR"}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsPaused(true)}
+            onBlurCapture={() => setIsPaused(false)}
+            onKeyDown={handleKeyDown}
+            className="relative isolate h-svh min-h-[620px] w-full overflow-hidden bg-[#060b16]"
+        >
+            {/* Slides */}
+            <div className="relative size-full">
+                {slides.map((slide, index) => {
+                    const isActive = index === activeIndex;
+                    const hasDescription = Boolean(
+                        slide.description && slide.description.trim().length > 0,
+                    );
+                    const HeadingTag = isActive ? "h1" : "h2";
+
+                    return (
+                        <div
+                            key={slide.id}
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label={`${index + 1} de ${slides.length}`}
+                            aria-hidden={!isActive}
+                            className={`absolute inset-0 size-full overflow-hidden transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+                                isActive ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
+                            }`}
+                        >
+                            {/* Full-bleed background image */}
+                            <img
+                                src={slide.image_url}
+                                alt={slide.title}
+                                fetchPriority={index === 0 ? "high" : "low"}
+                                loading={index === 0 ? undefined : "lazy"}
+                                className={`pointer-events-none absolute inset-0 size-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${
+                                    isActive ? "scale-105" : "scale-100"
+                                }`}
+                            />
+
+                            {/* Editorial dark scrim */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060b16] via-[#060b16]/45 to-[#060b16]/55"
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060b16]/85 via-[#060b16]/45 to-transparent"
+                            />
+
+                            {/* Slide Content */}
+                            <div className="relative z-10 flex size-full w-full flex-col items-center justify-center px-6 py-24 text-center md:items-start md:px-20 md:pb-16 md:pt-28 md:text-left lg:px-24">
+                                <div
+                                    className={`flex max-w-5xl flex-col items-center space-y-5 transition-all duration-700 ease-out motion-reduce:transition-none md:items-start ${
+                                        isActive
+                                            ? "translate-y-0 opacity-100"
+                                            : "translate-y-4 opacity-0"
+                                    }`}
+                                >
+                                    <RuvarBadge tone="dark">
+                                        <span className="size-1.5 bg-sky-400" />
+                                        <span>RUVAR Bienes Raíces</span>
+                                    </RuvarBadge>
+
+                                    <HeadingTag className="text-3xl font-bold uppercase leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
+                                        {slide.title}
+                                    </HeadingTag>
+
+                                    {hasDescription && (
+                                        <p className="max-w-2xl text-sm leading-relaxed text-slate-200/95 sm:text-base lg:text-lg">
+                                            {slide.description}
+                                        </p>
+                                    )}
+
+                                    {slide.button_label && slide.button_action && (
+                                        <div className="pt-2">
+                                            <SlideActionButton slide={slide} />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Screen reader live region for user-triggered slide changes */}
+            <p className="sr-only" role="status" aria-live="polite">
+                {hasInteractedRef.current ? announcement : ""}
+            </p>
+
+            {/* Previous / Next Controls (Chamfered Architectural Buttons) */}
+            {showArrows && (
+                <div className="pointer-events-none absolute bottom-5 right-6 z-20 flex items-center gap-2 md:inset-x-0 md:bottom-auto md:right-auto md:top-1/2 md:w-full md:-translate-y-1/2 md:justify-between md:px-6 lg:px-8">
+                    <RuvarIconButton
+                        onClick={handlePrevious}
+                        aria-label="Diapositiva anterior"
+                        className="pointer-events-auto"
+                    >
+                        <ChevronLeft className="size-5" />
+                    </RuvarIconButton>
+
+                    <RuvarIconButton
+                        onClick={handleNext}
+                        aria-label="Siguiente diapositiva"
+                        className="pointer-events-auto"
+                    >
+                        <ChevronRight className="size-5" />
+                    </RuvarIconButton>
+                </div>
+            )}
+
+            {/* Bottom Controls Row: Indicators + Scroll Cue */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex w-full items-center justify-between px-6 md:bottom-8 md:px-12 lg:px-16">
+                {showIndicators ? (
+                    <nav
+                        aria-label="Seleccionar diapositiva"
+                        className="pointer-events-auto flex items-center gap-1"
+                    >
+                        {slides.map((slide, index) => {
+                            const isCurrent = index === activeIndex;
+
+                            return (
+                                <button
+                                    key={slide.id}
+                                    type="button"
+                                    onClick={() => goToSlide(index, true)}
+                                    aria-label={`Ir a la diapositiva ${index + 1}: ${slide.title}`}
+                                    aria-current={isCurrent ? "true" : undefined}
+                                    style={{ touchAction: "manipulation" }}
+                                    className="group flex min-h-8 min-w-8 items-center justify-center p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                >
+                                    <span
+                                        style={{ "--ruvar-chamfer": "2px" } as React.CSSProperties}
+                                        className={`ruvar-chamfer block h-1.5 transition-all duration-300 ${
+                                            isCurrent
+                                                ? "w-10 bg-white ring-1 ring-sky-400/70"
+                                                : "w-4 bg-white/35 group-hover:bg-white/65"
+                                        }`}
+                                    />
+                                </button>
+                            );
+                        })}
+                    </nav>
+                ) : (
+                    <div />
+                )}
+
+                <div className="pointer-events-auto hidden sm:block">
+                    <RuvarButton
+                        onClick={handleScrollToContent}
+                        variant="outline"
+                        size="sm"
+                        aria-label="Desplazar hacia proyectos y propiedades"
+                    >
+                        <span>Explorar</span>
+                        <ArrowDown className="size-3.5 animate-bounce" />
+                    </RuvarButton>
+                </div>
+            </div>
+        </section>
+    );
+}

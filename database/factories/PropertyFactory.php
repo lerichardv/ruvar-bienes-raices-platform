@@ -33,6 +33,7 @@ class PropertyFactory extends Factory
         return [
             'name' => Str::title($name),
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
+            'description' => fake()->paragraph(2),
             'listing_type' => $listingType,
             'price' => $listingType === PropertyListingType::Sale
                 ? ($currency === PropertyCurrency::Usd ? fake()->numberBetween(150000, 950000) : fake()->numberBetween(3500000, 22000000))

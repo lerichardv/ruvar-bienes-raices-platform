@@ -18,6 +18,8 @@ class RoleAndPermissionSeeder extends Seeder
         $modules = [
             'propiedades' => 'Propiedades',
             'proyectos' => 'Proyectos',
+            'sliders' => 'Sliders',
+            'configuracion' => 'Configuración',
             'articulos' => 'Artículos',
             'usuarios' => 'Lista de Usuarios',
             'roles' => 'Roles de Usuarios',
@@ -107,10 +109,12 @@ class RoleAndPermissionSeeder extends Seeder
             $permissions['articulos.view']->id,
         ]);
 
-        // Editor gets manage articles, view properties, view projects
+        // Editor gets manage articles and sliders, view properties, view projects
         $editorRole->permissions()->sync([
             $permissions['articulos.view']->id,
             $permissions['articulos.manage']->id,
+            $permissions['sliders.view']->id,
+            $permissions['sliders.manage']->id,
             $permissions['propiedades.view']->id,
             $permissions['proyectos.view']->id,
         ]);

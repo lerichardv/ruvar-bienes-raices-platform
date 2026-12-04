@@ -33,6 +33,9 @@ export interface PropertyItem {
     deleted_project_name: string | null;
     name: string;
     slug: string;
+    description: string | null;
+    seo_description: string;
+    seo_image_url: string | null;
     listing_type: PropertyListingType;
     listing_type_label: string;
     price: number;
@@ -77,6 +80,7 @@ export interface PropertyFilters {
 export interface PropertyFormData {
     project_id: string;
     name: string;
+    description: string;
     listing_type: PropertyListingType;
     price: string;
     currency: PropertyCurrency;

@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deleted_project_name
  * @property string $name
  * @property string $slug
+ * @property string|null $description
  * @property PropertyListingType $listing_type
  * @property string $price
  * @property PropertyCurrency $currency
@@ -56,6 +57,7 @@ class Property extends Model
         'deleted_project_name',
         'name',
         'slug',
+        'description',
         'listing_type',
         'price',
         'currency',

@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Sliders;
+
+use App\Models\Slide;
+use App\Models\Slider;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+
+class SaveSlideAction
+{
+    /**
+     * Create or update a slide within a slider.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    public function execute(
+        Slider $slider,
+        array $validated,
+        ?UploadedFile $imageFile,
+        User $actor,
+        ?Slide $slide = null,
+    ): Slide {
+        return DB::transaction(function () use ($slider, $validated, $imageFile, $actor, $slide): Slide {
+            $rawDescription = $validated['description'] ?? null;
+            $description = is_string($rawDescription) && trim($rawDescription) !== ''
+                ? trim($rawDescription)
+                : null;
+
+            $rawButtonLabel = $validated['button_label'] ?? null;
+            $buttonLabel = is_string($rawButtonLabel) && trim($rawButtonLabel) !== ''
+                ? trim($rawButtonLabel)
+                : null;
+
+            $rawButtonAction = $validated['button_action'] ?? null;
+            $buttonAction = is_string($rawButtonAction) && trim($rawButtonAction) !== ''
+                ? trim($rawButtonAction)
+                : null;
+
+            if ($buttonLabel === null || $buttonAction === null) {
+                $buttonLabel = null;
+                $buttonAction = null;
+            }
+
+            $attributes = [
+                'slider_id' => $slider->id,
+                'title' => trim((string) $validated['title']),
+                'description' => $description,
+                'button_label' => $buttonLabel,
+                'button_action' => $buttonAction,
+                'open_in_new_tab' => (bool) ($validated['open_in_new_tab'] ?? false),
+                'is_active' => (bool) ($validated['is_active'] ?? true),
+                'updated_by' => $actor->id,
+            ];
+
+            if ($imageFile !== null) {
+                $storedPath = $imageFile->store("sliders/{$slider->id}", 'public');
+
+                if ($storedPath === false) {
+                    throw new RuntimeException('No se pudo almacenar la imagen de la diapositiva.');
+                }
+
+                if ($slide !== null && $slide->image_disk !== 'asset') {
+                    Storage::disk($slide->image_disk)->delete($slide->image_path);
+                }
+
+                $attributes['image_disk'] = 'public';
+                $attributes['image_path'] = $storedPath;
+                $attributes['original_name'] = $imageFile->getClientOriginalName();
+            }
+
+            if ($slide === null) {
+                $maxOrder = (int) ($slider->slides()->max('sort_order') ?? -1);
+                $attributes['sort_order'] = $maxOrder + 1;
+                $attributes['created_by'] = $actor->id;
+
+                $slide = Slide::create($attributes);
+            } else {
+                $slide->update($attributes);
+            }
+
+            return $slide->fresh() ?? $slide;
+        });
+    }
+}

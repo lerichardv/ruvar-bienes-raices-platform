@@ -2,13 +2,17 @@
 
 use App\Http\Controllers\ArchivedProjectController;
 use App\Http\Controllers\ArchivedPropertyController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SlideController;
+use App\Http\Controllers\SliderController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
@@ -67,6 +71,48 @@ Route::middleware(['auth'])->group(function () {
             ->name('properties.force-destroy');
     });
 
+    // Sliders Management
+    Route::middleware('permission:sliders,view')->group(function () {
+        Route::get('sliders', [SliderController::class, 'index'])
+            ->name('sliders.index');
+    });
+
+    Route::middleware('permission:sliders,manage')->group(function () {
+        Route::post('sliders', [SliderController::class, 'store'])
+            ->name('sliders.store');
+        Route::put('sliders/{slider}', [SliderController::class, 'update'])
+            ->name('sliders.update');
+        Route::patch('sliders/{slider}/toggle-status', [SliderController::class, 'toggleStatus'])
+            ->name('sliders.toggle-status');
+        Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])
+            ->name('sliders.destroy');
+
+        Route::post('sliders/{slider}/slides', [SlideController::class, 'store'])
+            ->name('sliders.slides.store');
+        Route::put('sliders/{slider}/slides/{slide}', [SlideController::class, 'update'])
+            ->scopeBindings()
+            ->name('sliders.slides.update');
+        Route::patch('sliders/{slider}/slides/reorder', [SlideController::class, 'reorder'])
+            ->name('sliders.slides.reorder');
+        Route::patch('sliders/{slider}/slides/{slide}/toggle-status', [SlideController::class, 'toggleStatus'])
+            ->scopeBindings()
+            ->name('sliders.slides.toggle-status');
+        Route::delete('sliders/{slider}/slides/{slide}', [SlideController::class, 'destroy'])
+            ->scopeBindings()
+            ->name('sliders.slides.destroy');
+    });
+
+    // Platform Configuration (Seeder-defined settings)
+    Route::middleware('permission:configuracion,view')->group(function () {
+        Route::get('configuracion', [SettingController::class, 'index'])
+            ->name('configuration.index');
+    });
+
+    Route::middleware('permission:configuracion,manage')->group(function () {
+        Route::put('configuracion/{setting}', [SettingController::class, 'update'])
+            ->name('configuration.update');
+    });
+
     // Users Management
     Route::resource('usuarios', UserController::class)
         ->names('users')
@@ -78,5 +124,9 @@ Route::middleware(['auth'])->group(function () {
         ->names('roles')
         ->except(['create', 'show', 'edit']);
 });
+
+// Public Property Detail (SEO)
+Route::get('propiedades/{property:slug}', [PropertyController::class, 'show'])
+    ->name('properties.show');
 
 require __DIR__.'/settings.php';

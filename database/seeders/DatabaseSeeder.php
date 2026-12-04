@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             RoleAndPermissionSeeder::class,
             PropertySeeder::class,
             ProjectSeeder::class,
+            SliderSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }
