@@ -33,7 +33,7 @@ class ArchivedPropertyTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('properties/archived')
+            ->component('dashboard/properties/archived')
             ->has('properties', 1)
             ->where('properties.0.name', 'Propiedad Archivada')
         );

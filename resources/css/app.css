@@ -14,8 +14,7 @@
     --font-public-display: "Syne", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
     --font-public-body:
         "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-public-display:
-        "Syne", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-public-display: "Syne", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
     --font-public-body:
         "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -239,4 +238,61 @@
 .ruvar-public-site h6,
 .ruvar-public-site .font-public-display {
     font-family: var(--font-public-display);
+}
+
+/* RUVAR Public Website: Infinite Partners Logo Marquee */
+@keyframes ruvar-marquee-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.ruvar-marquee-viewport {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000000 8%,
+        #000000 92%,
+        transparent
+    );
+    mask-image: linear-gradient(to right, transparent, #000000 8%, #000000 92%, transparent);
+}
+
+.ruvar-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: ruvar-marquee-scroll 38s linear infinite;
+}
+
+.ruvar-marquee-viewport:hover .ruvar-marquee-track,
+.ruvar-marquee-viewport:focus-within .ruvar-marquee-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ruvar-marquee-viewport {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .ruvar-marquee-track {
+        width: 100%;
+        justify-content: center;
+        animation: none;
+    }
+
+    .ruvar-marquee-group {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-right: 0;
+    }
+
+    .ruvar-marquee-duplicate {
+        display: none;
+    }
 }

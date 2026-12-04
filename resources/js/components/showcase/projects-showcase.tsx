@@ -1,9 +1,7 @@
-import { FolderKanban } from "lucide-react";
-import { useState } from "react";
-import { RuvarBadge, RuvarSurface } from "@/components/public";
-import type { ProjectItem } from "@/pages/projects/types";
+import { ArrowRight, FolderKanban } from "lucide-react";
+import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
+import type { ProjectItem } from "@/types/real-estate";
 import { ProjectCard } from "./project-card";
-import { ProjectDetailDialog } from "./project-detail-dialog";
 
 interface ProjectsShowcaseProps {
     projects: ProjectItem[];
@@ -11,6 +9,8 @@ interface ProjectsShowcaseProps {
     eyebrow?: string;
     title?: string;
     subtitle?: string;
+    viewAllHref?: string;
+    viewAllLabel?: string;
 }
 
 export function ProjectsShowcase({
@@ -19,9 +19,9 @@ export function ProjectsShowcase({
     eyebrow = "Desarrollos Exclusivos",
     title = "Proyectos Inmobiliarios",
     subtitle = "Comunidades privadas, torres residenciales y complejos urbanísticos diseñados con visión arquitectónica y alta plusvalía.",
+    viewAllHref,
+    viewAllLabel = "Ver Todos los Proyectos",
 }: ProjectsShowcaseProps) {
-    const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-
     return (
         <section
             id={id}
@@ -29,19 +29,30 @@ export function ProjectsShowcase({
         >
             <div className="mx-auto max-w-7xl space-y-10 px-6 md:px-12">
                 {/* Section Header */}
-                <div className="max-w-2xl space-y-3">
-                    <RuvarBadge tone="sky">
-                        <FolderKanban className="size-3.5" />
-                        <span>{eyebrow}</span>
-                    </RuvarBadge>
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="max-w-2xl space-y-3">
+                        <RuvarBadge tone="sky">
+                            <FolderKanban className="size-3.5" />
+                            <span>{eyebrow}</span>
+                        </RuvarBadge>
 
-                    <h2 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
-                        {title}
-                    </h2>
+                        <h2 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
+                            {title}
+                        </h2>
 
-                    <p className="text-sm leading-relaxed text-slate-400 sm:text-base">
-                        {subtitle}
-                    </p>
+                        <p className="text-sm leading-relaxed text-slate-400 sm:text-base">
+                            {subtitle}
+                        </p>
+                    </div>
+
+                    {viewAllHref && projects.length > 0 && (
+                        <div className="shrink-0">
+                            <RuvarButton href={viewAllHref} variant="outline" size="md">
+                                <span>{viewAllLabel}</span>
+                                <ArrowRight className="size-4" />
+                            </RuvarButton>
+                        </div>
+                    )}
                 </div>
 
                 {/* Grid */}
@@ -62,24 +73,11 @@ export function ProjectsShowcase({
                 ) : (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {projects.map((project) => (
-                            <ProjectCard
-                                key={project.id}
-                                project={project}
-                                onSelect={setSelectedProject}
-                            />
+                            <ProjectCard key={project.id} project={project} />
                         ))}
                     </div>
                 )}
             </div>
-
-            <ProjectDetailDialog
-                project={selectedProject}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setSelectedProject(null);
-                    }
-                }}
-            />
         </section>
     );
 }

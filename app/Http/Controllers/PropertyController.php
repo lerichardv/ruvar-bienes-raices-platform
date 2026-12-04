@@ -84,7 +84,7 @@ class PropertyController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('properties/index', [
+        return Inertia::render('dashboard/properties/index', [
             'properties' => $properties,
             'projects' => $projects,
             'stats' => $stats,
@@ -98,6 +98,50 @@ class PropertyController extends Controller
             'can' => [
                 'manage' => $user?->hasPermission('propiedades', 'manage') ?? false,
             ],
+        ]);
+    }
+
+    /**
+     * Display the public catalog page listing all active properties.
+     */
+    public function publicIndex(Request $request): Response
+    {
+        $search = trim((string) $request->input('search', ''));
+        $listingType = (string) $request->input('listing_type', 'all');
+        $currency = (string) $request->input('currency', 'all');
+        $projectId = (string) $request->input('project_id', 'all');
+
+        $properties = Property::query()
+            ->active()
+            ->with(['images', 'project.images'])
+            ->latest('id')
+            ->get()
+            ->map(fn (Property $property): array => PropertyPresenter::toArray($property))
+            ->values()
+            ->all();
+
+        $projects = Project::query()
+            ->active()
+            ->with('images')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Project $project): array => ProjectPresenter::toOption($project))
+            ->values()
+            ->all();
+
+        return Inertia::render('properties/index', [
+            'properties' => $properties,
+            'projects' => $projects,
+            'filters' => [
+                'search' => $search,
+                'listing_type' => $listingType,
+                'currency' => $currency,
+                'project_id' => $projectId,
+            ],
+        ])->withViewData([
+            'metaTitle' => 'Catálogo de Propiedades - Ruvar Bienes Raíces',
+            'metaDescription' => 'Explora todas las propiedades en venta y alquiler de RUVAR Bienes Raíces.',
+            'metaImage' => asset('images/og-ruvar.jpg'),
         ]);
     }
 
@@ -117,12 +161,28 @@ class PropertyController extends Controller
         $property->load(['images', 'project.images']);
         $presented = PropertyPresenter::toArray($property);
 
+        $similarProperties = Property::query()
+            ->active()
+            ->where('id', '!=', $property->id)
+            ->with(['images', 'project.images'])
+            ->when($property->project_id !== null, function ($query) use ($property): void {
+                $query->orderByRaw('CASE WHEN project_id = ? THEN 0 ELSE 1 END', [$property->project_id]);
+            })
+            ->orderByRaw('CASE WHEN listing_type = ? THEN 0 ELSE 1 END', [$property->listing_type->value])
+            ->latest('id')
+            ->limit(8)
+            ->get()
+            ->map(fn (Property $item): array => PropertyPresenter::toArray($item))
+            ->values()
+            ->all();
+
         $metaTitle = "{$property->name} - Ruvar Bienes Raíces";
         $metaDescription = (string) $presented['seo_description'];
-        $metaImage = $presented['seo_image_url'] ?? asset('images/ruvar.webp');
+        $metaImage = $presented['seo_image_url'] ?? asset('images/og-ruvar.jpg');
 
         return Inertia::render('properties/show', [
             'property' => $presented,
+            'similarProperties' => $similarProperties,
         ])->withViewData([
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,

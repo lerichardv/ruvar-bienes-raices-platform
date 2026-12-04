@@ -36,7 +36,7 @@ class SettingController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('configuration/index', [
+        return Inertia::render('dashboard/configuration/index', [
             'settings' => $settings,
             'can' => [
                 'manage' => $user?->hasPermission('configuracion', 'manage') ?? false,

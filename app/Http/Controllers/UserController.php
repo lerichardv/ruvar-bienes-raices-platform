@@ -52,7 +52,7 @@ class UserController extends Controller
 
         $roles = Role::select('id', 'name', 'slug', 'color')->get();
 
-        return Inertia::render('users/index', [
+        return Inertia::render('dashboard/users/index', [
             'users' => $users,
             'roles' => $roles,
             'filters' => [

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 56" fill="none" role="img" aria-label="Voss Architektur">
+  <g transform="translate(8, 12)">
+    <rect x="0" y="0" width="32" height="32" rx="1" stroke="#38BDF8" stroke-width="1.6"/>
+    <path d="M8 8L16 25L24 8" stroke="#F8FAFC" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+  </g>
+  <text x="52" y="29" fill="#F8FAFC" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="4.2">VOSS</text>
+  <text x="52" y="43" fill="#94A3B8" font-family="Helvetica Neue, Arial, sans-serif" font-size="8.2" font-weight="500" letter-spacing="3.2">ARCHITEKTUR</text>
+</svg>

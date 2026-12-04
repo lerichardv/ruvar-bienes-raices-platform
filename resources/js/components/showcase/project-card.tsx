@@ -1,16 +1,17 @@
+import { Link } from "@inertiajs/react";
 import { ArrowUpRight, Building2, FolderKanban, MapPin } from "lucide-react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
 import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
-import type { ProjectItem } from "@/pages/projects/types";
+import type { ProjectItem } from "@/types/real-estate";
 
 interface ProjectCardProps {
     project: ProjectItem;
-    onSelect?: (project: ProjectItem) => void;
 }
 
-export function ProjectCard({ project, onSelect }: ProjectCardProps) {
+export function ProjectCard({ project }: ProjectCardProps) {
     const visibleAmenities = project.amenities.slice(0, 3);
     const remainingAmenities = Math.max(0, project.amenities.length - visibleAmenities.length);
+    const projectUrl = `/proyectos/${project.slug}`;
 
     return (
         <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -21,7 +22,10 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
                 innerClassName="flex flex-col"
             >
                 {/* Cover Image */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#070e1c]">
+                <Link
+                    href={projectUrl}
+                    className="relative block aspect-[16/10] w-full overflow-hidden bg-[#070e1c]"
+                >
                     {project.cover_image_url ? (
                         <img
                             src={project.cover_image_url}
@@ -40,7 +44,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1524] via-[#0d1524]/25 to-transparent"
                     />
 
-                    <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-start gap-2">
+                    <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
                         <RuvarBadge tone="emerald" className="shrink-0">
                             <Building2 className="size-3" />
                             <span>
@@ -48,15 +52,24 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
                                 {project.properties_count === 1 ? "Unidad" : "Unidades"}
                             </span>
                         </RuvarBadge>
+
+                        <span
+                            style={{ "--ruvar-chamfer": "6px" } as React.CSSProperties}
+                            className="ruvar-chamfer flex size-8 items-center justify-center bg-[#060b16]/85 text-white opacity-0 ring-1 ring-white/20 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100"
+                        >
+                            <ArrowUpRight className="size-4" />
+                        </span>
                     </div>
-                </div>
+                </Link>
 
                 {/* Body */}
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                     <div className="space-y-2.5">
-                        <h3 className="text-xl font-bold tracking-tight text-white transition-colors group-hover:text-sky-300">
-                            {project.name}
-                        </h3>
+                        <Link href={projectUrl} className="block">
+                            <h3 className="text-xl font-bold tracking-tight text-white transition-colors group-hover:text-sky-300">
+                                {project.name}
+                            </h3>
+                        </Link>
 
                         {project.location && (
                             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -91,19 +104,17 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
                         )}
                     </div>
 
-                    {onSelect && (
-                        <div className="border-t border-white/10 pt-3.5">
-                            <RuvarButton
-                                variant="subtle"
-                                size="md"
-                                className="w-full"
-                                onClick={() => onSelect(project)}
-                            >
-                                <span>Explorar Proyecto</span>
-                                <ArrowUpRight className="size-3.5" />
-                            </RuvarButton>
-                        </div>
-                    )}
+                    <div className="border-t border-white/10 pt-3.5">
+                        <RuvarButton
+                            href={projectUrl}
+                            variant="subtle"
+                            size="md"
+                            className="w-full"
+                        >
+                            <span>Explorar Proyecto</span>
+                            <ArrowUpRight className="size-3.5" />
+                        </RuvarButton>
+                    </div>
                 </div>
             </RuvarSurface>
         </article>

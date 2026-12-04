@@ -79,7 +79,7 @@ class RoleController extends Controller
                 ];
             });
 
-        return Inertia::render('roles/index', [
+        return Inertia::render('dashboard/roles/index', [
             'roles' => $roles,
             'modules' => $modules,
         ]);

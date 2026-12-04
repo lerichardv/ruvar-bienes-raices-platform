@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::middleware(['auth'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::prefix('dashboard')->middleware(['auth'])->group(function () {
+    Route::inertia('/', 'dashboard/index')->name('dashboard');
 
     // Projects Management
     Route::middleware('permission:proyectos,view')->group(function () {
@@ -114,19 +114,46 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Users Management
-    Route::resource('usuarios', UserController::class)
-        ->names('users')
-        ->parameters(['usuarios' => 'user'])
-        ->except(['create', 'show', 'edit']);
+    Route::middleware('permission:usuarios,view')->group(function () {
+        Route::get('usuarios', [UserController::class, 'index'])
+            ->name('users.index');
+    });
+
+    Route::middleware('permission:usuarios,manage')->group(function () {
+        Route::post('usuarios', [UserController::class, 'store'])
+            ->name('users.store');
+        Route::put('usuarios/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+        Route::patch('usuarios/{user}', [UserController::class, 'update']);
+        Route::delete('usuarios/{user}', [UserController::class, 'destroy'])
+            ->name('users.destroy');
+    });
 
     // Roles & Permissions Management
-    Route::resource('roles', RoleController::class)
-        ->names('roles')
-        ->except(['create', 'show', 'edit']);
+    Route::middleware('permission:roles,view')->group(function () {
+        Route::get('roles', [RoleController::class, 'index'])
+            ->name('roles.index');
+    });
+
+    Route::middleware('permission:roles,manage')->group(function () {
+        Route::post('roles', [RoleController::class, 'store'])
+            ->name('roles.store');
+        Route::put('roles/{role}', [RoleController::class, 'update'])
+            ->name('roles.update');
+        Route::patch('roles/{role}', [RoleController::class, 'update']);
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+            ->name('roles.destroy');
+    });
 });
 
-// Public Property Detail (SEO)
+// Public Properties & Projects Catalog & Detail (SEO)
+Route::get('propiedades', [PropertyController::class, 'publicIndex'])
+    ->name('public.properties.index');
 Route::get('propiedades/{property:slug}', [PropertyController::class, 'show'])
     ->name('properties.show');
+Route::get('proyectos', [ProjectController::class, 'publicIndex'])
+    ->name('public.projects.index');
+Route::get('proyectos/{project:slug}', [ProjectController::class, 'show'])
+    ->name('projects.show');
 
 require __DIR__.'/settings.php';

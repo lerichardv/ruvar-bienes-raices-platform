@@ -1,7 +1,16 @@
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import {
+    ArrowDown,
+    ArrowRight,
+    ArrowUpRight,
+    ChevronLeft,
+    ChevronRight,
+    MessageCircle,
+    Sparkles,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LucideIconByName } from "@/components/lucide-icon-picker";
 import { RuvarBadge, RuvarButton, RuvarIconButton } from "@/components/public";
-import type { SlideItem, SliderItem } from "@/pages/sliders/types";
+import type { SlideItem, SliderItem } from "@/types/real-estate";
 
 interface HeroSliderProps {
     slider: SliderItem | null;
@@ -32,16 +41,23 @@ function SlideActionButton({ slide }: { slide: SlideItem }) {
         }
     };
 
+    const isWhatsApp = slide.button_action_type === "whatsapp";
+
     return (
         <RuvarButton
             href={action}
             variant="primary"
             size="lg"
-            openInNewTab={slide.open_in_new_tab}
+            openInNewTab={slide.open_in_new_tab || isWhatsApp}
             onClick={action.startsWith("#") ? handleAnchorClick : undefined}
         >
+            {isWhatsApp && <MessageCircle className="size-4 text-emerald-700" />}
             <span>{label}</span>
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            {isWhatsApp ? (
+                <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            ) : (
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            )}
         </RuvarButton>
     );
 }
@@ -257,10 +273,19 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                                             : "translate-y-4 opacity-0"
                                     }`}
                                 >
-                                    <RuvarBadge tone="dark">
-                                        <span className="size-1.5 bg-sky-400" />
-                                        <span>RUVAR Bienes Raíces</span>
-                                    </RuvarBadge>
+                                    {slide.badge_text && slide.badge_text.trim().length > 0 && (
+                                        <RuvarBadge tone="dark">
+                                            {slide.badge_icon ? (
+                                                <LucideIconByName
+                                                    name={slide.badge_icon}
+                                                    className="size-3.5 text-sky-400"
+                                                />
+                                            ) : (
+                                                <span className="size-1.5 bg-sky-400" />
+                                            )}
+                                            <span>{slide.badge_text}</span>
+                                        </RuvarBadge>
+                                    )}
 
                                     <HeadingTag className="text-3xl font-bold uppercase leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
                                         {slide.title}

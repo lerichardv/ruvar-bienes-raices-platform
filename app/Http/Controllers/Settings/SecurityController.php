@@ -53,7 +53,7 @@ class SecurityController extends Controller
         }
         /* @end-chisel-2fa */
 
-        return Inertia::render('settings/security', $props);
+        return Inertia::render('dashboard/settings/security', $props);
     }
 
     /**

@@ -107,7 +107,10 @@ export function RuvarButton(props: RuvarButtonProps) {
             external ||
             openInNewTab ||
             (stringHref !== null &&
-                (stringHref.startsWith("http://") || stringHref.startsWith("https://")));
+                (stringHref.startsWith("http://") ||
+                    stringHref.startsWith("https://") ||
+                    stringHref.startsWith("mailto:") ||
+                    stringHref.startsWith("tel:")));
 
         if (stringHref !== null && (isAnchor || isExternal)) {
             return (

@@ -1,3 +1,4 @@
+export { PublicFooter } from "./public-footer";
 export { PublicNavbar } from "./public-navbar";
 export {
     RuvarButton,
@@ -6,9 +7,4 @@ export {
     type RuvarButtonSize,
     type RuvarButtonVariant,
 } from "./ruvar-button";
-export {
-    RuvarBadge,
-    RuvarSurface,
-    RuvarTabButton,
-    type RuvarBadgeTone,
-} from "./ruvar-shape";
+export { RuvarBadge, RuvarSurface, RuvarTabButton, type RuvarBadgeTone } from "./ruvar-shape";

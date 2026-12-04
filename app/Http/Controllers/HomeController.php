@@ -25,6 +25,7 @@ class HomeController extends Controller
             ->where('slug', 'hero')
             ->with(['slides' => function ($query): void {
                 $query->active()
+                    ->with(['buttonProperty', 'buttonProject'])
                     ->orderBy('sort_order')
                     ->orderBy('id');
             }])
@@ -34,10 +35,15 @@ class HomeController extends Controller
             ? SliderPresenter::toArray($heroSliderModel, onlyActiveSlides: true)
             : null;
 
+        $totalPropertiesCount = Property::query()->active()->count();
+        $totalProjectsCount = Project::query()->active()->count();
+
         $properties = Property::query()
             ->active()
             ->with(['images', 'project.images'])
+            ->orderByDesc('has_deal')
             ->latest('id')
+            ->limit(6)
             ->get()
             ->map(fn (Property $property): array => PropertyPresenter::toArray($property))
             ->values()
@@ -57,6 +63,7 @@ class HomeController extends Controller
                 },
             ])
             ->latest('id')
+            ->limit(3)
             ->get()
             ->map(fn (Project $project): array => ProjectPresenter::toArray($project))
             ->values()
@@ -66,6 +73,12 @@ class HomeController extends Controller
             'heroSlider' => $heroSlider,
             'properties' => $properties,
             'projects' => $projects,
+            'totalPropertiesCount' => $totalPropertiesCount,
+            'totalProjectsCount' => $totalProjectsCount,
+        ])->withViewData([
+            'metaTitle' => 'RUVAR Bienes Raíces — Propiedades y Proyectos Exclusivos',
+            'metaDescription' => 'RUVAR Bienes Raíces: portafolio exclusivo de residencias de lujo, proyectos inmobiliarios contemporáneos e inversiones patrimoniales.',
+            'metaImage' => asset('images/og-ruvar.jpg'),
         ]);
     }
 }

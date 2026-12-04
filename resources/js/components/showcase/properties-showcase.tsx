@@ -1,7 +1,7 @@
-import { Building2 } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { RuvarBadge, RuvarSurface, RuvarTabButton } from "@/components/public";
-import type { PropertyItem, PropertyListingType } from "@/pages/properties/types";
+import { RuvarBadge, RuvarButton, RuvarSurface, RuvarTabButton } from "@/components/public";
+import type { PropertyItem, PropertyListingType } from "@/types/real-estate";
 import { PropertyCard } from "./property-card";
 
 interface PropertiesShowcaseProps {
@@ -11,6 +11,8 @@ interface PropertiesShowcaseProps {
     title?: string;
     subtitle?: string;
     showFilters?: boolean;
+    viewAllHref?: string;
+    viewAllLabel?: string;
 }
 
 type FilterTab = "all" | PropertyListingType;
@@ -22,6 +24,8 @@ export function PropertiesShowcase({
     title = "Propiedades Disponibles",
     subtitle = "Residencias exclusivas, apartamentos contemporáneos e inversiones inmobiliarias listas para habitar o rentabilizar.",
     showFilters = true,
+    viewAllHref,
+    viewAllLabel = "Ver Todas las Propiedades",
 }: PropertiesShowcaseProps) {
     const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
 
@@ -134,6 +138,15 @@ export function PropertiesShowcase({
                         {filteredProperties.map((property) => (
                             <PropertyCard key={property.id} property={property} />
                         ))}
+                    </div>
+                )}
+
+                {viewAllHref && properties.length > 0 && (
+                    <div className="flex justify-center pt-2">
+                        <RuvarButton href={viewAllHref} variant="outline" size="lg">
+                            <span>{viewAllLabel}</span>
+                            <ArrowRight className="size-4" />
+                        </RuvarButton>
                     </div>
                 )}
             </div>

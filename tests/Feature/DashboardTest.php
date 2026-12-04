@@ -33,4 +33,22 @@ class DashboardTest extends TestCase
         $response = $this->get(route('dashboard'));
         $response->assertOk();
     }
+
+    public function test_all_dashboard_routes_use_dashboard_prefix_and_enforce_auth(): void
+    {
+        $this->assertStringEndsWith('/dashboard', route('dashboard'));
+        $this->assertStringEndsWith('/dashboard/proyectos', route('projects.index'));
+        $this->assertStringEndsWith('/dashboard/propiedades', route('properties.index'));
+        $this->assertStringEndsWith('/dashboard/sliders', route('sliders.index'));
+        $this->assertStringEndsWith('/dashboard/configuracion', route('configuration.index'));
+        $this->assertStringEndsWith('/dashboard/usuarios', route('users.index'));
+        $this->assertStringEndsWith('/dashboard/roles', route('roles.index'));
+
+        $this->get('/dashboard/usuarios')->assertRedirect(route('login'));
+        $this->get('/dashboard/roles')->assertRedirect(route('login'));
+
+        $userWithoutPermissions = User::factory()->create();
+        $this->actingAs($userWithoutPermissions)->get('/dashboard/usuarios')->assertForbidden();
+        $this->actingAs($userWithoutPermissions)->get('/dashboard/roles')->assertForbidden();
+    }
 }

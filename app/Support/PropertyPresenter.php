@@ -6,7 +6,6 @@ namespace App\Support;
 
 use App\Models\Property;
 use App\Models\PropertyImage;
-use Illuminate\Support\Str;
 
 final class PropertyPresenter
 {
@@ -27,13 +26,7 @@ final class PropertyPresenter
 
         $coverImage = $property->images->firstWhere('is_cover', true) ?? $property->images->first();
         $coverImageUrl = $coverImage?->url;
-        $seoImageUrl = null;
-
-        if ($coverImageUrl !== null) {
-            $seoImageUrl = str_starts_with($coverImageUrl, 'http://') || str_starts_with($coverImageUrl, 'https://')
-                ? $coverImageUrl
-                : url($coverImageUrl);
-        }
+        $seoImageUrl = SeoMetaFormatter::absoluteImageUrl($coverImageUrl);
 
         return [
             'id' => $property->id,
@@ -78,16 +71,9 @@ final class PropertyPresenter
      */
     private static function buildSeoDescription(Property $property): string
     {
-        $rawDescription = trim(strip_tags((string) ($property->description ?? '')));
-        $cleanDescription = (string) preg_replace('/\s+/', ' ', $rawDescription);
-
-        if ($cleanDescription !== '') {
-            return Str::limit($cleanDescription, 160);
-        }
-
         $listingPhrase = mb_strtolower($property->listing_type->label());
         $fallback = "{$property->name} {$listingPhrase} en RUVAR Bienes Raíces. {$property->bedrooms} hab., {$property->bathrooms} baños y {$property->area_v2} v² de terreno.";
 
-        return Str::limit($fallback, 160);
+        return SeoMetaFormatter::description($property->description, $fallback);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Sliders;
 
+use App\Enums\SlideActionType;
 use App\Models\Slide;
 use App\Models\Slider;
 use App\Models\User;
@@ -27,6 +28,16 @@ class SaveSlideAction
         ?Slide $slide = null,
     ): Slide {
         return DB::transaction(function () use ($slider, $validated, $imageFile, $actor, $slide): Slide {
+            $rawBadgeText = $validated['badge_text'] ?? null;
+            $badgeText = is_string($rawBadgeText) && trim($rawBadgeText) !== ''
+                ? trim($rawBadgeText)
+                : null;
+
+            $rawBadgeIcon = $validated['badge_icon'] ?? null;
+            $badgeIcon = $badgeText !== null && is_string($rawBadgeIcon) && trim($rawBadgeIcon) !== ''
+                ? trim($rawBadgeIcon)
+                : null;
+
             $rawDescription = $validated['description'] ?? null;
             $description = is_string($rawDescription) && trim($rawDescription) !== ''
                 ? trim($rawDescription)
@@ -37,23 +48,74 @@ class SaveSlideAction
                 ? trim($rawButtonLabel)
                 : null;
 
+            $actionType = SlideActionType::tryFrom((string) ($validated['button_action_type'] ?? SlideActionType::Custom->value))
+                ?? SlideActionType::Custom;
+
             $rawButtonAction = $validated['button_action'] ?? null;
             $buttonAction = is_string($rawButtonAction) && trim($rawButtonAction) !== ''
                 ? trim($rawButtonAction)
                 : null;
 
-            if ($buttonLabel === null || $buttonAction === null) {
-                $buttonLabel = null;
+            $buttonPropertyId = isset($validated['button_property_id']) && is_numeric($validated['button_property_id'])
+                ? (int) $validated['button_property_id']
+                : null;
+
+            $buttonProjectId = isset($validated['button_project_id']) && is_numeric($validated['button_project_id'])
+                ? (int) $validated['button_project_id']
+                : null;
+
+            $rawWhatsappMessage = $validated['button_whatsapp_message'] ?? null;
+            $whatsappMessage = is_string($rawWhatsappMessage) && trim($rawWhatsappMessage) !== ''
+                ? trim($rawWhatsappMessage)
+                : null;
+
+            $openInNewTab = (bool) ($validated['open_in_new_tab'] ?? false);
+
+            if ($buttonLabel === null) {
+                $actionType = SlideActionType::Custom;
                 $buttonAction = null;
+                $buttonPropertyId = null;
+                $buttonProjectId = null;
+                $whatsappMessage = null;
+            } else {
+                match ($actionType) {
+                    SlideActionType::Custom => [
+                        $buttonPropertyId = null,
+                        $buttonProjectId = null,
+                        $whatsappMessage = null,
+                    ],
+                    SlideActionType::Whatsapp => [
+                        $buttonAction = null,
+                        $buttonPropertyId = null,
+                        $buttonProjectId = null,
+                        $openInNewTab = true,
+                    ],
+                    SlideActionType::Property => [
+                        $buttonAction = null,
+                        $buttonProjectId = null,
+                        $whatsappMessage = null,
+                    ],
+                    SlideActionType::Project => [
+                        $buttonAction = null,
+                        $buttonPropertyId = null,
+                        $whatsappMessage = null,
+                    ],
+                };
             }
 
             $attributes = [
                 'slider_id' => $slider->id,
+                'badge_text' => $badgeText,
+                'badge_icon' => $badgeIcon,
                 'title' => trim((string) $validated['title']),
                 'description' => $description,
                 'button_label' => $buttonLabel,
+                'button_action_type' => $actionType->value,
                 'button_action' => $buttonAction,
-                'open_in_new_tab' => (bool) ($validated['open_in_new_tab'] ?? false),
+                'button_property_id' => $buttonPropertyId,
+                'button_project_id' => $buttonProjectId,
+                'button_whatsapp_message' => $whatsappMessage,
+                'open_in_new_tab' => $openInNewTab,
                 'is_active' => (bool) ($validated['is_active'] ?? true),
                 'updated_by' => $actor->id,
             ];
@@ -84,7 +146,7 @@ class SaveSlideAction
                 $slide->update($attributes);
             }
 
-            return $slide->fresh() ?? $slide;
+            return $slide->fresh(['buttonProperty', 'buttonProject']) ?? $slide;
         });
     }
 }

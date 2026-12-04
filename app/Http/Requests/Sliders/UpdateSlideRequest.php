@@ -28,17 +28,7 @@ class UpdateSlideRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $buttonLabel = trim((string) $this->input('button_label', ''));
-        $buttonAction = trim((string) $this->input('button_action', ''));
-        $description = trim((string) $this->input('description', ''));
-
-        $this->merge([
-            'description' => $description !== '' ? $description : null,
-            'button_label' => $buttonLabel !== '' ? $buttonLabel : null,
-            'button_action' => $buttonAction !== '' ? $buttonAction : null,
-            'open_in_new_tab' => $this->has('open_in_new_tab') ? $this->boolean('open_in_new_tab') : false,
-            'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
-        ]);
+        $this->prepareSlideInputs();
     }
 
     /**

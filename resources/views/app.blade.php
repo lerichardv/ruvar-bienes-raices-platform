@@ -51,7 +51,7 @@
             <meta head-key="og:type" property="og:type" content="website">
             <meta head-key="og:title" property="og:title" content="{{ $metaTitle ?? config('app.name', 'Laravel') }}">
             <meta head-key="og:description" property="og:description" content="{{ $metaDescription ?? 'RUVAR Bienes Raíces — Propiedades de lujo y proyectos residenciales exclusivos.' }}">
-            <meta head-key="og:image" property="og:image" content="{{ $metaImage ?? asset('images/ruvar.webp') }}">
+            <meta head-key="og:image" property="og:image" content="{{ $metaImage ?? asset('images/og-ruvar.jpg') }}">
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

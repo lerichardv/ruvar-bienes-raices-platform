@@ -39,7 +39,7 @@ class ArchivedPropertyController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('properties/archived', [
+        return Inertia::render('dashboard/properties/archived', [
             'properties' => $properties,
             'filters' => [
                 'search' => $search,

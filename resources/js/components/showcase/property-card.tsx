@@ -10,7 +10,7 @@ import {
     Ruler,
 } from "lucide-react";
 import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
-import { formatPropertyPrice, type PropertyItem } from "@/pages/properties/types";
+import { formatPropertyPrice, type PropertyItem } from "@/types/real-estate";
 
 interface PropertyCardProps {
     property: PropertyItem;

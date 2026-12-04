@@ -34,7 +34,7 @@ class ArchivedProjectTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('projects/archived')
+            ->component('dashboard/projects/archived')
             ->has('projects', 1)
             ->where('projects.0.name', 'Proyecto Archivado')
         );

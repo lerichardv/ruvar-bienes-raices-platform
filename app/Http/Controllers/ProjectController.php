@@ -73,7 +73,7 @@ class ProjectController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('projects/index', [
+        return Inertia::render('dashboard/projects/index', [
             'projects' => $projects,
             'availableProperties' => $availableProperties,
             'stats' => $stats,
@@ -85,6 +85,84 @@ class ProjectController extends Controller
                 'manage' => $user?->hasPermission('proyectos', 'manage') ?? false,
                 'manage_properties' => $user?->hasPermission('propiedades', 'manage') ?? false,
             ],
+        ]);
+    }
+
+    /**
+     * Display the public catalog page listing all active projects.
+     */
+    public function publicIndex(Request $request): Response
+    {
+        $search = trim((string) $request->input('search', ''));
+
+        $projects = Project::query()
+            ->active()
+            ->with(['images'])
+            ->withCount([
+                'properties' => function ($query): void {
+                    $query->active();
+                },
+            ])
+            ->latest('id')
+            ->get()
+            ->map(fn (Project $project): array => ProjectPresenter::toArray($project))
+            ->values()
+            ->all();
+
+        return Inertia::render('projects/index', [
+            'projects' => $projects,
+            'filters' => [
+                'search' => $search,
+            ],
+        ])->withViewData([
+            'metaTitle' => 'Proyectos Inmobiliarios - Ruvar Bienes Raíces',
+            'metaDescription' => 'Explora todos los proyectos residenciales y desarrollos inmobiliarios exclusivos de RUVAR Bienes Raíces.',
+            'metaImage' => asset('images/og-ruvar.jpg'),
+        ]);
+    }
+
+    /**
+     * Display the public SEO-enabled detail view for a project and its active properties.
+     */
+    public function show(Request $request, Project $project): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $canViewInactive = $user?->hasPermission('proyectos', 'view') ?? false;
+
+        if (! $project->is_active && ! $canViewInactive) {
+            abort(404);
+        }
+
+        $project->load([
+            'images',
+            'properties' => function ($query): void {
+                $query->active()
+                    ->with(['images', 'project.images'])
+                    ->latest('id');
+            },
+        ])->loadCount([
+            'properties' => function ($query): void {
+                $query->active();
+            },
+        ]);
+
+        $presentedProject = ProjectPresenter::toArray($project);
+        $presentedProperties = $project->properties
+            ->map(fn (Property $property): array => PropertyPresenter::toArray($property))
+            ->values()
+            ->all();
+
+        $metaDescription = (string) $presentedProject['seo_description'];
+        $metaImage = $presentedProject['seo_image_url'] ?? asset('images/og-ruvar.jpg');
+
+        return Inertia::render('projects/show', [
+            'project' => $presentedProject,
+            'properties' => $presentedProperties,
+        ])->withViewData([
+            'metaTitle' => "{$project->name} - Ruvar Bienes Raíces",
+            'metaDescription' => $metaDescription,
+            'metaImage' => $metaImage,
         ]);
     }
 

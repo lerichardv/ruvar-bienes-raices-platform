@@ -40,13 +40,16 @@ export function AppSidebar() {
     const canViewProperties = auth?.permissions?.propiedades?.view ?? false;
     const canViewSliders = auth?.permissions?.sliders?.view ?? false;
     const canViewConfiguration = auth?.permissions?.configuracion?.view ?? false;
+    const canViewUsers = auth?.permissions?.usuarios?.view ?? false;
+    const canViewRoles = auth?.permissions?.roles?.view ?? false;
 
-    const isResumenActive = url === "/dashboard" || url === "/";
-    const isProjectsActive = url.startsWith("/proyectos");
-    const isPropertiesActive = url.startsWith("/propiedades");
-    const isSlidersActive = url.startsWith("/sliders");
-    const isConfigurationActive = url.startsWith("/configuracion");
-    const isUsersActive = url.startsWith("/usuarios") || url.startsWith("/roles");
+    const isResumenActive = url === "/dashboard";
+    const isProjectsActive = url.startsWith("/dashboard/proyectos");
+    const isPropertiesActive = url.startsWith("/dashboard/propiedades");
+    const isSlidersActive = url.startsWith("/dashboard/sliders");
+    const isConfigurationActive = url.startsWith("/dashboard/configuracion");
+    const isUsersActive =
+        url.startsWith("/dashboard/usuarios") || url.startsWith("/dashboard/roles");
     const [usersOpen, setUsersOpen] = useState(true);
 
     const initials = user?.name
@@ -175,7 +178,7 @@ export function AppSidebar() {
                     {/* Proyectos */}
                     {canViewProjects &&
                         renderNavLink({
-                            href: "/proyectos",
+                            href: "/dashboard/proyectos",
                             label: "Proyectos",
                             active: isProjectsActive,
                             icon: <FolderKanban className="size-4 shrink-0" />,
@@ -184,7 +187,7 @@ export function AppSidebar() {
                     {/* Propiedades */}
                     {canViewProperties &&
                         renderNavLink({
-                            href: "/propiedades",
+                            href: "/dashboard/propiedades",
                             label: "Propiedades",
                             active: isPropertiesActive,
                             icon: <Building2 className="size-4 shrink-0" />,
@@ -193,7 +196,7 @@ export function AppSidebar() {
                     {/* Sliders */}
                     {canViewSliders &&
                         renderNavLink({
-                            href: "/sliders",
+                            href: "/dashboard/sliders",
                             label: "Sliders",
                             active: isSlidersActive,
                             icon: <Images className="size-4 shrink-0" />,
@@ -202,7 +205,7 @@ export function AppSidebar() {
                     {/* Configuración */}
                     {canViewConfiguration &&
                         renderNavLink({
-                            href: "/configuracion",
+                            href: "/dashboard/configuracion",
                             label: "Configuración",
                             active: isConfigurationActive,
                             icon: <Settings className="size-4 shrink-0" />,
@@ -211,120 +214,129 @@ export function AppSidebar() {
                     {/* Opción temporalmente oculta: Artículos */}
 
                     {/* Usuarios (Collapsible when expanded, Popover Menu when collapsed) */}
-                    {isCollapsed ? (
-                        <div className="pt-1">
-                            <DropdownMenu>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <DropdownMenuTrigger asChild>
-                                            <button
-                                                type="button"
-                                                aria-label="Usuarios"
-                                                className={`${navItemClasses(isUsersActive)} cursor-pointer focus:outline-hidden`}
-                                            >
-                                                <Users className="size-4 shrink-0" />
-                                            </button>
-                                        </DropdownMenuTrigger>
-                                    </TooltipTrigger>
-                                    <TooltipContent
+                    {(canViewUsers || canViewRoles) &&
+                        (isCollapsed ? (
+                            <div className="pt-1">
+                                <DropdownMenu>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <DropdownMenuTrigger asChild>
+                                                <button
+                                                    type="button"
+                                                    aria-label="Usuarios"
+                                                    className={`${navItemClasses(isUsersActive)} cursor-pointer focus:outline-hidden`}
+                                                >
+                                                    <Users className="size-4 shrink-0" />
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                        </TooltipTrigger>
+                                        <TooltipContent
+                                            side="right"
+                                            sideOffset={10}
+                                            className="rounded-lg bg-[#0b1a30] px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg"
+                                        >
+                                            Usuarios
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <DropdownMenuContent
                                         side="right"
+                                        align="start"
                                         sideOffset={10}
-                                        className="rounded-lg bg-[#0b1a30] px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg"
+                                        className="w-52 rounded-xl border border-slate-700/60 bg-[#0b1528] p-1.5 text-slate-200 shadow-xl"
                                     >
-                                        Usuarios
-                                    </TooltipContent>
-                                </Tooltip>
-
-                                <DropdownMenuContent
-                                    side="right"
-                                    align="start"
-                                    sideOffset={10}
-                                    className="w-52 rounded-xl border border-slate-700/60 bg-[#0b1528] p-1.5 text-slate-200 shadow-xl"
-                                >
-                                    <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                        Usuarios
-                                    </DropdownMenuLabel>
-                                    <DropdownMenuSeparator className="my-1 bg-white/10" />
-                                    <DropdownMenuItem asChild>
-                                        <Link
-                                            href="/usuarios"
-                                            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
-                                                url.startsWith("/usuarios")
-                                                    ? "bg-[#131f37] font-semibold text-white"
-                                                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                                            }`}
-                                        >
-                                            <User className="size-3.5" />
-                                            <span>Lista de Usuarios</span>
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <Link
-                                            href="/roles"
-                                            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
-                                                url.startsWith("/roles")
-                                                    ? "bg-[#131f37] font-semibold text-white"
-                                                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                                            }`}
-                                        >
-                                            <ShieldCheck className="size-3.5" />
-                                            <span>Roles de Usuarios</span>
-                                        </Link>
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    ) : (
-                        <div className="pt-1">
-                            <button
-                                type="button"
-                                onClick={() => setUsersOpen(!usersOpen)}
-                                className={`group flex w-full items-center justify-between rounded-xl px-3 py-2.5 transition-colors cursor-pointer ${
-                                    isUsersActive
-                                        ? "text-white"
-                                        : "text-slate-400 hover:bg-white/5 hover:text-white"
-                                }`}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <Users className="size-4 shrink-0" />
-                                    <span>Usuarios</span>
-                                </div>
-                                <ChevronDown
-                                    className={`size-3.5 text-slate-500 transition-transform duration-200 ${
-                                        usersOpen ? "rotate-180" : ""
+                                        <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            Usuarios
+                                        </DropdownMenuLabel>
+                                        <DropdownMenuSeparator className="my-1 bg-white/10" />
+                                        {canViewUsers && (
+                                            <DropdownMenuItem asChild>
+                                                <Link
+                                                    href="/dashboard/usuarios"
+                                                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                                                        url.startsWith("/dashboard/usuarios")
+                                                            ? "bg-[#131f37] font-semibold text-white"
+                                                            : "text-slate-300 hover:bg-white/5 hover:text-white"
+                                                    }`}
+                                                >
+                                                    <User className="size-3.5" />
+                                                    <span>Lista de Usuarios</span>
+                                                </Link>
+                                            </DropdownMenuItem>
+                                        )}
+                                        {canViewRoles && (
+                                            <DropdownMenuItem asChild>
+                                                <Link
+                                                    href="/dashboard/roles"
+                                                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                                                        url.startsWith("/dashboard/roles")
+                                                            ? "bg-[#131f37] font-semibold text-white"
+                                                            : "text-slate-300 hover:bg-white/5 hover:text-white"
+                                                    }`}
+                                                >
+                                                    <ShieldCheck className="size-3.5" />
+                                                    <span>Roles de Usuarios</span>
+                                                </Link>
+                                            </DropdownMenuItem>
+                                        )}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        ) : (
+                            <div className="pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setUsersOpen(!usersOpen)}
+                                    className={`group flex w-full items-center justify-between rounded-xl px-3 py-2.5 transition-colors cursor-pointer ${
+                                        isUsersActive
+                                            ? "text-white"
+                                            : "text-slate-400 hover:bg-white/5 hover:text-white"
                                     }`}
-                                />
-                            </button>
-
-                            {usersOpen && (
-                                <div className="ml-6 mt-1 flex flex-col gap-1 border-l border-white/10 pl-3">
-                                    <Link
-                                        href="/usuarios"
-                                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                                            url.startsWith("/usuarios")
-                                                ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
-                                                : "text-slate-400 hover:text-white"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <Users className="size-4 shrink-0" />
+                                        <span>Usuarios</span>
+                                    </div>
+                                    <ChevronDown
+                                        className={`size-3.5 text-slate-500 transition-transform duration-200 ${
+                                            usersOpen ? "rotate-180" : ""
                                         }`}
-                                    >
-                                        <User className="size-3.5" />
-                                        <span>Lista de Usuarios</span>
-                                    </Link>
+                                    />
+                                </button>
 
-                                    <Link
-                                        href="/roles"
-                                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                                            url.startsWith("/roles")
-                                                ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
-                                                : "text-slate-400 hover:text-white"
-                                        }`}
-                                    >
-                                        <ShieldCheck className="size-3.5" />
-                                        <span>Roles de Usuarios</span>
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    )}
+                                {usersOpen && (
+                                    <div className="ml-6 mt-1 flex flex-col gap-1 border-l border-white/10 pl-3">
+                                        {canViewUsers && (
+                                            <Link
+                                                href="/dashboard/usuarios"
+                                                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                                                    url.startsWith("/dashboard/usuarios")
+                                                        ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
+                                                        : "text-slate-400 hover:text-white"
+                                                }`}
+                                            >
+                                                <User className="size-3.5" />
+                                                <span>Lista de Usuarios</span>
+                                            </Link>
+                                        )}
+
+                                        {canViewRoles && (
+                                            <Link
+                                                href="/dashboard/roles"
+                                                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                                                    url.startsWith("/dashboard/roles")
+                                                        ? "border border-slate-700/60 bg-[#131f37] font-semibold text-white shadow-xs"
+                                                        : "text-slate-400 hover:text-white"
+                                                }`}
+                                            >
+                                                <ShieldCheck className="size-3.5" />
+                                                <span>Roles de Usuarios</span>
+                                            </Link>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
                 </nav>
             </SidebarContent>
 

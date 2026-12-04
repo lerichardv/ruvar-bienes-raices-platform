@@ -36,7 +36,7 @@ class PropertyManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('properties/index')
+            ->component('dashboard/properties/index')
             ->has('properties', 2)
             ->where('can.manage', true)
         );
@@ -522,7 +522,7 @@ class PropertyManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('properties/index')
+            ->component('dashboard/properties/index')
             ->where('properties', function ($properties) use ($propWithArchived, $propWithDeleted): bool {
                 $collection = collect($properties);
                 $archivedRow = $collection->firstWhere('id', $propWithArchived->id);
@@ -603,5 +603,48 @@ class PropertyManagementTest extends TestCase
                 ->component('properties/show')
                 ->where('property.name', 'Propiedad Oculta')
             );
+    }
+
+    public function test_public_property_page_includes_active_similar_properties_excluding_current(): void
+    {
+        $project = Project::factory()->create(['is_active' => true]);
+        $current = Property::factory()->create([
+            'project_id' => $project->id,
+            'name' => 'Propiedad Principal',
+            'is_active' => true,
+        ]);
+        Property::factory()->create([
+            'project_id' => $project->id,
+            'name' => 'Propiedad Similar Mismo Proyecto',
+            'is_active' => true,
+        ]);
+        Property::factory()->inactive()->create([
+            'project_id' => $project->id,
+            'name' => 'Propiedad Inactiva',
+        ]);
+
+        $response = $this->get(route('properties.show', $current->slug));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('properties/show')
+            ->where('property.name', 'Propiedad Principal')
+            ->has('similarProperties', 1)
+            ->where('similarProperties.0.name', 'Propiedad Similar Mismo Proyecto')
+        );
+    }
+
+    public function test_public_properties_catalog_lists_all_active_properties(): void
+    {
+        Property::factory()->count(7)->create(['is_active' => true]);
+        Property::factory()->inactive()->create();
+
+        $response = $this->get(route('public.properties.index'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('properties/index')
+            ->has('properties', 7)
+        );
     }
 }

@@ -7,6 +7,8 @@ namespace App\Http\Controllers;
 use App\Actions\Sliders\SaveSliderAction;
 use App\Http\Requests\Sliders\StoreSliderRequest;
 use App\Http\Requests\Sliders\UpdateSliderRequest;
+use App\Models\Project;
+use App\Models\Property;
 use App\Models\Slide;
 use App\Models\Slider;
 use App\Models\User;
@@ -31,7 +33,7 @@ class SliderController extends Controller
         $status = (string) $request->input('status', 'all');
 
         $sliders = Slider::query()
-            ->with('slides')
+            ->with(['slides.buttonProperty', 'slides.buttonProject'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($nested) use ($search): void {
                     $nested->where('name', 'like', "%{$search}%")
@@ -48,6 +50,32 @@ class SliderController extends Controller
             ->values()
             ->all();
 
+        $properties = Property::query()
+            ->active()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Property $property): array => [
+                'id' => $property->id,
+                'name' => $property->name,
+                'slug' => $property->slug,
+                'listing_type_label' => $property->listing_type->label(),
+            ])
+            ->values()
+            ->all();
+
+        $projects = Project::query()
+            ->active()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Project $project): array => [
+                'id' => $project->id,
+                'name' => $project->name,
+                'slug' => $project->slug,
+                'location' => $project->location,
+            ])
+            ->values()
+            ->all();
+
         $heroSlider = Slider::query()->where('slug', 'hero')->first();
 
         $stats = [
@@ -61,8 +89,10 @@ class SliderController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('sliders/index', [
+        return Inertia::render('dashboard/sliders/index', [
             'sliders' => $sliders,
+            'properties' => $properties,
+            'projects' => $projects,
             'stats' => $stats,
             'filters' => [
                 'search' => $search,

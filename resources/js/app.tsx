@@ -16,11 +16,14 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === "index":
+            case name === "properties/index":
             case name === "properties/show":
+            case name === "projects/index":
+            case name === "projects/show":
                 return null;
             case name.startsWith("auth/"):
                 return AuthLayout;
-            case name.startsWith("settings/"):
+            case name.startsWith("dashboard/settings/"):
                 return [AppLayout, SettingsLayout];
             default:
                 return AppLayout;

@@ -34,7 +34,7 @@ class SettingManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('configuration/index')
+            ->component('dashboard/configuration/index')
             ->has('settings', 2)
             ->where('settings.0.key', 'phone')
             ->where('settings.0.type', 'string')

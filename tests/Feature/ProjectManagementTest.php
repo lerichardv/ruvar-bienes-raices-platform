@@ -37,7 +37,7 @@ class ProjectManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('projects/index')
+            ->component('dashboard/projects/index')
             ->has('projects', 1)
             ->has('availableProperties', 3)
             ->where('stats.total', 1)
@@ -194,5 +194,100 @@ class ProjectManagementTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('property.name', 'Casa Modelo A')
             ->assertJsonPath('property.project_id', $project->id);
+    }
+
+    public function test_public_project_page_displays_active_project_and_its_active_properties(): void
+    {
+        $project = Project::factory()->create([
+            'name' => 'Residencial Vista Alta',
+            'is_active' => true,
+        ]);
+        Property::factory()->create([
+            'project_id' => $project->id,
+            'name' => 'Unidad Visible',
+            'is_active' => true,
+        ]);
+        Property::factory()->inactive()->create([
+            'project_id' => $project->id,
+            'name' => 'Unidad Oculta',
+        ]);
+
+        $response = $this->get(route('projects.show', $project->slug));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('projects/show')
+            ->where('project.name', 'Residencial Vista Alta')
+            ->has('properties', 1)
+            ->where('properties.0.name', 'Unidad Visible')
+        );
+    }
+
+    public function test_inactive_project_public_page_is_hidden_from_guests_but_visible_to_authorized_staff(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $inactiveProject = Project::factory()->create([
+            'name' => 'Proyecto Privado',
+            'is_active' => false,
+        ]);
+
+        $this->get(route('projects.show', $inactiveProject->slug))->assertNotFound();
+
+        $this->actingAs($admin)
+            ->get(route('projects.show', $inactiveProject->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/show')
+                ->where('project.name', 'Proyecto Privado')
+            );
+    }
+
+    public function test_public_projects_catalog_lists_all_active_projects(): void
+    {
+        Project::factory()->count(4)->create(['is_active' => true]);
+        Project::factory()->create(['is_active' => false]);
+
+        $response = $this->get(route('public.projects.index'));
+
+        $response->assertOk();
+        $response->assertSee('<meta head-key="og:image" property="og:image" content="'.asset('images/og-ruvar.jpg').'">', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('projects/index')
+            ->has('projects', 4)
+        );
+    }
+
+    public function test_public_project_page_sets_og_image_to_primary_cover_image(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('projects.store'), [
+            'name' => 'Torre Mirador OG',
+            'location' => 'Lomas del Guijarro',
+            'description' => 'Proyecto residencial con diseño arquitectónico contemporáneo.',
+            'is_active' => true,
+            'amenities' => [],
+            'images' => [
+                UploadedFile::fake()->image('secondary.jpg'),
+                UploadedFile::fake()->image('primary-cover.jpg'),
+            ],
+            'cover_selection' => 'new:1',
+        ])->assertRedirect(route('projects.index'));
+
+        $project = Project::where('name', 'Torre Mirador OG')->firstOrFail();
+        $coverImage = $project->images()->where('is_cover', true)->firstOrFail();
+        $this->assertSame('primary-cover.jpg', $coverImage->original_name);
+
+        $expectedOgImage = url(Storage::disk('public')->url($coverImage->path));
+
+        $publicResponse = $this->get(route('projects.show', $project->slug));
+        $publicResponse->assertOk();
+        $publicResponse->assertSee('<meta head-key="og:image" property="og:image" content="'.$expectedOgImage.'">', false);
+        $publicResponse->assertInertia(fn (Assert $page) => $page
+            ->component('projects/show')
+            ->where('project.seo_image_url', $expectedOgImage)
+            ->where('project.cover_image_url', $coverImage->url)
+        );
     }
 }

@@ -41,7 +41,7 @@ class ArchivedProjectController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('projects/archived', [
+        return Inertia::render('dashboard/projects/archived', [
             'projects' => $projects,
             'filters' => [
                 'search' => $search,

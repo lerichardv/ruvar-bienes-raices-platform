@@ -26,6 +26,12 @@ final class ProjectPresenter
         ])->values()->all();
 
         $coverImage = $project->images->firstWhere('is_cover', true) ?? $project->images->first();
+        $coverImageUrl = $coverImage?->url;
+        $seoImageUrl = SeoMetaFormatter::absoluteImageUrl($coverImageUrl);
+        $seoDescription = SeoMetaFormatter::description(
+            $project->description,
+            "{$project->name} en {$project->location} — Proyecto exclusivo de RUVAR Bienes Raíces.",
+        );
 
         $properties = $project->relationLoaded('properties')
             ? $project->properties->map(function (Property $property): array {
@@ -54,10 +60,12 @@ final class ProjectPresenter
             'name' => $project->name,
             'slug' => $project->slug,
             'description' => $project->description,
+            'seo_description' => $seoDescription,
+            'seo_image_url' => $seoImageUrl,
             'location' => $project->location,
             'amenities' => $project->amenities ?? [],
             'is_active' => $project->is_active,
-            'cover_image_url' => $coverImage?->url,
+            'cover_image_url' => $coverImageUrl,
             'images' => $images,
             'images_count' => count($images),
             'properties' => $properties,

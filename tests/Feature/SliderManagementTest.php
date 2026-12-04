@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\SlideActionType;
+use App\Models\Project;
+use App\Models\Property;
 use App\Models\Slide;
 use App\Models\Slider;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -34,7 +38,7 @@ class SliderManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
-            ->component('sliders/index')
+            ->component('dashboard/sliders/index')
             ->has('sliders', 1)
             ->where('stats.total_sliders', 1)
             ->where('stats.total_slides', 2)
@@ -213,5 +217,120 @@ class SliderManagementTest extends TestCase
             ->assertRedirect(route('sliders.index'));
 
         $this->assertDatabaseMissing('slides', ['id' => $slideA->id]);
+    }
+
+    public function test_slide_can_be_created_with_whatsapp_property_and_project_actions(): void
+    {
+        Storage::fake('public');
+        $this->seed(SettingSeeder::class);
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $slider = Slider::factory()->hero()->create();
+        $property = Property::factory()->create(['is_active' => true, 'name' => 'Villa Celeste']);
+        $project = Project::factory()->create(['is_active' => true, 'name' => 'Torre Norte']);
+
+        // WhatsApp action
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'title' => 'Slide WhatsApp',
+            'button_label' => 'Escribir por WhatsApp',
+            'button_action_type' => SlideActionType::Whatsapp->value,
+            'button_whatsapp_message' => 'Hola, quiero información.',
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('wa.jpg'),
+        ])->assertRedirect(route('sliders.index'));
+
+        $waSlide = Slide::where('title', 'Slide WhatsApp')->firstOrFail();
+        $this->assertSame(SlideActionType::Whatsapp, $waSlide->button_action_type);
+        $this->assertTrue($waSlide->open_in_new_tab);
+        $this->assertSame('Hola, quiero información.', $waSlide->button_whatsapp_message);
+
+        // Property action
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'title' => 'Slide Propiedad',
+            'button_label' => 'Ver Villa',
+            'button_action_type' => SlideActionType::Property->value,
+            'button_property_id' => $property->id,
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('prop.jpg'),
+        ])->assertRedirect(route('sliders.index'));
+
+        $propSlide = Slide::where('title', 'Slide Propiedad')->firstOrFail();
+        $this->assertSame(SlideActionType::Property, $propSlide->button_action_type);
+        $this->assertSame($property->id, $propSlide->button_property_id);
+
+        // Project action
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'title' => 'Slide Proyecto',
+            'button_label' => 'Ver Proyecto',
+            'button_action_type' => SlideActionType::Project->value,
+            'button_project_id' => $project->id,
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('proj.jpg'),
+        ])->assertRedirect(route('sliders.index'));
+
+        $projSlide = Slide::where('title', 'Slide Proyecto')->firstOrFail();
+        $this->assertSame(SlideActionType::Project, $projSlide->button_action_type);
+        $this->assertSame($project->id, $projSlide->button_project_id);
+    }
+
+    public function test_slide_requires_target_id_when_property_or_project_action_is_selected(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $slider = Slider::factory()->hero()->create();
+
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'title' => 'Falta Propiedad',
+            'button_label' => 'Ver Propiedad',
+            'button_action_type' => SlideActionType::Property->value,
+            'button_property_id' => '',
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('missing-prop.jpg'),
+        ])->assertSessionHasErrors('button_property_id');
+
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'title' => 'Falta Proyecto',
+            'button_label' => 'Ver Proyecto',
+            'button_action_type' => SlideActionType::Project->value,
+            'button_project_id' => '',
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('missing-proj.jpg'),
+        ])->assertSessionHasErrors('button_project_id');
+    }
+
+    public function test_slide_badge_text_and_icon_can_be_configured_and_cleared(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $slider = Slider::factory()->hero()->create();
+
+        $this->actingAs($admin)->post(route('sliders.slides.store', $slider), [
+            'badge_text' => 'Preventa Exclusiva',
+            'badge_icon' => 'Building2',
+            'title' => 'Slide con Badge Personalizado',
+            'open_in_new_tab' => false,
+            'is_active' => true,
+            'image' => UploadedFile::fake()->image('badge.jpg'),
+        ])->assertRedirect(route('sliders.index'));
+
+        $slide = Slide::latest('id')->firstOrFail();
+        $this->assertSame('Preventa Exclusiva', $slide->badge_text);
+        $this->assertSame('Building2', $slide->badge_icon);
+
+        $this->actingAs($admin)->put(route('sliders.slides.update', [$slider, $slide]), [
+            'badge_text' => '',
+            'badge_icon' => 'Sparkles',
+            'title' => 'Slide Sin Badge',
+            'open_in_new_tab' => false,
+            'is_active' => true,
+        ])->assertRedirect(route('sliders.index'));
+
+        $slide->refresh();
+        $this->assertNull($slide->badge_text);
+        $this->assertNull($slide->badge_icon);
     }
 }
