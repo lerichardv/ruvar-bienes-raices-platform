@@ -7,16 +7,17 @@ import {
     MessageCircle,
     Sparkles,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
 import { RuvarBadge, RuvarButton, RuvarIconButton } from "@/components/public";
 import type { SlideItem, SliderItem } from "@/types/real-estate";
 
 interface HeroSliderProps {
     slider: SliderItem | null;
+    searchSlot?: ReactNode;
 }
 
-function SlideActionButton({ slide }: { slide: SlideItem }) {
+function SlideActionButton({ slide, compact = false }: { slide: SlideItem; compact?: boolean }) {
     const label = slide.button_label?.trim() ?? "";
     const action = slide.button_action?.trim() ?? "";
 
@@ -47,7 +48,7 @@ function SlideActionButton({ slide }: { slide: SlideItem }) {
         <RuvarButton
             href={action}
             variant="primary"
-            size="lg"
+            size={compact ? "md" : "lg"}
             openInNewTab={slide.open_in_new_tab || isWhatsApp}
             onClick={action.startsWith("#") ? handleAnchorClick : undefined}
         >
@@ -62,7 +63,7 @@ function SlideActionButton({ slide }: { slide: SlideItem }) {
     );
 }
 
-export function HeroSlider({ slider }: HeroSliderProps) {
+export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
     const slides = useMemo(
         () => (slider?.is_active ? slider.slides.filter((s) => s.is_active) : []),
         [slider],
@@ -126,7 +127,7 @@ export function HeroSlider({ slider }: HeroSliderProps) {
         }
 
         const targetTag = (e.target as HTMLElement).tagName;
-        if (targetTag === "INPUT" || targetTag === "TEXTAREA") {
+        if (targetTag === "INPUT" || targetTag === "TEXTAREA" || targetTag === "SELECT") {
             return;
         }
 
@@ -157,7 +158,7 @@ export function HeroSlider({ slider }: HeroSliderProps) {
         return (
             <section
                 id="inicio"
-                className="relative isolate flex h-svh min-h-[620px] w-full items-center overflow-hidden bg-[#060b16]"
+                className="relative isolate flex min-h-svh w-full flex-col justify-between overflow-hidden bg-[#060b16] md:h-svh md:min-h-[700px]"
             >
                 <img
                     src="/images/bg-hero.webp"
@@ -170,27 +171,47 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                     className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#060b16] via-[#060b16]/65 to-[#060b16]/50"
                 />
 
-                <div className="w-full px-6 md:px-20 lg:px-24">
-                    <div className="mx-auto flex max-w-5xl flex-col items-center space-y-6 text-center md:mx-0 md:items-start md:text-left">
+                <div
+                    className={`flex flex-1 items-center px-6 pt-28 pb-10 md:px-20 lg:px-24 ${
+                        searchSlot ? "md:items-start md:pt-28 lg:pt-32 md:pb-64" : "py-24"
+                    }`}
+                >
+                    <div
+                        className={`mx-auto flex flex-col items-center text-center md:mx-0 md:items-start md:text-left ${
+                            searchSlot ? "max-w-3xl space-y-3.5" : "max-w-5xl space-y-5"
+                        }`}
+                    >
                         <RuvarBadge tone="dark">
                             <Sparkles className="size-3.5 text-amber-400" />
                             <span>Portafolio Inmobiliario Exclusivo</span>
                         </RuvarBadge>
 
-                        <h1 className="text-4xl font-bold uppercase tracking-tight text-white sm:text-5xl lg:text-6xl">
+                        <h1
+                            className={`font-bold uppercase tracking-tight text-white ${
+                                searchSlot
+                                    ? "text-2xl sm:text-4xl lg:text-[2.75rem]"
+                                    : "text-4xl sm:text-5xl lg:text-6xl"
+                            }`}
+                        >
                             RUVAR BIENES RAÍCES
                         </h1>
 
-                        <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                        <p
+                            className={`leading-relaxed text-slate-300 ${
+                                searchSlot
+                                    ? "max-w-xl text-xs sm:text-sm lg:text-base"
+                                    : "max-w-2xl text-sm sm:text-base"
+                            }`}
+                        >
                             Propiedades residenciales de alto nivel, proyectos exclusivos y asesoría
                             patrimonial integral.
                         </p>
 
-                        <div className="pt-2">
+                        <div className="pt-1">
                             <RuvarButton
                                 href="#propiedades"
                                 variant="primary"
-                                size="lg"
+                                size={searchSlot ? "md" : "lg"}
                                 onClick={(e) => {
                                     e.preventDefault();
                                     document
@@ -204,6 +225,14 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                         </div>
                     </div>
                 </div>
+
+                {searchSlot && (
+                    <div className="relative z-20 w-full px-4 pb-8 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-10 md:px-12 md:pb-0 lg:bottom-12">
+                        <div className="mx-auto w-full max-w-7xl md:pointer-events-auto">
+                            {searchSlot}
+                        </div>
+                    </div>
+                )}
             </section>
         );
     }
@@ -221,10 +250,10 @@ export function HeroSlider({ slider }: HeroSliderProps) {
             onFocusCapture={() => setIsPaused(true)}
             onBlurCapture={() => setIsPaused(false)}
             onKeyDown={handleKeyDown}
-            className="relative isolate h-svh min-h-[620px] w-full overflow-hidden bg-[#060b16]"
+            className="relative isolate flex min-h-svh w-full flex-col justify-between overflow-hidden bg-[#060b16] md:block md:h-svh md:min-h-[700px] lg:min-h-[720px]"
         >
             {/* Slides */}
-            <div className="relative size-full">
+            <div className="relative min-h-[540px] flex-1 md:size-full">
                 {slides.map((slide, index) => {
                     const isActive = index === activeIndex;
                     const hasDescription = Boolean(
@@ -264,10 +293,20 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                                 className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060b16]/85 via-[#060b16]/45 to-transparent"
                             />
 
-                            {/* Slide Content */}
-                            <div className="relative z-10 flex size-full w-full flex-col items-center justify-center px-6 py-24 text-center md:items-start md:px-20 md:pb-16 md:pt-28 md:text-left lg:px-24">
+                            {/* Slide Content — smaller and shifted higher on desktop when search overlay is present */}
+                            <div
+                                className={`relative z-10 flex size-full w-full flex-col items-center justify-center px-6 pt-24 pb-16 text-center md:items-start md:px-20 md:text-left lg:px-24 ${
+                                    searchSlot
+                                        ? "md:pb-68 md:pt-24 lg:pb-64 lg:pt-24"
+                                        : "md:pb-16 md:pt-28"
+                                }`}
+                            >
                                 <div
-                                    className={`flex max-w-5xl flex-col items-center space-y-5 transition-all duration-700 ease-out motion-reduce:transition-none md:items-start ${
+                                    className={`flex flex-col items-center transition-all duration-700 ease-out motion-reduce:transition-none md:items-start ${
+                                        searchSlot
+                                            ? "max-w-3xl space-y-3 lg:space-y-3.5"
+                                            : "max-w-5xl space-y-4 lg:space-y-5"
+                                    } ${
                                         isActive
                                             ? "translate-y-0 opacity-100"
                                             : "translate-y-4 opacity-0"
@@ -287,19 +326,34 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                                         </RuvarBadge>
                                     )}
 
-                                    <HeadingTag className="text-3xl font-bold uppercase leading-[1.08] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
+                                    <HeadingTag
+                                        className={`font-bold uppercase leading-[1.08] tracking-tight text-white drop-shadow-sm ${
+                                            searchSlot
+                                                ? "text-2xl sm:text-4xl lg:text-[2.75rem]"
+                                                : "text-3xl sm:text-5xl lg:text-6xl"
+                                        }`}
+                                    >
                                         {slide.title}
                                     </HeadingTag>
 
                                     {hasDescription && (
-                                        <p className="max-w-2xl text-sm leading-relaxed text-slate-200/95 sm:text-base lg:text-lg">
+                                        <p
+                                            className={`leading-relaxed text-slate-200/95 ${
+                                                searchSlot
+                                                    ? "max-w-xl text-xs sm:text-sm lg:text-base"
+                                                    : "max-w-2xl text-sm sm:text-base lg:text-lg"
+                                            }`}
+                                        >
                                             {slide.description}
                                         </p>
                                     )}
 
                                     {slide.button_label && slide.button_action && (
-                                        <div className="pt-2">
-                                            <SlideActionButton slide={slide} />
+                                        <div className="pt-1">
+                                            <SlideActionButton
+                                                slide={slide}
+                                                compact={Boolean(searchSlot)}
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -307,40 +361,37 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                         </div>
                     );
                 })}
-            </div>
 
-            {/* Screen reader live region for user-triggered slide changes */}
-            <p className="sr-only" role="status" aria-live="polite">
-                {hasInteractedRef.current ? announcement : ""}
-            </p>
-
-            {/* Previous / Next Controls (Chamfered Architectural Buttons) */}
-            {showArrows && (
-                <div className="pointer-events-none absolute bottom-5 right-6 z-20 flex items-center gap-2 md:inset-x-0 md:bottom-auto md:right-auto md:top-1/2 md:w-full md:-translate-y-1/2 md:justify-between md:px-6 lg:px-8">
-                    <RuvarIconButton
-                        onClick={handlePrevious}
-                        aria-label="Diapositiva anterior"
-                        className="pointer-events-auto"
+                {/* Previous / Next Controls (Aligned with upper slide content on desktop) */}
+                {showArrows && (
+                    <div
+                        className={`pointer-events-none absolute bottom-4 right-5 z-20 flex items-center gap-2 md:inset-x-0 md:bottom-auto md:right-auto md:w-full md:-translate-y-1/2 md:justify-between md:px-6 lg:px-8 ${
+                            searchSlot ? "md:top-[36%]" : "md:top-1/2"
+                        }`}
                     >
-                        <ChevronLeft className="size-5" />
-                    </RuvarIconButton>
+                        <RuvarIconButton
+                            onClick={handlePrevious}
+                            aria-label="Diapositiva anterior"
+                            className="pointer-events-auto"
+                        >
+                            <ChevronLeft className="size-5" />
+                        </RuvarIconButton>
 
-                    <RuvarIconButton
-                        onClick={handleNext}
-                        aria-label="Siguiente diapositiva"
-                        className="pointer-events-auto"
-                    >
-                        <ChevronRight className="size-5" />
-                    </RuvarIconButton>
-                </div>
-            )}
+                        <RuvarIconButton
+                            onClick={handleNext}
+                            aria-label="Siguiente diapositiva"
+                            className="pointer-events-auto"
+                        >
+                            <ChevronRight className="size-5" />
+                        </RuvarIconButton>
+                    </div>
+                )}
 
-            {/* Bottom Controls Row: Indicators + Scroll Cue */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex w-full items-center justify-between px-6 md:bottom-8 md:px-12 lg:px-16">
-                {showIndicators ? (
+                {/* Mobile-only slide indicators when searchSlot sits below the slide */}
+                {searchSlot && showIndicators && (
                     <nav
                         aria-label="Seleccionar diapositiva"
-                        className="pointer-events-auto flex items-center gap-1"
+                        className="absolute bottom-4 left-5 z-20 flex items-center gap-1 md:hidden"
                     >
                         {slides.map((slide, index) => {
                             const isCurrent = index === activeIndex;
@@ -359,30 +410,134 @@ export function HeroSlider({ slider }: HeroSliderProps) {
                                         style={{ "--ruvar-chamfer": "2px" } as React.CSSProperties}
                                         className={`ruvar-chamfer block h-1.5 transition-all duration-300 ${
                                             isCurrent
-                                                ? "w-10 bg-white ring-1 ring-sky-400/70"
-                                                : "w-4 bg-white/35 group-hover:bg-white/65"
+                                                ? "w-8 bg-white ring-1 ring-sky-400/70"
+                                                : "w-3.5 bg-white/35 group-hover:bg-white/65"
                                         }`}
                                     />
                                 </button>
                             );
                         })}
                     </nav>
-                ) : (
-                    <div />
                 )}
-
-                <div className="pointer-events-auto hidden sm:block">
-                    <RuvarButton
-                        onClick={handleScrollToContent}
-                        variant="outline"
-                        size="sm"
-                        aria-label="Desplazar hacia proyectos y propiedades"
-                    >
-                        <span>Explorar</span>
-                        <ArrowDown className="size-3.5 animate-bounce" />
-                    </RuvarButton>
-                </div>
             </div>
+
+            {/* Screen reader live region for user-triggered slide changes */}
+            <p className="sr-only" role="status" aria-live="polite">
+                {hasInteractedRef.current ? announcement : ""}
+            </p>
+
+            {/* Bottom Center Search Overlay + Desktop Controls */}
+            {searchSlot ? (
+                <div className="relative z-20 bg-[#060b16] px-4 pt-5 pb-8 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-10 md:bg-transparent md:px-12 md:py-0 lg:bottom-12">
+                    <div className="mx-auto w-full max-w-7xl space-y-2.5">
+                        {/* Desktop Indicators + Explore Cue aligned above the compact search card */}
+                        <div className="hidden items-center justify-between md:flex">
+                            {showIndicators ? (
+                                <nav
+                                    aria-label="Seleccionar diapositiva"
+                                    className="pointer-events-auto flex items-center gap-1"
+                                >
+                                    {slides.map((slide, index) => {
+                                        const isCurrent = index === activeIndex;
+
+                                        return (
+                                            <button
+                                                key={slide.id}
+                                                type="button"
+                                                onClick={() => goToSlide(index, true)}
+                                                aria-label={`Ir a la diapositiva ${index + 1}: ${slide.title}`}
+                                                aria-current={isCurrent ? "true" : undefined}
+                                                style={{ touchAction: "manipulation" }}
+                                                className="group flex min-h-8 min-w-8 items-center justify-center p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                            >
+                                                <span
+                                                    style={
+                                                        {
+                                                            "--ruvar-chamfer": "2px",
+                                                        } as React.CSSProperties
+                                                    }
+                                                    className={`ruvar-chamfer block h-1.5 transition-all duration-300 ${
+                                                        isCurrent
+                                                            ? "w-10 bg-white ring-1 ring-sky-400/70"
+                                                            : "w-4 bg-white/35 group-hover:bg-white/65"
+                                                    }`}
+                                                />
+                                            </button>
+                                        );
+                                    })}
+                                </nav>
+                            ) : (
+                                <div />
+                            )}
+
+                            <div className="pointer-events-auto">
+                                <RuvarButton
+                                    onClick={handleScrollToContent}
+                                    variant="outline"
+                                    size="sm"
+                                    aria-label="Desplazar hacia proyectos y propiedades"
+                                >
+                                    <span>Explorar</span>
+                                    <ArrowDown className="size-3.5 animate-bounce" />
+                                </RuvarButton>
+                            </div>
+                        </div>
+
+                        <div className="md:pointer-events-auto">{searchSlot}</div>
+                    </div>
+                </div>
+            ) : (
+                /* Default Bottom Controls Row when no searchSlot is provided */
+                <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex w-full items-center justify-between px-6 md:bottom-8 md:px-12 lg:px-16">
+                    {showIndicators ? (
+                        <nav
+                            aria-label="Seleccionar diapositiva"
+                            className="pointer-events-auto flex items-center gap-1"
+                        >
+                            {slides.map((slide, index) => {
+                                const isCurrent = index === activeIndex;
+
+                                return (
+                                    <button
+                                        key={slide.id}
+                                        type="button"
+                                        onClick={() => goToSlide(index, true)}
+                                        aria-label={`Ir a la diapositiva ${index + 1}: ${slide.title}`}
+                                        aria-current={isCurrent ? "true" : undefined}
+                                        style={{ touchAction: "manipulation" }}
+                                        className="group flex min-h-8 min-w-8 items-center justify-center p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                                    >
+                                        <span
+                                            style={
+                                                { "--ruvar-chamfer": "2px" } as React.CSSProperties
+                                            }
+                                            className={`ruvar-chamfer block h-1.5 transition-all duration-300 ${
+                                                isCurrent
+                                                    ? "w-10 bg-white ring-1 ring-sky-400/70"
+                                                    : "w-4 bg-white/35 group-hover:bg-white/65"
+                                            }`}
+                                        />
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    ) : (
+                        <div />
+                    )}
+
+                    <div className="pointer-events-auto hidden sm:block">
+                        <RuvarButton
+                            onClick={handleScrollToContent}
+                            variant="outline"
+                            size="sm"
+                            aria-label="Desplazar hacia proyectos y propiedades"
+                        >
+                            <span>Explorar</span>
+                            <ArrowDown className="size-3.5 animate-bounce" />
+                        </RuvarButton>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

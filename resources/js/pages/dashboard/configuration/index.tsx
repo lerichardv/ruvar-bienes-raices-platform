@@ -13,6 +13,7 @@ interface Props {
 
 const GROUP_LABELS: Record<string, string> = {
     contacto: "Información de Contacto",
+    notificaciones: "Notificaciones",
     general: "Configuración General",
 };
 

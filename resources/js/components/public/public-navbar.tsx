@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buildWhatsAppHref } from "@/lib/whatsapp";
 import { home } from "@/routes";
@@ -37,8 +37,10 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
     const isOverlay = variant === "overlay";
 
     const isHomeActive = url === "/" || url === "";
+    const isSearchActive = url.startsWith("/search");
     const isProjectsActive = url.startsWith("/proyectos");
     const isPropertiesActive = url.startsWith("/propiedades");
+    const isCalculatorActive = url.startsWith("/calculadora");
 
     const headerClasses = isOverlay
         ? `fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
@@ -78,7 +80,21 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
                         <Link href="/propiedades" className={navLinkClasses(isPropertiesActive)}>
                             Propiedades
                         </Link>
+                        <Link href="/calculadora" className={navLinkClasses(isCalculatorActive)}>
+                            Calculadora
+                        </Link>
                     </div>
+
+                    <Link
+                        href="/search"
+                        aria-label="Buscar propiedades y proyectos"
+                        title="Buscar"
+                        className={`inline-flex size-9 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                            isSearchActive ? "text-sky-300" : "text-slate-200 hover:text-sky-300"
+                        }`}
+                    >
+                        <Search className="size-4" aria-hidden="true" />
+                    </Link>
 
                     {contactTarget && (
                         <RuvarButton
@@ -134,6 +150,13 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
                             className={`py-1.5 ${navLinkClasses(isPropertiesActive)}`}
                         >
                             Propiedades
+                        </Link>
+                        <Link
+                            href="/calculadora"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`py-1.5 ${navLinkClasses(isCalculatorActive)}`}
+                        >
+                            Calculadora
                         </Link>
                     </div>
                 </div>

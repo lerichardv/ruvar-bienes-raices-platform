@@ -17,8 +17,10 @@ import {
     RuvarBadge,
     RuvarButton,
     RuvarSurface,
+    ShareDropdown,
 } from "@/components/public";
 import { PropertiesShowcase } from "@/components/showcase/properties-showcase";
+import { buildProjectSharePayload } from "@/lib/share";
 import { buildWhatsAppHref, resolvePrimaryOgImage, resolvePublicUrl } from "@/lib/whatsapp";
 import type { SiteSettings } from "@/types/auth";
 import type { ProjectItem, PropertyItem } from "@/types/real-estate";
@@ -46,6 +48,7 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
     const ogImage = resolvePrimaryOgImage(project);
 
     const projectUrl = resolvePublicUrl(`/proyectos/${project.slug}`);
+    const sharePayload = buildProjectSharePayload(project);
     const contactTarget = buildWhatsAppHref(
         siteSettings,
         `Hola, me interesa recibir más información sobre el proyecto *${project.name}* (${project.location}).\n\nEnlace: ${projectUrl}`,
@@ -117,8 +120,16 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                                     )}
                                 </div>
 
-                                {contactTarget && (
-                                    <div className="shrink-0">
+                                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                                    <ShareDropdown
+                                        payload={sharePayload}
+                                        entityLabel={project.name}
+                                        variant="button"
+                                        size="lg"
+                                        label="Compartir"
+                                    />
+
+                                    {contactTarget && (
                                         <RuvarButton
                                             href={contactTarget.href}
                                             openInNewTab={contactTarget.isExternal}
@@ -129,8 +140,8 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                                             <span>Consultar Proyecto</span>
                                             <ArrowUpRight className="size-4" />
                                         </RuvarButton>
-                                    </div>
-                                )}
+                                    )}
+                                </div>
                             </div>
                         </div>
 

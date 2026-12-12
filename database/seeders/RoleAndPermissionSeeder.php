@@ -18,6 +18,8 @@ class RoleAndPermissionSeeder extends Seeder
         $modules = [
             'propiedades' => 'Propiedades',
             'proyectos' => 'Proyectos',
+            'solicitudes' => 'Solicitudes',
+            'calculadora' => 'Calculadora Financiera',
             'sliders' => 'Sliders',
             'configuracion' => 'Configuración',
             'articulos' => 'Artículos',
@@ -100,12 +102,16 @@ class RoleAndPermissionSeeder extends Seeder
         // Admin gets all permissions
         $adminRole->permissions()->sync(collect($permissions)->pluck('id'));
 
-        // Agente gets manage properties, manage projects, view articles
+        // Agente gets manage properties, manage projects, manage solicitudes, manage calculadora, view articles
         $agenteRole->permissions()->sync([
             $permissions['propiedades.view']->id,
             $permissions['propiedades.manage']->id,
             $permissions['proyectos.view']->id,
             $permissions['proyectos.manage']->id,
+            $permissions['solicitudes.view']->id,
+            $permissions['solicitudes.manage']->id,
+            $permissions['calculadora.view']->id,
+            $permissions['calculadora.manage']->id,
             $permissions['articulos.view']->id,
         ]);
 
@@ -119,10 +125,12 @@ class RoleAndPermissionSeeder extends Seeder
             $permissions['proyectos.view']->id,
         ]);
 
-        // Asesor gets view properties, view projects, view articles
+        // Asesor gets view properties, view projects, view solicitudes, view calculadora, view articles
         $asesorRole->permissions()->sync([
             $permissions['propiedades.view']->id,
             $permissions['proyectos.view']->id,
+            $permissions['solicitudes.view']->id,
+            $permissions['calculadora.view']->id,
             $permissions['articulos.view']->id,
         ]);
 

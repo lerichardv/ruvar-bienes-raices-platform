@@ -32,7 +32,7 @@ class SettingSeeder extends Seeder
             [
                 'key' => 'email',
                 'label' => 'Correo Electrónico Institucional',
-                'description' => 'Correo oficial de contacto de la organización RUVAR Bienes Raíces.',
+                'description' => 'Correo oficial de contacto mostrado públicamente en el sitio web de RUVAR Bienes Raíces.',
                 'group' => 'contacto',
                 'type' => SettingType::String,
                 'default_value' => 'contacto@ruvarbienesraices.com',
@@ -41,6 +41,19 @@ class SettingSeeder extends Seeder
                     'placeholder' => 'contacto@ruvarbienesraices.com',
                 ],
                 'sort_order' => 2,
+            ],
+            [
+                'key' => 'notifications_email',
+                'label' => 'Correo para Notificaciones',
+                'description' => 'Correo electrónico donde se reciben las notificaciones de nuevas solicitudes enviadas desde el formulario del sitio web.',
+                'group' => 'notificaciones',
+                'type' => SettingType::String,
+                'default_value' => 'contacto@ruvarbienesraices.com',
+                'meta' => [
+                    'input_type' => 'email',
+                    'placeholder' => 'notificaciones@ruvarbienesraices.com',
+                ],
+                'sort_order' => 3,
             ],
         ];
 

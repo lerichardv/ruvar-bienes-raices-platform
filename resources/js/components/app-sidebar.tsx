@@ -1,9 +1,11 @@
 import { Link, usePage } from "@inertiajs/react";
 import {
     Building2,
+    Calculator,
     ChevronDown,
     FolderKanban,
     Images,
+    Inbox,
     LayoutGrid,
     Settings,
     ShieldCheck,
@@ -31,13 +33,18 @@ import { dashboard } from "@/routes";
 import type { Auth } from "@/types/auth";
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth?: Auth }>().props;
+    const { auth, pendingPropertyRequestsCount = 0 } = usePage<{
+        auth?: Auth;
+        pendingPropertyRequestsCount?: number;
+    }>().props;
     const { url } = usePage();
     const { state, isMobile } = useSidebar();
     const user = auth?.user;
     const isCollapsed = !isMobile && state === "collapsed";
     const canViewProjects = auth?.permissions?.proyectos?.view ?? false;
     const canViewProperties = auth?.permissions?.propiedades?.view ?? false;
+    const canViewPropertyRequests = auth?.permissions?.solicitudes?.view ?? false;
+    const canViewCalculator = auth?.permissions?.calculadora?.view ?? false;
     const canViewSliders = auth?.permissions?.sliders?.view ?? false;
     const canViewConfiguration = auth?.permissions?.configuracion?.view ?? false;
     const canViewUsers = auth?.permissions?.usuarios?.view ?? false;
@@ -46,6 +53,9 @@ export function AppSidebar() {
     const isResumenActive = url === "/dashboard";
     const isProjectsActive = url.startsWith("/dashboard/proyectos");
     const isPropertiesActive = url.startsWith("/dashboard/propiedades");
+    const isPropertyRequestsActive = url.startsWith("/dashboard/solicitudes");
+    const isCalculatorActive =
+        url.startsWith("/dashboard/calculadora") || url.startsWith("/dashboard/bancos");
     const isSlidersActive = url.startsWith("/dashboard/sliders");
     const isConfigurationActive = url.startsWith("/dashboard/configuracion");
     const isUsersActive =
@@ -82,16 +92,34 @@ export function AppSidebar() {
         label,
         active,
         icon,
+        badgeCount,
     }: {
         href: string | ReturnType<typeof dashboard>;
         label: string;
         active: boolean;
         icon: React.ReactNode;
+        badgeCount?: number;
     }) => {
+        const hasBadge = typeof badgeCount === "number" && badgeCount > 0;
         const link = (
-            <Link href={href} className={navItemClasses(active)} aria-label={label}>
+            <Link
+                href={href}
+                className={`${navItemClasses(active)} relative`}
+                aria-label={hasBadge ? `${label} (${badgeCount} nuevas)` : label}
+            >
                 {icon}
-                {!isCollapsed && <span>{label}</span>}
+                {!isCollapsed && <span className="flex-1 truncate">{label}</span>}
+                {hasBadge &&
+                    (isCollapsed ? (
+                        <span
+                            aria-hidden="true"
+                            className="absolute right-1.5 top-1.5 size-2 rounded-full bg-sky-400 ring-2 ring-[#070e1c]"
+                        />
+                    ) : (
+                        <span className="rounded-full bg-sky-400/20 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-sky-300 ring-1 ring-sky-400/30">
+                            {badgeCount > 99 ? "99+" : badgeCount}
+                        </span>
+                    ))}
             </Link>
         );
 
@@ -191,6 +219,25 @@ export function AppSidebar() {
                             label: "Propiedades",
                             active: isPropertiesActive,
                             icon: <Building2 className="size-4 shrink-0" />,
+                        })}
+
+                    {/* Solicitudes */}
+                    {canViewPropertyRequests &&
+                        renderNavLink({
+                            href: "/dashboard/solicitudes",
+                            label: "Solicitudes",
+                            active: isPropertyRequestsActive,
+                            icon: <Inbox className="size-4 shrink-0" />,
+                            badgeCount: pendingPropertyRequestsCount,
+                        })}
+
+                    {/* Calculadora */}
+                    {canViewCalculator &&
+                        renderNavLink({
+                            href: "/dashboard/calculadora",
+                            label: "Calculadora",
+                            active: isCalculatorActive,
+                            icon: <Calculator className="size-4 shrink-0" />,
                         })}
 
                     {/* Sliders */}

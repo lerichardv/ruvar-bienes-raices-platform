@@ -2,10 +2,16 @@
 
 use App\Http\Controllers\ArchivedProjectController;
 use App\Http\Controllers\ArchivedPropertyController;
+use App\Http\Controllers\BankController;
+use App\Http\Controllers\FinancialCalculatorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyRequestController;
+use App\Http\Controllers\PropertyRequestEmailController;
+use App\Http\Controllers\PropertyRequestFollowUpController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SlideController;
 use App\Http\Controllers\SliderController;
@@ -69,6 +75,42 @@ Route::prefix('dashboard')->middleware(['auth'])->group(function () {
         Route::delete('propiedades/{property}/forzar-eliminacion', [ArchivedPropertyController::class, 'destroy'])
             ->withTrashed()
             ->name('properties.force-destroy');
+    });
+
+    // Property Listing Requests (Leads & Follow-Ups)
+    Route::middleware('permission:solicitudes,view')->group(function () {
+        Route::get('solicitudes', [PropertyRequestController::class, 'index'])
+            ->name('dashboard.property-requests.index');
+    });
+
+    Route::middleware('permission:solicitudes,manage')->group(function () {
+        Route::patch('solicitudes/{propertyRequest}', [PropertyRequestController::class, 'update'])
+            ->name('dashboard.property-requests.update');
+        Route::post('solicitudes/{propertyRequest}/seguimientos', [PropertyRequestFollowUpController::class, 'store'])
+            ->name('dashboard.property-requests.follow-ups.store');
+        Route::post('solicitudes/{propertyRequest}/correo', [PropertyRequestEmailController::class, 'store'])
+            ->name('dashboard.property-requests.email.store');
+        Route::delete('solicitudes/{propertyRequest}', [PropertyRequestController::class, 'destroy'])
+            ->name('dashboard.property-requests.destroy');
+    });
+
+    // Financial Calculator Management (Banks & Calculation History)
+    Route::middleware('permission:calculadora,view')->group(function () {
+        Route::get('calculadora', [BankController::class, 'index'])
+            ->name('dashboard.calculator.index');
+    });
+
+    Route::middleware('permission:calculadora,manage')->group(function () {
+        Route::post('bancos', [BankController::class, 'store'])
+            ->name('dashboard.banks.store');
+        Route::put('bancos/{bank}', [BankController::class, 'update'])
+            ->name('dashboard.banks.update');
+        Route::patch('bancos/{bank}/toggle-status', [BankController::class, 'toggleStatus'])
+            ->name('dashboard.banks.toggle-status');
+        Route::delete('bancos/{bank}', [BankController::class, 'destroy'])
+            ->name('dashboard.banks.destroy');
+        Route::delete('calculadora/historial/{financialCalculation}', [FinancialCalculatorController::class, 'destroy'])
+            ->name('dashboard.calculator.history.destroy');
     });
 
     // Sliders Management
@@ -146,7 +188,9 @@ Route::prefix('dashboard')->middleware(['auth'])->group(function () {
     });
 });
 
-// Public Properties & Projects Catalog & Detail (SEO)
+// Public Properties & Projects Catalog, Search & Detail (SEO)
+Route::get('search', [SearchController::class, 'index'])
+    ->name('public.search');
 Route::get('propiedades', [PropertyController::class, 'publicIndex'])
     ->name('public.properties.index');
 Route::get('propiedades/{property:slug}', [PropertyController::class, 'show'])
@@ -155,5 +199,13 @@ Route::get('proyectos', [ProjectController::class, 'publicIndex'])
     ->name('public.projects.index');
 Route::get('proyectos/{project:slug}', [ProjectController::class, 'show'])
     ->name('projects.show');
+Route::post('solicitudes-propiedad', [PropertyRequestController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('property-requests.store');
+Route::get('calculadora', [FinancialCalculatorController::class, 'index'])
+    ->name('calculator.index');
+Route::post('calculadora/calcular', [FinancialCalculatorController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('calculator.store');
 
 require __DIR__.'/settings.php';

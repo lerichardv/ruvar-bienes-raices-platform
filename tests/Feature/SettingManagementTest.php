@@ -35,11 +35,13 @@ class SettingManagementTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->component('dashboard/configuration/index')
-            ->has('settings', 2)
+            ->has('settings', 3)
             ->where('settings.0.key', 'phone')
             ->where('settings.0.type', 'string')
             ->where('settings.1.key', 'email')
             ->where('settings.1.type', 'string')
+            ->where('settings.2.key', 'notifications_email')
+            ->where('settings.2.type', 'string')
             ->where('can.manage', true)
         );
     }
@@ -154,6 +156,7 @@ class SettingManagementTest extends TestCase
         $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
 
         $email = Setting::where('key', 'email')->firstOrFail();
+        $notificationsEmail = Setting::where('key', 'notifications_email')->firstOrFail();
         $intSetting = Setting::factory()->create([
             'key' => 'items_limit',
             'type' => SettingType::Integer,
@@ -167,6 +170,10 @@ class SettingManagementTest extends TestCase
 
         $this->actingAs($admin)
             ->put(route('configuration.update', $email), ['value' => 'not-an-email'])
+            ->assertSessionHasErrors('value');
+
+        $this->actingAs($admin)
+            ->put(route('configuration.update', $notificationsEmail), ['value' => 'bad-notifications-email'])
             ->assertSessionHasErrors('value');
 
         $this->actingAs($admin)

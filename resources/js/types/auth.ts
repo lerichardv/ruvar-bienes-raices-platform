@@ -33,6 +33,8 @@ export type ModulePermission = {
 export type AuthPermissions = {
     propiedades: ModulePermission;
     proyectos: ModulePermission;
+    solicitudes: ModulePermission;
+    calculadora: ModulePermission;
     sliders: ModulePermission;
     configuracion: ModulePermission;
     articulos: ModulePermission;

@@ -31,6 +31,9 @@ export function PublicFooter() {
                         <Link href="/propiedades" className="transition-colors hover:text-sky-300">
                             Propiedades
                         </Link>
+                        <Link href="/calculadora" className="transition-colors hover:text-sky-300">
+                            Calculadora
+                        </Link>
                     </div>
                     <p className="text-xs text-slate-500">
                         © {new Date().getFullYear()} RUVAR Bienes Raíces. Todos los derechos

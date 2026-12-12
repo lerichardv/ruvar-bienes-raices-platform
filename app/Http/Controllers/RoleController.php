@@ -32,6 +32,16 @@ class RoleController extends Controller
                 'description' => 'Desarrollos residenciales, master plans y fases de construcción.',
             ],
             [
+                'key' => 'solicitudes',
+                'name' => 'Solicitudes',
+                'description' => 'Solicitudes de propietarios para vender o alquilar inmuebles y seguimiento comercial.',
+            ],
+            [
+                'key' => 'calculadora',
+                'name' => 'Calculadora Financiera',
+                'description' => 'Gestión de bancos, tasas de interés referenciales e historial de cálculos hipotecarios.',
+            ],
+            [
                 'key' => 'articulos',
                 'name' => 'Artículos',
                 'description' => 'Publicaciones del portal, artículos informativos y noticias del mercado.',

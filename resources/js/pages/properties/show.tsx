@@ -5,6 +5,7 @@ import {
     Bath,
     BedDouble,
     Building2,
+    Calculator,
     Car,
     CheckCircle2,
     FolderKanban,
@@ -23,8 +24,10 @@ import {
     RuvarBadge,
     RuvarButton,
     RuvarSurface,
+    ShareDropdown,
 } from "@/components/public";
 import { PropertiesCarousel } from "@/components/showcase/properties-carousel";
+import { buildPropertySharePayload } from "@/lib/share";
 import { buildWhatsAppHref, resolvePrimaryOgImage, resolvePublicUrl } from "@/lib/whatsapp";
 import type { SiteSettings } from "@/types/auth";
 import { formatPropertyPrice, type PropertyItem } from "@/types/real-estate";
@@ -60,6 +63,7 @@ export default function PropertyShow({ property, similarProperties }: Props) {
     const effectivePrice = formattedDealPrice ?? formattedOriginalPrice;
 
     const propertyUrl = resolvePublicUrl(`/propiedades/${property.slug}`);
+    const sharePayload = buildPropertySharePayload(property);
     const whatsappMessage = [
         `Hola, me interesa la propiedad *${property.name}* (${property.listing_type_label}).`,
         `Precio: ${effectivePrice}`,
@@ -193,19 +197,43 @@ export default function PropertyShow({ property, similarProperties }: Props) {
                                     )}
                                 </div>
 
-                                {contactTarget && (
-                                    <RuvarButton
-                                        href={contactTarget.href}
-                                        openInNewTab={contactTarget.isExternal}
-                                        variant="primary"
+                                <div className="flex flex-col gap-2.5">
+                                    {contactTarget && (
+                                        <RuvarButton
+                                            href={contactTarget.href}
+                                            openInNewTab={contactTarget.isExternal}
+                                            variant="primary"
+                                            size="md"
+                                            className="w-full"
+                                        >
+                                            <MessageCircle className="size-4 text-emerald-700" />
+                                            <span>Contactar por WhatsApp</span>
+                                            <ArrowUpRight className="size-4" />
+                                        </RuvarButton>
+                                    )}
+
+                                    {property.listing_type === "sale" && (
+                                        <RuvarButton
+                                            href={`/calculadora?propiedad=${property.slug}`}
+                                            variant="institutional"
+                                            size="md"
+                                            className="w-full"
+                                        >
+                                            <Calculator className="size-4 text-sky-300" />
+                                            <span>Estimar Cuota</span>
+                                            <ArrowUpRight className="size-4" />
+                                        </RuvarButton>
+                                    )}
+
+                                    <ShareDropdown
+                                        payload={sharePayload}
+                                        entityLabel={property.name}
+                                        variant="button"
                                         size="md"
+                                        label="Compartir Propiedad"
                                         className="w-full"
-                                    >
-                                        <MessageCircle className="size-4 text-emerald-700" />
-                                        <span>Contactar por WhatsApp</span>
-                                        <ArrowUpRight className="size-4" />
-                                    </RuvarButton>
-                                )}
+                                    />
+                                </div>
                             </RuvarSurface>
                         </div>
 

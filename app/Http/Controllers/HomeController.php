@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Search\SearchCatalogAction;
 use App\Models\Project;
 use App\Models\Property;
 use App\Models\Slider;
@@ -18,7 +19,7 @@ class HomeController extends Controller
     /**
      * Display the dark-mode public landing page with the hero slider, projects, and properties.
      */
-    public function index(): Response
+    public function index(SearchCatalogAction $searchCatalog): Response
     {
         $heroSliderModel = Slider::query()
             ->active()
@@ -75,6 +76,7 @@ class HomeController extends Controller
             'projects' => $projects,
             'totalPropertiesCount' => $totalPropertiesCount,
             'totalProjectsCount' => $totalProjectsCount,
+            'locationSuggestions' => $searchCatalog->locationSuggestions(),
         ])->withViewData([
             'metaTitle' => 'RUVAR Bienes Raíces — Propiedades y Proyectos Exclusivos',
             'metaDescription' => 'RUVAR Bienes Raíces: portafolio exclusivo de residencias de lujo, proyectos inmobiliarios contemporáneos e inversiones patrimoniales.',

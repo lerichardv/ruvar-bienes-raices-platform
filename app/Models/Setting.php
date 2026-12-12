@@ -144,6 +144,28 @@ class Setting extends Model
     }
 
     /**
+     * Fetch the configured notification recipient email address, falling back to mail config.
+     */
+    public static function notificationEmail(): ?string
+    {
+        if (Schema::hasTable('settings')) {
+            $setting = self::query()
+                ->where('key', 'notifications_email')
+                ->first(['value']);
+
+            if ($setting !== null) {
+                return is_string($setting->value) && trim($setting->value) !== ''
+                    ? trim($setting->value)
+                    : null;
+            }
+        }
+
+        $fallback = config('mail.admin.address');
+
+        return is_string($fallback) && trim($fallback) !== '' ? trim($fallback) : null;
+    }
+
+    /**
      * Decode JSON object setting safely.
      *
      * @return array<string, mixed>|null

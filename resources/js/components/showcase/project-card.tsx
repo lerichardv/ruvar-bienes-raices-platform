@@ -1,7 +1,8 @@
 import { Link } from "@inertiajs/react";
 import { ArrowUpRight, Building2, FolderKanban, MapPin } from "lucide-react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
-import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
+import { RuvarBadge, RuvarButton, RuvarSurface, ShareDropdown } from "@/components/public";
+import { buildProjectSharePayload } from "@/lib/share";
 import type { ProjectItem } from "@/types/real-estate";
 
 interface ProjectCardProps {
@@ -12,6 +13,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     const visibleAmenities = project.amenities.slice(0, 3);
     const remainingAmenities = Math.max(0, project.amenities.length - visibleAmenities.length);
     const projectUrl = `/proyectos/${project.slug}`;
+    const sharePayload = buildProjectSharePayload(project);
 
     return (
         <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -104,16 +106,23 @@ export function ProjectCard({ project }: ProjectCardProps) {
                         )}
                     </div>
 
-                    <div className="border-t border-white/10 pt-3.5">
+                    <div className="flex items-center gap-2 border-t border-white/10 pt-3.5">
                         <RuvarButton
                             href={projectUrl}
                             variant="subtle"
                             size="md"
-                            className="w-full"
+                            className="flex-1"
                         >
                             <span>Explorar Proyecto</span>
                             <ArrowUpRight className="size-3.5" />
                         </RuvarButton>
+
+                        <ShareDropdown
+                            payload={sharePayload}
+                            entityLabel={project.name}
+                            variant="icon"
+                            size="md"
+                        />
                     </div>
                 </div>
             </RuvarSurface>

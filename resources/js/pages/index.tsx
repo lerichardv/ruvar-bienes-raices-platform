@@ -2,6 +2,7 @@ import { Head } from "@inertiajs/react";
 import { ContactCta } from "@/components/landing/contact-cta";
 import { HeroSlider } from "@/components/landing/hero-slider";
 import { PartnersMarquee } from "@/components/landing/partners-marquee";
+import { PropertySearchBar } from "@/components/landing/property-search-bar";
 import { PublicFooter, PublicNavbar } from "@/components/public";
 import { ProjectsShowcase } from "@/components/showcase/projects-showcase";
 import { PropertiesShowcase } from "@/components/showcase/properties-showcase";
@@ -14,9 +15,15 @@ interface HomePageProps {
     projects: ProjectItem[];
     totalPropertiesCount: number;
     totalProjectsCount: number;
+    locationSuggestions?: string[];
 }
 
-export default function Index({ heroSlider, properties, projects }: HomePageProps) {
+export default function Index({
+    heroSlider,
+    properties,
+    projects,
+    locationSuggestions = [],
+}: HomePageProps) {
     return (
         <>
             <Head title="RUVAR Bienes Raíces — Propiedades y Proyectos Exclusivos">
@@ -39,7 +46,15 @@ export default function Index({ heroSlider, properties, projects }: HomePageProp
                 <PublicNavbar variant="overlay" />
 
                 <main className="flex-1">
-                    <HeroSlider slider={heroSlider} />
+                    <HeroSlider
+                        slider={heroSlider}
+                        searchSlot={
+                            <PropertySearchBar
+                                variant="hero"
+                                locationSuggestions={locationSuggestions}
+                            />
+                        }
+                    />
 
                     <PartnersMarquee />
 

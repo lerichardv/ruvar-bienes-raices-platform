@@ -9,7 +9,8 @@ import {
     MapPin,
     Ruler,
 } from "lucide-react";
-import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
+import { RuvarBadge, RuvarButton, RuvarSurface, ShareDropdown } from "@/components/public";
+import { buildPropertySharePayload } from "@/lib/share";
 import { formatPropertyPrice, type PropertyItem } from "@/types/real-estate";
 
 interface PropertyCardProps {
@@ -32,6 +33,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             ? `${property.construction_area_m2} m²`
             : `${property.area_m2} m²`;
     const displayLocation = property.address?.trim() || property.project?.location || null;
+    const sharePayload = buildPropertySharePayload(property);
 
     return (
         <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -157,15 +159,24 @@ export function PropertyCard({ property }: PropertyCardProps) {
                             </div>
                         </div>
 
-                        <RuvarButton
-                            href={`/propiedades/${property.slug}`}
-                            variant="subtle"
-                            size="md"
-                            className="w-full"
-                        >
-                            <span>Ver Propiedad</span>
-                            <ArrowUpRight className="size-3.5" />
-                        </RuvarButton>
+                        <div className="flex items-center gap-2">
+                            <RuvarButton
+                                href={`/propiedades/${property.slug}`}
+                                variant="subtle"
+                                size="md"
+                                className="flex-1"
+                            >
+                                <span>Ver Propiedad</span>
+                                <ArrowUpRight className="size-3.5" />
+                            </RuvarButton>
+
+                            <ShareDropdown
+                                payload={sharePayload}
+                                entityLabel={property.name}
+                                variant="icon"
+                                size="md"
+                            />
+                        </div>
                     </div>
                 </div>
             </RuvarSurface>

@@ -115,4 +115,19 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Administrative Notification Recipient
+    |--------------------------------------------------------------------------
+    |
+    | The email address that receives internal notifications (such as new
+    | property listing requests submitted from the public website).
+    |
+    */
+
+    'admin' => [
+        'address' => env('MAIL_ADMIN_ADDRESS'),
+        'name' => env('MAIL_ADMIN_NAME', env('APP_NAME', 'RUVAR Bienes Raíces')),
+    ],
+
 ];

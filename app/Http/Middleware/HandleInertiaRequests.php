@@ -2,8 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PropertyRequestStatus;
+use App\Models\PropertyRequest;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +45,13 @@ class HandleInertiaRequests extends Middleware
             $user->loadMissing('role.permissions');
         }
 
+        $canViewSolicitudes = $user?->hasPermission('solicitudes', 'view') ?? false;
+        $pendingPropertyRequestsCount = $canViewSolicitudes && Schema::hasTable('property_requests')
+            ? PropertyRequest::query()
+                ->where('status', PropertyRequestStatus::New)
+                ->count()
+            : 0;
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -55,6 +65,14 @@ class HandleInertiaRequests extends Middleware
                     'proyectos' => [
                         'view' => $user?->hasPermission('proyectos', 'view') ?? false,
                         'manage' => $user?->hasPermission('proyectos', 'manage') ?? false,
+                    ],
+                    'solicitudes' => [
+                        'view' => $canViewSolicitudes,
+                        'manage' => $user?->hasPermission('solicitudes', 'manage') ?? false,
+                    ],
+                    'calculadora' => [
+                        'view' => $user?->hasPermission('calculadora', 'view') ?? false,
+                        'manage' => $user?->hasPermission('calculadora', 'manage') ?? false,
                     ],
                     'sliders' => [
                         'view' => $user?->hasPermission('sliders', 'view') ?? false,
@@ -80,6 +98,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'siteSettings' => Setting::publicContactMap(),
+            'pendingPropertyRequestsCount' => $pendingPropertyRequestsCount,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

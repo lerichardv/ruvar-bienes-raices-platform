@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ProjectSeeder::class,
             SliderSeeder::class,
             SettingSeeder::class,
+            BankSeeder::class,
         ]);
     }
 }

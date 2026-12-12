@@ -1,8 +1,9 @@
 import { usePage } from "@inertiajs/react";
-import { ArrowUpRight, CheckCircle2, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, CheckCircle2, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
-import { buildMailtoHref, buildWhatsAppChatHref } from "@/lib/whatsapp";
 import type { SiteSettings } from "@/types/auth";
+import { PropertyRequestModal } from "./property-request-modal";
 
 const CUSTOMER_HIGHLIGHTS = [
     "Asesoría patrimonial personalizada",
@@ -12,22 +13,7 @@ const CUSTOMER_HIGHLIGHTS = [
 
 export function ContactCta() {
     const { siteSettings } = usePage<{ siteSettings?: SiteSettings }>().props;
-
-    const whatsappHref = buildWhatsAppChatHref(
-        siteSettings,
-        "Hola, quiero ser parte de los clientes que confían en RUVAR Bienes Raíces y recibir asesoría personalizada.",
-    );
-    const emailHref = buildMailtoHref(
-        siteSettings,
-        "Asesoría Inmobiliaria — RUVAR Bienes Raíces",
-        "Hola equipo de RUVAR Bienes Raíces,\n\nMe gustaría recibir información sobre sus propiedades y proyectos disponibles.",
-    );
-
-    const hasContactActions = whatsappHref !== null || emailHref !== null;
-
-    if (!hasContactActions) {
-        return null;
-    }
+    const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
 
     const formattedPhone = siteSettings?.phone?.trim() || null;
     const formattedEmail = siteSettings?.email?.trim() || null;
@@ -74,8 +60,9 @@ export function ContactCta() {
                                 <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
                                     Familias, inversionistas y aliados corporativos ya trabajan con
                                     nosotros para concretar operaciones seguras y estratégicas.
-                                    Escríbenos hoy por WhatsApp o correo y recibe atención directa
-                                    de nuestro equipo asesor.
+                                    ¿Deseas vender o alquilar tu inmueble? Comparte los datos de tu
+                                    propiedad y recibe acompañamiento directo de nuestro equipo
+                                    asesor.
                                 </p>
                             </div>
 
@@ -92,50 +79,34 @@ export function ContactCta() {
                             </ul>
                         </div>
 
-                        {/* Right Actions Column */}
+                        {/* Right Form CTA Column */}
                         <div className="lg:col-span-5">
                             <div className="rounded-xl border border-white/10 bg-[#060b16]/75 p-6 backdrop-blur-md sm:p-7">
-                                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                                    Atención Directa e Inmediata
+                                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-sky-300">
+                                    Publica tu Propiedad con Nosotros
                                 </p>
-                                <p className="mt-1.5 text-sm text-slate-300">
-                                    Elige tu canal preferido para iniciar una conversación con RUVAR
-                                    Bienes Raíces.
+                                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                                    Completa el formulario con los datos de tu inmueble en venta o
+                                    alquiler y un asesor de RUVAR Bienes Raíces te contactará a la
+                                    brevedad.
                                 </p>
 
-                                <div className="mt-6 flex flex-col gap-3.5">
-                                    {whatsappHref !== null && (
-                                        <RuvarButton
-                                            href={whatsappHref}
-                                            variant="primary"
-                                            size="lg"
-                                            openInNewTab
-                                            external
-                                            className="w-full"
-                                        >
-                                            <MessageCircle className="size-4 text-emerald-600" />
-                                            <span>Chatear por WhatsApp</span>
-                                            <ArrowUpRight className="size-4" />
-                                        </RuvarButton>
-                                    )}
-
-                                    {emailHref !== null && (
-                                        <RuvarButton
-                                            href={emailHref}
-                                            variant="outline"
-                                            size="lg"
-                                            external
-                                            className="w-full"
-                                        >
-                                            <Mail className="size-4 text-sky-300" />
-                                            <span>Enviar Correo Electrónico</span>
-                                            <ArrowUpRight className="size-4" />
-                                        </RuvarButton>
-                                    )}
+                                <div className="mt-6">
+                                    <RuvarButton
+                                        type="button"
+                                        variant="primary"
+                                        size="lg"
+                                        className="w-full"
+                                        onClick={() => setIsRequestModalOpen(true)}
+                                    >
+                                        <Building2 className="size-4 shrink-0 text-sky-700" />
+                                        <span>Publicar mi Propiedad</span>
+                                        <ArrowUpRight className="size-4 shrink-0" />
+                                    </RuvarButton>
                                 </div>
 
                                 {(formattedPhone || formattedEmail) && (
-                                    <div className="mt-5 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs text-slate-400">
+                                    <div className="mt-6 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs text-slate-400">
                                         {formattedPhone && (
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="font-semibold text-slate-500">
@@ -163,6 +134,8 @@ export function ContactCta() {
                     </div>
                 </RuvarSurface>
             </div>
+
+            <PropertyRequestModal open={isRequestModalOpen} onOpenChange={setIsRequestModalOpen} />
         </section>
     );
 }

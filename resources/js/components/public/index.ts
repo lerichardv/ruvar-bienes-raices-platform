@@ -8,3 +8,4 @@ export {
     type RuvarButtonVariant,
 } from "./ruvar-button";
 export { RuvarBadge, RuvarSurface, RuvarTabButton, type RuvarBadgeTone } from "./ruvar-shape";
+export { ShareDropdown, type ShareDropdownProps } from "./share-dropdown";
