@@ -16,6 +16,24 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
     const siteSettings = props.siteSettings;
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [isIntroHidden, setIsIntroHidden] = useState(introHidden);
+
+    useEffect(() => {
+        setIsIntroHidden(introHidden);
+    }, [introHidden]);
+
+    useEffect(() => {
+        if (!introHidden) {
+            return;
+        }
+
+        const handleReveal = () => {
+            setIsIntroHidden(false);
+        };
+
+        window.addEventListener("ruvar:hero-intro-revealed", handleReveal);
+        return () => window.removeEventListener("ruvar:hero-intro-revealed", handleReveal);
+    }, [introHidden]);
 
     useEffect(() => {
         if (variant !== "overlay") {
@@ -50,7 +68,7 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
               isScrolled || mobileMenuOpen
                   ? "bg-[#060b16]/92 shadow-lg shadow-black/30 backdrop-blur-md"
                   : "bg-gradient-to-b from-[#060b16]/85 via-[#060b16]/45 to-transparent"
-          }${introHidden ? " ruvar-navbar-intro-hidden" : ""}`
+          }${isIntroHidden ? " ruvar-navbar-intro-hidden" : ""}`
         : "sticky top-0 z-40 border-b border-white/10 bg-[#060b16]/95 text-slate-100 shadow-lg shadow-black/30 backdrop-blur-md";
 
     const navLinkClasses = (active: boolean) =>

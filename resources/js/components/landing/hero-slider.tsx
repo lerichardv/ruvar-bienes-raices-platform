@@ -137,10 +137,15 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
             return;
         }
 
-        const finishIntro = () => {
+        const revealNavbar = () => {
             document
                 .querySelector<HTMLElement>("[data-public-navbar]")
                 ?.classList.remove("ruvar-navbar-intro-hidden");
+            window.dispatchEvent(new Event("ruvar:hero-intro-revealed"));
+        };
+
+        const finishIntro = () => {
+            revealNavbar();
             hasCompletedIntroRef.current = true;
             setIntroComplete(true);
         };
@@ -238,7 +243,7 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
 
                     tl.call(
                         () => {
-                            navbar?.classList.remove("ruvar-navbar-intro-hidden");
+                            revealNavbar();
                         },
                         undefined,
                         0.98,
