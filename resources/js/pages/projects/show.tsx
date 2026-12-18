@@ -77,7 +77,7 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="min-w-0 flex-1 overflow-x-clip">
+                <main className="ruvar-page-enter min-w-0 flex-1 overflow-x-clip">
                     <div className="mx-auto w-full max-w-6xl space-y-10 px-6 py-10 md:px-12 md:py-14">
                         {/* Top Navigation + Title */}
                         <div className="space-y-6">

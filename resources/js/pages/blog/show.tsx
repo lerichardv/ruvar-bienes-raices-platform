@@ -67,7 +67,7 @@ export default function BlogShow({ article, comments }: Props) {
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="mx-auto w-full max-w-4xl flex-1 space-y-10 px-6 py-12 md:px-12">
+                <main className="ruvar-page-enter mx-auto w-full max-w-4xl flex-1 space-y-10 px-6 py-12 md:px-12">
                     <div className="space-y-4">
                         <RuvarButton href="/blog" variant="subtle" size="sm">
                             <ArrowLeft className="size-3.5" />

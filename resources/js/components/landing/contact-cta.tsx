@@ -1,7 +1,8 @@
 import { usePage } from "@inertiajs/react";
 import { ArrowUpRight, Building2, CheckCircle2, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RuvarBadge, RuvarButton, RuvarSurface } from "@/components/public";
+import { useShowcaseReveal } from "@/hooks/use-showcase-reveal";
 import type { SiteSettings } from "@/types/auth";
 import { PropertyRequestModal } from "./property-request-modal";
 
@@ -14,31 +15,35 @@ const CUSTOMER_HIGHLIGHTS = [
 export function ContactCta() {
     const { siteSettings } = usePage<{ siteSettings?: SiteSettings }>().props;
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+    const sectionRef = useRef<HTMLElement | null>(null);
+    useShowcaseReveal(sectionRef);
 
     const formattedPhone = siteSettings?.phone?.trim() || null;
     const formattedEmail = siteSettings?.email?.trim() || null;
 
     return (
         <section
+            ref={sectionRef}
             id="contacto"
             aria-labelledby="contact-cta-heading"
             className="scroll-mt-20 border-t border-white/10 bg-[#060b16] py-20 md:py-24"
         >
             <div className="mx-auto max-w-7xl px-6 md:px-12">
-                <RuvarSurface
-                    chamfer="20px"
-                    className="shadow-2xl shadow-black/50"
-                    innerClassName="relative overflow-hidden bg-[#0a1324] p-8 sm:p-10 lg:p-14"
-                >
-                    {/* Subtle architectural ambient glow */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-28 -right-24 size-96 rounded-full bg-sky-400/10 blur-3xl"
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-32 -left-24 size-80 rounded-full bg-emerald-400/6 blur-3xl"
-                    />
+                <div data-reveal-surface>
+                    <RuvarSurface
+                        chamfer="20px"
+                        className="shadow-2xl shadow-black/50"
+                        innerClassName="relative overflow-hidden bg-[#0a1324] p-8 sm:p-10 lg:p-14"
+                    >
+                        {/* Subtle architectural ambient glow */}
+                        <div
+                            aria-hidden="true"
+                            className="ruvar-ambient-drift pointer-events-none absolute -top-28 -right-24 size-96 rounded-full bg-sky-400/10 blur-3xl"
+                        />
+                        <div
+                            aria-hidden="true"
+                            className="ruvar-ambient-drift pointer-events-none absolute -bottom-32 -left-24 size-80 rounded-full bg-emerald-400/6 blur-3xl"
+                        />
 
                     <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
                         {/* Left Copy Column */}
@@ -133,6 +138,7 @@ export function ContactCta() {
                         </div>
                     </div>
                 </RuvarSurface>
+                </div>
             </div>
 
             <PropertyRequestModal open={isRequestModalOpen} onOpenChange={setIsRequestModalOpen} />

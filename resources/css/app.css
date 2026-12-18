@@ -93,6 +93,10 @@
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.75rem;
 
+    /* RUVAR Motion Tokens */
+    --ease-ruvar-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-ruvar-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
     /* Left App-Sidebar Dark Theme (Matches Organization Brand) */
     --sidebar: #070e1c;
     --sidebar-foreground: #94a3b8;
@@ -300,6 +304,142 @@
 
     .ruvar-marquee-duplicate {
         display: none;
+    }
+}
+
+/* RUVAR Public Website: CSS-First Architectural Motion Primitives */
+@keyframes ruvar-ken-burns {
+    from {
+        transform: scale3d(1, 1, 1);
+    }
+    to {
+        transform: scale3d(1.06, 1.06, 1);
+    }
+}
+
+@keyframes ruvar-slide-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes ruvar-scroll-cue {
+    0%,
+    100% {
+        transform: translate3d(0, -2px, 0);
+        opacity: 0.75;
+    }
+    50% {
+        transform: translate3d(0, 3px, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes ruvar-ambient-drift {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(16px, -12px, 0) scale(1.06);
+    }
+}
+
+@keyframes ruvar-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ruvar-hero-ken-burns {
+    animation: ruvar-ken-burns 7500ms var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+    will-change: transform;
+}
+
+.ruvar-slide-progress-fill {
+    transform-origin: left center;
+    animation: ruvar-slide-progress var(--ruvar-slide-duration, 6000ms) linear forwards;
+    will-change: transform;
+}
+
+[data-paused="true"] .ruvar-slide-progress-fill {
+    animation-play-state: paused;
+}
+
+.ruvar-scroll-cue {
+    animation: ruvar-scroll-cue 2.2s var(--ease-ruvar-in-out, cubic-bezier(0.65, 0, 0.35, 1)) infinite;
+}
+
+.ruvar-ambient-drift {
+    animation: ruvar-ambient-drift 14s ease-in-out infinite;
+}
+
+.ruvar-navbar-intro-hidden {
+    transform: translate3d(0, -100%, 0);
+}
+
+.ruvar-page-enter {
+    animation: ruvar-fade-up 0.65s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.ruvar-stagger-enter {
+    animation: ruvar-fade-up 0.65s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation-delay: var(--ruvar-delay, 0ms);
+}
+
+.ruvar-nav-link {
+    position: relative;
+}
+
+.ruvar-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: linear-gradient(90deg, #38bdf8, #bae6fd);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.35s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ruvar-nav-link:hover::after,
+.ruvar-nav-link:focus-visible::after,
+.ruvar-nav-link[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ruvar-hero-ken-burns,
+    .ruvar-slide-progress-fill,
+    .ruvar-scroll-cue,
+    .ruvar-ambient-drift,
+    .ruvar-page-enter,
+    .ruvar-stagger-enter {
+        animation: none !important;
+        will-change: auto;
+    }
+
+    .ruvar-slide-progress-fill {
+        transform: scaleX(1);
+    }
+
+    .ruvar-nav-link::after {
+        transition: none;
+    }
+
+    .ruvar-navbar-intro-hidden {
+        transform: none;
     }
 }
 

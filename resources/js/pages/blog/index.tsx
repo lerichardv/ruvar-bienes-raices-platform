@@ -43,7 +43,7 @@ export default function BlogIndex({ articles, categories, filters }: Props) {
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-6 py-12 md:px-12">
+                <main className="ruvar-page-enter mx-auto w-full max-w-6xl flex-1 space-y-10 px-6 py-12 md:px-12">
                     {/* Hero Header */}
                     <div className="space-y-4">
                         <RuvarBadge tone="sky">

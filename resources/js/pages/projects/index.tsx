@@ -58,7 +58,7 @@ export default function PublicProjectsIndex({ projects, filters }: PublicProject
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="flex-1">
+                <main className="ruvar-page-enter flex-1">
                     {/* Catalog Header */}
                     <section className="border-b border-white/10 bg-[#070e1c] py-14 md:py-18">
                         <div className="mx-auto max-w-7xl space-y-6 px-6 md:px-12">

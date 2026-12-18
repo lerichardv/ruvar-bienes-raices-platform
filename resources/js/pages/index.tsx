@@ -46,7 +46,7 @@ export default function Index({
                 style={{ colorScheme: "only dark" }}
                 className="ruvar-public-site dark flex min-h-screen flex-col bg-[#060b16] text-slate-100 antialiased selection:bg-sky-400/25 selection:text-white"
             >
-                <PublicNavbar variant="overlay" />
+                <PublicNavbar variant="overlay" introHidden />
 
                 <main className="flex-1">
                     <HeroSlider

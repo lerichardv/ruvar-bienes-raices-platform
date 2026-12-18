@@ -270,7 +270,7 @@ export default function SearchIndex({
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="flex-1">
+                <main className="ruvar-page-enter flex-1">
                     {/* Search Header & Controls */}
                     <section className="border-b border-white/10 bg-[#070e1c] py-12 md:py-16">
                         <div className="mx-auto max-w-7xl space-y-6 px-6 md:px-12">

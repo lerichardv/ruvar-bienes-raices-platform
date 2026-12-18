@@ -45,7 +45,7 @@ export default function BlogAuthorShow({ author, articles }: Props) {
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-6 py-12 md:px-12">
+                <main className="ruvar-page-enter mx-auto w-full max-w-5xl flex-1 space-y-10 px-6 py-12 md:px-12">
                     <RuvarButton href="/blog" variant="subtle" size="sm">
                         <ArrowLeft className="size-3.5" />
                         <span>Volver al Blog</span>

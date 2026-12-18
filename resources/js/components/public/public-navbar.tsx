@@ -8,9 +8,10 @@ import { RuvarButton, RuvarIconButton } from "./ruvar-button";
 
 interface PublicNavbarProps {
     variant?: "overlay" | "solid";
+    introHidden?: boolean;
 }
 
-export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
+export function PublicNavbar({ variant = "overlay", introHidden = false }: PublicNavbarProps) {
     const { url, props } = usePage<{ siteSettings?: SiteSettings }>();
     const siteSettings = props.siteSettings;
     const [isScrolled, setIsScrolled] = useState(false);
@@ -45,20 +46,20 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
     const isBlogActive = url.startsWith("/blog");
 
     const headerClasses = isOverlay
-        ? `fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        ? `fixed inset-x-0 top-0 z-40 transition-all duration-700 ease-out ${
               isScrolled || mobileMenuOpen
                   ? "bg-[#060b16]/92 shadow-lg shadow-black/30 backdrop-blur-md"
                   : "bg-gradient-to-b from-[#060b16]/85 via-[#060b16]/45 to-transparent"
-          }`
+          }${introHidden ? " ruvar-navbar-intro-hidden" : ""}`
         : "sticky top-0 z-40 border-b border-white/10 bg-[#060b16]/95 text-slate-100 shadow-lg shadow-black/30 backdrop-blur-md";
 
     const navLinkClasses = (active: boolean) =>
-        `text-xs font-bold uppercase tracking-widest transition-colors ${
+        `ruvar-nav-link text-xs font-bold uppercase tracking-widest transition-colors ${
             active ? "text-sky-300" : "text-slate-200 hover:text-sky-300"
         }`;
 
     return (
-        <header className={headerClasses}>
+        <header data-public-navbar className={headerClasses}>
             <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-12">
                 <Link
                     href={home()}
@@ -73,22 +74,46 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
 
                 <nav aria-label="Navegación principal" className="flex items-center gap-3 sm:gap-6">
                     <div className="hidden items-center gap-6 md:flex">
-                        <Link href={home()} className={navLinkClasses(isHomeActive)}>
+                        <Link
+                            href={home()}
+                            data-active={isHomeActive ? "true" : undefined}
+                            className={navLinkClasses(isHomeActive)}
+                        >
                             Inicio
                         </Link>
-                        <Link href="/proyectos" className={navLinkClasses(isProjectsActive)}>
+                        <Link
+                            href="/proyectos"
+                            data-active={isProjectsActive ? "true" : undefined}
+                            className={navLinkClasses(isProjectsActive)}
+                        >
                             Proyectos
                         </Link>
-                        <Link href="/propiedades" className={navLinkClasses(isPropertiesActive)}>
+                        <Link
+                            href="/propiedades"
+                            data-active={isPropertiesActive ? "true" : undefined}
+                            className={navLinkClasses(isPropertiesActive)}
+                        >
                             Propiedades
                         </Link>
-                        <Link href="/locales" className={navLinkClasses(isLocalesActive)}>
+                        <Link
+                            href="/locales"
+                            data-active={isLocalesActive ? "true" : undefined}
+                            className={navLinkClasses(isLocalesActive)}
+                        >
                             Locales
                         </Link>
-                        <Link href="/calculadora" className={navLinkClasses(isCalculatorActive)}>
+                        <Link
+                            href="/calculadora"
+                            data-active={isCalculatorActive ? "true" : undefined}
+                            className={navLinkClasses(isCalculatorActive)}
+                        >
                             Calculadora
                         </Link>
-                        <Link href="/blog" className={navLinkClasses(isBlogActive)}>
+                        <Link
+                            href="/blog"
+                            data-active={isBlogActive ? "true" : undefined}
+                            className={navLinkClasses(isBlogActive)}
+                        >
                             Blog
                         </Link>
                     </div>

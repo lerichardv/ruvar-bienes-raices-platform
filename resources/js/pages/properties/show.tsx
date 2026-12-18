@@ -98,7 +98,7 @@ export default function PropertyShow({ property, similarProperties }: Props) {
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="min-w-0 flex-1 overflow-x-clip">
+                <main className="ruvar-page-enter min-w-0 flex-1 overflow-x-clip">
                     <div className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10 md:px-12 md:py-14">
                         {/* Back Link & Share Utility */}
                         <div className="flex flex-wrap items-center justify-between gap-3">

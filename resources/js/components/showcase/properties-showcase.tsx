@@ -1,6 +1,7 @@
 import { ArrowRight, Building2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { RuvarBadge, RuvarButton, RuvarSurface, RuvarTabButton } from "@/components/public";
+import { useShowcaseReveal } from "@/hooks/use-showcase-reveal";
 import type { PropertyItem, PropertyListingType } from "@/types/real-estate";
 import { PropertyCard } from "./property-card";
 
@@ -28,6 +29,8 @@ export function PropertiesShowcase({
     viewAllLabel = "Ver Todas las Propiedades",
 }: PropertiesShowcaseProps) {
     const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
+    const sectionRef = useRef<HTMLElement | null>(null);
+    useShowcaseReveal(sectionRef, activeFilter);
 
     const counts = useMemo(() => {
         let sale = 0;
@@ -51,13 +54,14 @@ export function PropertiesShowcase({
 
     return (
         <section
+            ref={sectionRef}
             id={id}
             className="scroll-mt-20 border-t border-white/5 bg-[#060b16] py-20 md:py-24"
         >
             <div className="mx-auto max-w-7xl space-y-10 px-6 md:px-12">
                 {/* Section Header */}
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div className="max-w-2xl space-y-3">
+                    <div data-reveal-header className="max-w-2xl space-y-3">
                         <RuvarBadge tone="sky">
                             <Building2 className="size-3.5" />
                             <span>{eyebrow}</span>
@@ -73,7 +77,8 @@ export function PropertiesShowcase({
                     </div>
 
                     {showFilters && properties.length > 0 && (
-                        <RuvarSurface chamfer="10px" innerClassName="p-1.5">
+                        <div data-reveal-header>
+                            <RuvarSurface chamfer="10px" innerClassName="p-1.5">
                             <div
                                 role="tablist"
                                 aria-label="Filtrar propiedades por operación"
@@ -115,6 +120,7 @@ export function PropertiesShowcase({
                                 })}
                             </div>
                         </RuvarSurface>
+                        </div>
                     )}
                 </div>
 
@@ -136,7 +142,9 @@ export function PropertiesShowcase({
                 ) : (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {filteredProperties.map((property) => (
-                            <PropertyCard key={property.id} property={property} />
+                            <div key={property.id} data-reveal-card>
+                                <PropertyCard property={property} />
+                            </div>
                         ))}
                     </div>
                 )}
