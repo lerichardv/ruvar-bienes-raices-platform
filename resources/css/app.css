@@ -386,6 +386,44 @@
     transform: translate3d(0, -100%, 0);
 }
 
+/* RUVAR Public Website: Fixed Mobile Menu Overlay Transitions */
+.ruvar-mobile-menu {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+    transition:
+        opacity 0.35s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)),
+        clip-path 0.5s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ruvar-mobile-menu[data-open="true"] {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    pointer-events: auto;
+}
+
+.ruvar-mobile-menu-item {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+        opacity 0.35s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)),
+        transform 0.45s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1));
+    transition-delay: 0ms;
+}
+
+.ruvar-mobile-menu[data-open="true"] .ruvar-mobile-menu-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: var(--ruvar-item-delay, 0ms);
+}
+
+html[data-mobile-menu-open="true"] .ruvar-whatsapp-float,
+html[data-hero-intro-active="true"] .ruvar-whatsapp-float {
+    opacity: 0 !important;
+    transform: scale(0.75) translate3d(0, 12px, 0) !important;
+    pointer-events: none !important;
+}
+
 .ruvar-page-enter {
     animation: ruvar-fade-up 0.65s var(--ease-ruvar-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
@@ -439,6 +477,17 @@
     }
 
     .ruvar-navbar-intro-hidden {
+        transform: none;
+    }
+
+    .ruvar-mobile-menu,
+    .ruvar-mobile-menu-item {
+        transition: none !important;
+        transition-delay: 0ms !important;
+    }
+
+    .ruvar-mobile-menu[data-open="true"] .ruvar-mobile-menu-item {
+        opacity: 1;
         transform: none;
     }
 }

@@ -49,6 +49,29 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
         return () => window.removeEventListener("scroll", onScroll);
     }, [variant]);
 
+    useEffect(() => {
+        if (!mobileMenuOpen) {
+            return;
+        }
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        document.documentElement.dataset.mobileMenuOpen = "true";
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setMobileMenuOpen(false);
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            delete document.documentElement.dataset.mobileMenuOpen;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [mobileMenuOpen]);
+
     const contactTarget = buildWhatsAppHref(
         siteSettings,
         "Hola, me gustaría recibir asesoría sobre las propiedades y proyectos de RUVAR Bienes Raíces.",
@@ -148,16 +171,18 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
                     </Link>
 
                     {contactTarget && (
-                        <RuvarButton
-                            href={contactTarget.href}
-                            openInNewTab={contactTarget.isExternal}
-                            variant="outline"
-                            size="sm"
-                        >
-                            <MessageCircle className="size-3.5 text-emerald-400" />
-                            <span>Contactar</span>
-                            <ArrowUpRight className="size-3.5" />
-                        </RuvarButton>
+                        <div className="hidden sm:block">
+                            <RuvarButton
+                                href={contactTarget.href}
+                                openInNewTab={contactTarget.isExternal}
+                                variant="outline"
+                                size="sm"
+                            >
+                                <MessageCircle className="size-3.5 text-emerald-400" />
+                                <span>Contactar</span>
+                                <ArrowUpRight className="size-3.5" />
+                            </RuvarButton>
+                        </div>
                     )}
 
                     <div className="md:hidden">
@@ -165,6 +190,8 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
                             size="sm"
                             variant="outline"
                             aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+                            aria-expanded={mobileMenuOpen}
+                            aria-controls="ruvar-mobile-nav-drawer"
                             onClick={() => setMobileMenuOpen((prev) => !prev)}
                         >
                             {mobileMenuOpen ? (
@@ -177,48 +204,127 @@ export function PublicNavbar({ variant = "overlay", introHidden = false }: Publi
                 </nav>
             </div>
 
-            {/* Mobile Dropdown Navigation */}
-            {mobileMenuOpen && (
-                <div className="border-t border-white/10 bg-[#060b16]/95 px-6 py-4 backdrop-blur-md md:hidden">
-                    <div className="flex flex-col gap-3">
-                        <Link
-                            href={home()}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`py-1.5 ${navLinkClasses(isHomeActive)}`}
-                        >
-                            Inicio
-                        </Link>
-                        <Link
-                            href="/proyectos"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`py-1.5 ${navLinkClasses(isProjectsActive)}`}
-                        >
-                            Proyectos
-                        </Link>
-                        <Link
-                            href="/propiedades"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`py-1.5 ${navLinkClasses(isPropertiesActive)}`}
-                        >
-                            Propiedades
-                        </Link>
-                        <Link
-                            href="/locales"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`py-1.5 ${navLinkClasses(isLocalesActive)}`}
-                        >
-                            Locales
-                        </Link>
-                        <Link
-                            href="/calculadora"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`py-1.5 ${navLinkClasses(isCalculatorActive)}`}
-                        >
-                            Calculadora
-                        </Link>
-                    </div>
+            {/* Fixed Fullscreen Mobile Navigation */}
+            <div
+                id="ruvar-mobile-nav-drawer"
+                role={mobileMenuOpen ? "dialog" : undefined}
+                aria-modal={mobileMenuOpen ? true : undefined}
+                aria-label="Menú de navegación móvil"
+                aria-hidden={!mobileMenuOpen}
+                data-open={mobileMenuOpen ? "true" : "false"}
+                {...(!mobileMenuOpen ? { inert: true } : {})}
+                className="ruvar-mobile-menu fixed inset-0 z-50 flex h-dvh flex-col bg-[#060b16]/96 backdrop-blur-2xl md:hidden"
+            >
+                {/* Top Bar with Logo + Corner Close Button */}
+                <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-6">
+                    <Link
+                        href={home()}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+                    >
+                        <img
+                            src="/images/ruvar-white.webp"
+                            alt="RUVAR Bienes Raíces"
+                            className="h-10 w-auto object-contain"
+                        />
+                    </Link>
+
+                    <RuvarIconButton
+                        size="sm"
+                        variant="outline"
+                        aria-label="Cerrar menú"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="group"
+                    >
+                        <X className="size-4 transition-transform duration-300 group-hover:rotate-90" />
+                    </RuvarIconButton>
                 </div>
-            )}
+
+                {/* Scrollable Links List (Optimized for small screens) */}
+                <nav
+                    aria-label="Navegación móvil"
+                    className="flex flex-1 flex-col justify-between overflow-y-auto px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+                >
+                    <ul className="divide-y divide-white/8">
+                        {[
+                            { href: home(), label: "Inicio", active: isHomeActive },
+                            { href: "/proyectos", label: "Proyectos", active: isProjectsActive },
+                            {
+                                href: "/propiedades",
+                                label: "Propiedades",
+                                active: isPropertiesActive,
+                            },
+                            { href: "/locales", label: "Locales", active: isLocalesActive },
+                            {
+                                href: "/calculadora",
+                                label: "Calculadora",
+                                active: isCalculatorActive,
+                            },
+                            { href: "/blog", label: "Blog", active: isBlogActive },
+                        ].map((item, idx) => (
+                            <li
+                                key={item.label}
+                                style={
+                                    {
+                                        "--ruvar-item-delay": `${50 + idx * 40}ms`,
+                                    } as React.CSSProperties
+                                }
+                                className="ruvar-mobile-menu-item"
+                            >
+                                <Link
+                                    href={item.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={`group flex items-center justify-between py-3.5 text-sm font-bold uppercase tracking-widest transition-colors ${
+                                        item.active
+                                            ? "text-sky-300"
+                                            : "text-slate-200 hover:text-sky-300"
+                                    }`}
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <span className="font-mono text-[10px] font-semibold text-slate-500">
+                                            0{idx + 1}
+                                        </span>
+                                        <span>{item.label}</span>
+                                    </span>
+                                    <ArrowUpRight className="size-4 text-slate-500 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sky-300" />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+
+                    {/* Bottom Search & Contactar Action Dock */}
+                    <div
+                        style={{ "--ruvar-item-delay": "300ms" } as React.CSSProperties}
+                        className="ruvar-mobile-menu-item mt-6 space-y-3 border-t border-white/10 pt-5"
+                    >
+                        <RuvarButton
+                            href="/search"
+                            variant="outline"
+                            size="md"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="w-full justify-center"
+                        >
+                            <Search className="size-4 text-sky-400" />
+                            <span>Buscar Propiedades</span>
+                        </RuvarButton>
+
+                        {contactTarget && (
+                            <RuvarButton
+                                href={contactTarget.href}
+                                openInNewTab={contactTarget.isExternal}
+                                variant="primary"
+                                size="md"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="w-full justify-center"
+                            >
+                                <MessageCircle className="size-4 text-emerald-700" />
+                                <span>Contactar</span>
+                                <ArrowUpRight className="size-4" />
+                            </RuvarButton>
+                        )}
+                    </div>
+                </nav>
+            </div>
         </header>
     );
 }

@@ -7,7 +7,7 @@ import {
     MessageCircle,
     Sparkles,
 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
 import { RuvarBadge, RuvarButton, RuvarIconButton } from "@/components/public";
 import { getGsap } from "@/lib/gsap";
@@ -131,6 +131,22 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
         return () => window.clearInterval(timer);
     }, [slider?.autoplay, intervalMs, slides.length, isPaused, introComplete]);
 
+    useLayoutEffect(() => {
+        if (introComplete) {
+            delete document.documentElement.dataset.heroIntroActive;
+            return;
+        }
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reducedMotion) {
+            document.documentElement.dataset.heroIntroActive = "true";
+        }
+
+        return () => {
+            delete document.documentElement.dataset.heroIntroActive;
+        };
+    }, [introComplete]);
+
     useEffect(() => {
         const root = sectionRef.current;
         if (!root) {
@@ -138,6 +154,7 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
         }
 
         const revealNavbar = () => {
+            delete document.documentElement.dataset.heroIntroActive;
             document
                 .querySelector<HTMLElement>("[data-public-navbar]")
                 ?.classList.remove("ruvar-navbar-intro-hidden");
@@ -180,12 +197,20 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
                 const introFrame = introEl.querySelector("[data-intro-frame]");
                 const slideStage = root.querySelector<HTMLElement>("[data-hero-slide-stage]") ?? root;
                 const rect = slideStage.getBoundingClientRect();
-                const targetWidth = rect.width > 0 ? rect.width : window.innerWidth;
-                const targetHeight = rect.height > 0 ? rect.height : window.innerHeight;
-                const initialHeight =
-                    targetWidth < 768
-                        ? Math.min(targetHeight, Math.round(targetWidth * 0.625))
-                        : targetHeight;
+                const isMobileViewport = window.innerWidth < 768;
+                const targetWidth = isMobileViewport
+                    ? window.innerWidth
+                    : rect.width > 0
+                      ? rect.width
+                      : window.innerWidth;
+                const targetHeight = isMobileViewport
+                    ? window.innerHeight
+                    : rect.height > 0
+                      ? rect.height
+                      : window.innerHeight;
+                const initialHeight = isMobileViewport
+                    ? Math.min(targetHeight, Math.round(targetWidth * 0.625))
+                    : targetHeight;
 
                 if (introFrame && introBackdrop) {
                     gsap.set(introFrame, {
