@@ -77,7 +77,7 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
     const hasInteractedRef = useRef(false);
     const sectionRef = useRef<HTMLElement | null>(null);
     const introRef = useRef<HTMLDivElement | null>(null);
-    const isInitialEntranceRef = useRef(true);
+    const hasCompletedIntroRef = useRef(false);
 
     const intervalMs = Math.max(2000, slider?.autoplay_interval_ms || 6000);
     const isAutoplayActive = Boolean(slider?.autoplay && slides.length > 1 && introComplete);
@@ -137,15 +137,20 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
             return;
         }
 
-        const { gsap } = getGsap();
-        const mm = gsap.matchMedia();
-
-        mm.add("(prefers-reduced-motion: reduce)", () => {
+        const finishIntro = () => {
             document
                 .querySelector<HTMLElement>("[data-public-navbar]")
                 ?.classList.remove("ruvar-navbar-intro-hidden");
+            hasCompletedIntroRef.current = true;
             setIntroComplete(true);
-            isInitialEntranceRef.current = false;
+        };
+
+        const { gsap } = getGsap();
+        const mm = gsap.matchMedia();
+        let fallbackTimer: number | undefined;
+
+        mm.add("(prefers-reduced-motion: reduce)", () => {
+            finishIntro();
         });
 
         mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -154,29 +159,33 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
             const words = activeSlide.querySelectorAll("[data-hero-word]");
             const desc = activeSlide.querySelector("[data-hero-desc]");
             const cta = activeSlide.querySelector("[data-hero-cta]");
-            const search = isInitialEntranceRef.current
-                ? root.querySelector("[data-hero-search]")
-                : null;
-            const controls = isInitialEntranceRef.current
-                ? root.querySelectorAll("[data-hero-controls]")
-                : [];
-            const navbar = isInitialEntranceRef.current
-                ? document.querySelector<HTMLElement>("[data-public-navbar]")
-                : null;
+            const search = root.querySelector("[data-hero-search]");
+            const controls = root.querySelectorAll("[data-hero-controls]");
+            const navbar = document.querySelector<HTMLElement>("[data-public-navbar]");
 
-            const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+            const tl = gsap.timeline({
+                defaults: { ease: "expo.out" },
+                onComplete: finishIntro,
+            });
             let contentStart = 0;
 
-            if (isInitialEntranceRef.current && introRef.current) {
+            if (introRef.current) {
                 const introEl = introRef.current;
                 const introBackdrop = introEl.querySelector("[data-intro-backdrop]");
                 const introFrame = introEl.querySelector("[data-intro-frame]");
-                const rect = root.getBoundingClientRect();
+                const slideStage = root.querySelector<HTMLElement>("[data-hero-slide-stage]") ?? root;
+                const rect = slideStage.getBoundingClientRect();
+                const targetWidth = rect.width > 0 ? rect.width : window.innerWidth;
+                const targetHeight = rect.height > 0 ? rect.height : window.innerHeight;
+                const initialHeight =
+                    targetWidth < 768
+                        ? Math.min(targetHeight, Math.round(targetWidth * 0.625))
+                        : targetHeight;
 
                 if (introFrame && introBackdrop) {
                     gsap.set(introFrame, {
-                        width: rect.width,
-                        height: rect.height,
+                        width: targetWidth,
+                        height: initialHeight,
                         scale: 0.78,
                         opacity: 0,
                         filter: "blur(14px)",
@@ -200,6 +209,7 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
                         introFrame,
                         {
                             scale: 1,
+                            height: targetHeight,
                             duration: 0.75,
                             ease: "expo.inOut",
                         },
@@ -222,7 +232,6 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
                             opacity: 0,
                             duration: 0.25,
                             ease: "power2.out",
-                            onComplete: () => setIntroComplete(true),
                         },
                         1.1,
                     );
@@ -237,9 +246,10 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
 
                     contentStart = 0.98;
                 } else {
-                    navbar?.classList.remove("ruvar-navbar-intro-hidden");
-                    setIntroComplete(true);
+                    finishIntro();
                 }
+            } else {
+                finishIntro();
             }
 
             if (badge) {
@@ -302,7 +312,84 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
                 );
             }
 
-            isInitialEntranceRef.current = false;
+            fallbackTimer = window.setTimeout(() => {
+                if (!hasCompletedIntroRef.current) {
+                    finishIntro();
+                }
+            }, 2400);
+        });
+
+        return () => {
+            if (fallbackTimer !== undefined) {
+                window.clearTimeout(fallbackTimer);
+            }
+            mm.revert();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!hasCompletedIntroRef.current) {
+            return;
+        }
+
+        const root = sectionRef.current;
+        if (!root) {
+            return;
+        }
+
+        const { gsap } = getGsap();
+        const mm = gsap.matchMedia();
+
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+            const activeSlide = root.querySelector<HTMLElement>('[data-slide-active="true"]') ?? root;
+            const badge = activeSlide.querySelector("[data-hero-badge]");
+            const words = activeSlide.querySelectorAll("[data-hero-word]");
+            const desc = activeSlide.querySelector("[data-hero-desc]");
+            const cta = activeSlide.querySelector("[data-hero-cta]");
+
+            const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+
+            if (badge) {
+                tl.fromTo(
+                    badge,
+                    { y: 14, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5, clearProps: "transform" },
+                    0,
+                );
+            }
+
+            if (words.length > 0) {
+                tl.fromTo(
+                    words,
+                    { yPercent: 112, opacity: 0 },
+                    {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 0.75,
+                        stagger: 0.05,
+                        clearProps: "transform",
+                    },
+                    0.05,
+                );
+            }
+
+            if (desc) {
+                tl.fromTo(
+                    desc,
+                    { y: 16, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.6, clearProps: "transform" },
+                    0.18,
+                );
+            }
+
+            if (cta) {
+                tl.fromTo(
+                    cta,
+                    { y: 14, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5, clearProps: "transform" },
+                    0.26,
+                );
+            }
         });
 
         return () => mm.revert();
@@ -552,7 +639,7 @@ export function HeroSlider({ slider, searchSlot }: HeroSliderProps) {
         >
             {introOverlay}
             {/* Slides */}
-            <div className="relative min-h-[540px] flex-1 md:size-full">
+            <div data-hero-slide-stage className="relative min-h-[540px] flex-1 md:size-full">
                 {slides.map((slide, index) => {
                     const isActive = index === activeIndex;
                     const hasDescription = Boolean(

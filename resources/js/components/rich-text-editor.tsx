@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { validateImageFileSize } from "@/lib/media-upload";
 import { Spinner } from "@/components/ui/spinner";
 import { getXsrfToken } from "@/lib/form-data";
 
@@ -216,6 +217,12 @@ export function RichTextEditor({
             return;
         }
 
+        const sizeError = validateImageFileSize(file);
+        if (sizeError) {
+            toast.error(sizeError);
+            return;
+        }
+
         setIsUploadingImage(true);
         try {
             const formData = new FormData();
@@ -233,7 +240,7 @@ export function RichTextEditor({
             });
 
             if (!response.ok) {
-                toast.error("No se pudo subir la imagen. Verifica que sea JPG, PNG o WebP (máx. 5 MB).");
+                toast.error("No se pudo subir la imagen. Verifica que sea JPG, PNG o WebP (máx. 50 MB).");
                 return;
             }
 

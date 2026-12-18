@@ -37,7 +37,7 @@ class UpdateAuthorRequest extends FormRequest
             'phone_number' => ['nullable', 'string', 'regex:/^\d{6,15}$/'],
             'public_email' => ['nullable', 'email:rfc', 'max:180'],
             'bio' => ['nullable', 'string', 'max:1500'],
-            'avatar' => ['nullable', 'image', 'max:3072'],
+            'avatar' => ['nullable', 'image', 'max:51200'],
             'remove_avatar' => ['nullable', 'boolean'],
             'facebook_url' => ['nullable', 'url:http,https', 'max:255'],
             'instagram_url' => ['nullable', 'url:http,https', 'max:255'],

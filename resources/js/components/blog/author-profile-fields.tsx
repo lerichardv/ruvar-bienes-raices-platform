@@ -1,6 +1,8 @@
 import { ImagePlus, Trash2, User } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import InputError from "@/components/input-error";
+import { validateImageFileSize } from "@/lib/media-upload";
 import { COUNTRY_CODE_OPTIONS, splitPhoneNumber } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
@@ -261,7 +263,7 @@ export function AuthorProfileFields({
                                   : "Haz clic para subir foto de perfil"}
                         </span>
                         <span className="mt-1 text-[10px] text-slate-400">
-                            JPG, PNG o WebP (máx. 3 MB)
+                            JPG, PNG o WebP (máx. 50 MB)
                         </span>
                         <input
                             type="file"
@@ -269,6 +271,14 @@ export function AuthorProfileFields({
                             className="hidden"
                             onChange={(e) => {
                                 const file = e.target.files?.[0] ?? null;
+                                if (file) {
+                                    const error = validateImageFileSize(file);
+                                    if (error) {
+                                        toast.error(error);
+                                        e.target.value = "";
+                                        return;
+                                    }
+                                }
                                 onChange("avatar", file);
                                 if (file) {
                                     onChange("remove_avatar", false);

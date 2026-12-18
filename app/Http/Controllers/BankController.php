@@ -9,6 +9,7 @@ use App\Http\Requests\Banks\UpdateBankRequest;
 use App\Models\Bank;
 use App\Models\FinancialCalculation;
 use App\Models\User;
+use App\Services\Media\ImageOptimizationService;
 use App\Support\BankPresenter;
 use App\Support\FinancialCalculationPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,10 @@ use Inertia\Response;
 
 class BankController extends Controller
 {
+    public function __construct(
+        private readonly ImageOptimizationService $imageOptimizer,
+    ) {}
+
     /**
      * Display the dashboard Financial Calculator management screen (Banks & Rates + Calculations History).
      */
@@ -88,7 +93,7 @@ class BankController extends Controller
         $logoPath = null;
         $logoFile = $request->file('logo');
         if ($logoFile instanceof UploadedFile) {
-            $logoPath = $logoFile->store('banks/logos', 'public');
+            $logoPath = $this->imageOptimizer->optimizeAndStore($logoFile, 'banks/logos', 'public');
         }
 
         Bank::query()->create([
@@ -125,7 +130,7 @@ class BankController extends Controller
 
         if ($logoFile instanceof UploadedFile) {
             $this->deleteStoredLogo($bank);
-            $logoPath = $logoFile->store('banks/logos', 'public');
+            $logoPath = $this->imageOptimizer->optimizeAndStore($logoFile, 'banks/logos', 'public');
         } elseif ((bool) ($validated['clear_logo'] ?? false)) {
             $this->deleteStoredLogo($bank);
             $logoPath = null;

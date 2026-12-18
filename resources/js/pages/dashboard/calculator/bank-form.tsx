@@ -1,7 +1,9 @@
 import { Landmark, Trash2, Upload } from "lucide-react";
 import type { ChangeEvent, FormEvent } from "react";
+import { toast } from "sonner";
 import InputError from "@/components/input-error";
 import { Switch } from "@/components/ui/switch";
+import { validateImageFileSize } from "@/lib/media-upload";
 
 export interface BankFormValues {
     name: string;
@@ -64,7 +66,18 @@ export function BankForm({
                             <input
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp"
-                                onChange={onLogoChange}
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                        const error = validateImageFileSize(file);
+                                        if (error) {
+                                            toast.error(error);
+                                            e.target.value = "";
+                                            return;
+                                        }
+                                    }
+                                    onLogoChange(e);
+                                }}
                                 className="hidden"
                             />
                         </label>

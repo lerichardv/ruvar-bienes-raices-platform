@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { validateImageFileSize } from "@/lib/media-upload";
 import type { WhatsAppNumberConfig } from "@/types/auth";
 import type { SettingItem } from "./types";
 import { WhatsAppNumbersField } from "./whatsapp-numbers-field";
@@ -109,6 +110,14 @@ export function SettingFieldCard({ setting, canManage }: SettingFieldCardProps) 
         const selected = files?.[0] ?? null;
         if (!selected) {
             return;
+        }
+
+        if (setting.type === "image") {
+            const error = validateImageFileSize(selected);
+            if (error) {
+                toast.error(error);
+                return;
+            }
         }
 
         if (previewUrl && previewUrl.startsWith("blob:")) {

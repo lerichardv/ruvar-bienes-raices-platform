@@ -52,7 +52,7 @@ class UpdateBankRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['required', 'boolean'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:51200'],
             'clear_logo' => ['nullable', 'boolean'],
         ];
     }

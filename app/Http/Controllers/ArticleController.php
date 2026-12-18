@@ -10,6 +10,7 @@ use App\Http\Requests\Blog\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\User;
+use App\Services\Media\ImageOptimizationService;
 use App\Support\ArticlePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,10 @@ use Inertia\Response;
 
 class ArticleController extends Controller
 {
+    public function __construct(
+        private readonly ImageOptimizationService $imageOptimizer,
+    ) {}
+
     /**
      * Display the dashboard listing of articles.
      */
@@ -89,7 +94,11 @@ class ArticleController extends Controller
 
         $featuredPath = null;
         if ($request->hasFile('featured_image')) {
-            $featuredPath = $request->file('featured_image')->store('articles', 'public');
+            $featuredPath = $this->imageOptimizer->optimizeAndStore(
+                $request->file('featured_image'),
+                'articles',
+                'public',
+            );
         }
 
         $article = Article::query()->create([
@@ -129,7 +138,11 @@ class ArticleController extends Controller
             if ($article->featured_image) {
                 Storage::disk('public')->delete($article->featured_image);
             }
-            $article->featured_image = $request->file('featured_image')->store('articles', 'public');
+            $article->featured_image = $this->imageOptimizer->optimizeAndStore(
+                $request->file('featured_image'),
+                'articles',
+                'public',
+            );
         }
 
         $article->title = trim((string) $validated['title']);

@@ -121,7 +121,7 @@ trait SliderValidationRules
                 $imageRequired ? 'required' : 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:8192',
+                'max:51200',
             ],
         ];
     }
@@ -153,7 +153,7 @@ trait SliderValidationRules
             'button_project_id.exists' => 'El proyecto seleccionado no existe o fue archivado.',
             'image.required' => 'La imagen de la diapositiva es obligatoria.',
             'image.image' => 'El archivo seleccionado debe ser una imagen válida (JPG, PNG o WebP).',
-            'image.max' => 'La imagen no debe superar los 8 MB.',
+            'image.max' => 'La imagen no debe superar los 50 MB.',
         ];
     }
 }

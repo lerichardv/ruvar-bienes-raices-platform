@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Services\Media\ImageOptimizationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
@@ -72,13 +73,10 @@ final class GalleryImageSyncer
 
         /** @var array<string, Model> $createdByToken */
         $createdByToken = [];
+        $imageOptimizer = app(ImageOptimizationService::class);
 
         foreach ($newImages as $index => $file) {
-            $storedPath = $file->store($storageDirectory, 'public');
-
-            if ($storedPath === false) {
-                continue;
-            }
+            $storedPath = $imageOptimizer->optimizeAndStore($file, $storageDirectory, 'public');
 
             $createdByToken["new:{$index}"] = $relationFactory()->create([
                 'disk' => 'public',
@@ -143,10 +141,11 @@ final class GalleryImageSyncer
                 continue;
             }
 
-            $thumbPath = $thumbFile->store("{$storageDirectory}/thumbnails", 'public');
-            if ($thumbPath === false) {
-                continue;
-            }
+            $thumbPath = $imageOptimizer->optimizeAndStore(
+                $thumbFile,
+                "{$storageDirectory}/thumbnails",
+                'public',
+            );
 
             if (
                 is_string($targetModel->thumbnail_path ?? null)

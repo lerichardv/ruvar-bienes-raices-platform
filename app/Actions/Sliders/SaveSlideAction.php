@@ -8,13 +8,17 @@ use App\Enums\SlideActionType;
 use App\Models\Slide;
 use App\Models\Slider;
 use App\Models\User;
+use App\Services\Media\ImageOptimizationService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 
 class SaveSlideAction
 {
+    public function __construct(
+        private readonly ImageOptimizationService $imageOptimizer,
+    ) {}
+
     /**
      * Create or update a slide within a slider.
      *
@@ -121,11 +125,7 @@ class SaveSlideAction
             ];
 
             if ($imageFile !== null) {
-                $storedPath = $imageFile->store("sliders/{$slider->id}", 'public');
-
-                if ($storedPath === false) {
-                    throw new RuntimeException('No se pudo almacenar la imagen de la diapositiva.');
-                }
+                $storedPath = $this->imageOptimizer->optimizeAndStore($imageFile, "sliders/{$slider->id}", 'public');
 
                 if ($slide !== null && $slide->image_disk !== 'asset') {
                     Storage::disk($slide->image_disk)->delete($slide->image_path);

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { validateImageFileSize, validateVideoFileSize } from "@/lib/media-upload";
 import type { GalleryMediaType } from "@/types/real-estate";
 
 export type GalleryItem =
@@ -391,14 +392,32 @@ export function ImageGalleryField({
                         {dropzoneLabel}
                     </span>
                     <span className="mt-1 text-[10px] text-slate-400">
-                        JPG, PNG o WebP (máx. 5 MB)
+                        JPG, PNG o WebP (máx. 50 MB)
                     </span>
                     <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         multiple
                         onChange={(e) => {
-                            onAddFiles(e.target.files);
+                            const files = e.target.files;
+                            if (files) {
+                                const valid: File[] = [];
+                                for (const file of Array.from(files)) {
+                                    const error = validateImageFileSize(file);
+                                    if (error) {
+                                        toast.error(error);
+                                    } else {
+                                        valid.push(file);
+                                    }
+                                }
+                                if (valid.length > 0) {
+                                    const dt = new DataTransfer();
+                                    for (const file of valid) {
+                                        dt.items.add(file);
+                                    }
+                                    onAddFiles(dt.files);
+                                }
+                            }
                             e.target.value = "";
                         }}
                         className="hidden"
@@ -419,7 +438,25 @@ export function ImageGalleryField({
                             accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/ogg"
                             multiple
                             onChange={(e) => {
-                                onAddVideoFiles(e.target.files);
+                                const files = e.target.files;
+                                if (files) {
+                                    const valid: File[] = [];
+                                    for (const file of Array.from(files)) {
+                                        const error = validateVideoFileSize(file);
+                                        if (error) {
+                                            toast.error(error);
+                                        } else {
+                                            valid.push(file);
+                                        }
+                                    }
+                                    if (valid.length > 0) {
+                                        const dt = new DataTransfer();
+                                        for (const file of valid) {
+                                            dt.items.add(file);
+                                        }
+                                        onAddVideoFiles(dt.files);
+                                    }
+                                }
                                 e.target.value = "";
                             }}
                             className="hidden"

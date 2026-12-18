@@ -1,7 +1,9 @@
 import { ImagePlus } from "lucide-react";
 import type { FormEvent } from "react";
+import { toast } from "sonner";
 import InputError from "@/components/input-error";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { validateImageFileSize } from "@/lib/media-upload";
 import type { ArticleStatusValue, BlogArticleItem, BlogCategoryItem } from "../types";
 
 export interface ArticleFormData {
@@ -163,6 +165,14 @@ export function ArticleForm({
                             className="hidden"
                             onChange={(e) => {
                                 const file = e.target.files?.[0] ?? null;
+                                if (file) {
+                                    const error = validateImageFileSize(file);
+                                    if (error) {
+                                        toast.error(error);
+                                        e.target.value = "";
+                                        return;
+                                    }
+                                }
                                 onChange("featured_image", file);
                                 onChange("remove_featured_image", false);
                             }}

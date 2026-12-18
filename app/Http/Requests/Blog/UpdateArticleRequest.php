@@ -33,7 +33,7 @@ class UpdateArticleRequest extends FormRequest
             'featured_image' => [
                 $article->featured_image === null ? 'required' : 'nullable',
                 'image',
-                'max:5120',
+                'max:51200',
             ],
             'status' => ['required', Rule::enum(ArticleStatus::class)],
             'category_ids' => ['nullable', 'array'],
@@ -49,6 +49,7 @@ class UpdateArticleRequest extends FormRequest
         return [
             'featured_image.required' => 'La imagen destacada es obligatoria.',
             'featured_image.image' => 'El archivo debe ser una imagen válida.',
+            'featured_image.max' => 'La imagen destacada no debe superar los 50 MB.',
         ];
     }
 }

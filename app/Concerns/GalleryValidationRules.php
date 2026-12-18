@@ -19,7 +19,7 @@ trait GalleryValidationRules
     {
         return [
             'images' => ['nullable', 'array', 'max:20'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:51200'],
             'videos' => ['nullable', 'array', 'max:10'],
             'videos.*' => [
                 'file',
@@ -29,7 +29,7 @@ trait GalleryValidationRules
             'video_links' => ['nullable', 'array', 'max:10'],
             'video_links.*' => ['required', 'url', 'max:2048'],
             'video_thumbnails' => ['nullable', 'array', 'max:20'],
-            'video_thumbnails.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'video_thumbnails.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:51200'],
             'image_order' => ['nullable', 'array', 'max:60'],
             'image_order.*' => ['string', 'max:60'],
             'cover_selection' => [
@@ -82,14 +82,14 @@ trait GalleryValidationRules
     {
         return [
             'images.*.image' => 'Cada archivo debe ser una imagen válida (JPG, PNG o WebP).',
-            'images.*.max' => 'Cada imagen no debe superar los 5 MB.',
+            'images.*.max' => 'Cada imagen no debe superar los 50 MB.',
             'videos.*.file' => 'Cada video debe ser un archivo válido.',
             'videos.*.mimetypes' => 'Solo se permiten archivos de video (MP4, WebM, MOV, M4V u OGG).',
             'videos.*.max' => 'Cada video no debe superar los 100 MB.',
             'video_links.*.required' => 'Ingresa una URL válida para el video externo.',
             'video_links.*.url' => 'El enlace de video debe ser una URL válida (ej. https://...).',
             'video_thumbnails.*.image' => 'La miniatura del video debe ser una imagen válida (JPG, PNG o WebP).',
-            'video_thumbnails.*.max' => 'La miniatura del video no debe superar los 5 MB.',
+            'video_thumbnails.*.max' => 'La miniatura del video no debe superar los 50 MB.',
         ];
     }
 }

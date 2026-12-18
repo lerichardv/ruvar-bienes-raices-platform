@@ -26,7 +26,7 @@ class StoreArticleRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:220', 'unique:articles,slug'],
             'short_description' => ['required', 'string', 'max:500'],
             'content' => ['required', 'string'],
-            'featured_image' => ['required', 'image', 'max:5120'],
+            'featured_image' => ['required', 'image', 'max:51200'],
             'status' => ['required', Rule::enum(ArticleStatus::class)],
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['integer', 'exists:article_categories,id'],
@@ -41,6 +41,7 @@ class StoreArticleRequest extends FormRequest
         return [
             'featured_image.required' => 'La imagen destacada es obligatoria.',
             'featured_image.image' => 'El archivo debe ser una imagen válida.',
+            'featured_image.max' => 'La imagen destacada no debe superar los 50 MB.',
         ];
     }
 }

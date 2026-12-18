@@ -8,6 +8,7 @@ use App\Http\Requests\Blog\StoreAuthorRequest;
 use App\Http\Requests\Blog\UpdateAuthorRequest;
 use App\Models\AuthorProfile;
 use App\Models\User;
+use App\Services\Media\ImageOptimizationService;
 use App\Support\ArticlePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,10 @@ use Inertia\Response;
 
 class AuthorController extends Controller
 {
+    public function __construct(
+        private readonly ImageOptimizationService $imageOptimizer,
+    ) {}
+
     /**
      * Display the blog authors management page.
      */
@@ -66,7 +71,11 @@ class AuthorController extends Controller
 
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('authors', 'public');
+            $avatarPath = $this->imageOptimizer->optimizeAndStore(
+                $request->file('avatar'),
+                'authors',
+                'public',
+            );
         }
 
         AuthorProfile::query()->create([
@@ -106,7 +115,11 @@ class AuthorController extends Controller
             if ($authorProfile->avatar_path) {
                 Storage::disk('public')->delete($authorProfile->avatar_path);
             }
-            $authorProfile->avatar_path = $request->file('avatar')->store('authors', 'public');
+            $authorProfile->avatar_path = $this->imageOptimizer->optimizeAndStore(
+                $request->file('avatar'),
+                'authors',
+                'public',
+            );
         }
 
         $authorProfile->user_id = (int) $validated['user_id'];
@@ -171,7 +184,7 @@ class AuthorController extends Controller
             'phone_number' => ['nullable', 'string', 'regex:/^\d{6,15}$/'],
             'public_email' => ['nullable', 'email:rfc', 'max:180'],
             'bio' => ['nullable', 'string', 'max:1500'],
-            'avatar' => ['nullable', 'image', 'max:3072'],
+            'avatar' => ['nullable', 'image', 'max:51200'],
             'remove_avatar' => ['nullable', 'boolean'],
             'facebook_url' => ['nullable', 'url:http,https', 'max:255'],
             'instagram_url' => ['nullable', 'url:http,https', 'max:255'],
@@ -190,7 +203,11 @@ class AuthorController extends Controller
             if ($profile->avatar_path) {
                 Storage::disk('public')->delete($profile->avatar_path);
             }
-            $profile->avatar_path = $request->file('avatar')->store('authors', 'public');
+            $profile->avatar_path = $this->imageOptimizer->optimizeAndStore(
+                $request->file('avatar'),
+                'authors',
+                'public',
+            );
         }
 
         $profile->profession = trim((string) $validated['profession']);

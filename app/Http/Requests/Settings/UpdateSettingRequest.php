@@ -124,7 +124,7 @@ class UpdateSettingRequest extends FormRequest
                     'value' => ['nullable', 'array'],
                 ],
             SettingType::Image => [
-                'file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:51200'],
                 'clear_file' => ['nullable', 'boolean'],
             ],
             SettingType::File => [

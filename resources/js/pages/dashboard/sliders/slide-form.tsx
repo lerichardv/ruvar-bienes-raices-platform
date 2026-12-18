@@ -14,7 +14,9 @@ import { LucideIconByName, LucideIconPicker } from "@/components/lucide-icon-pic
 import { RuvarBadge } from "@/components/public";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
+import { validateImageFileSize } from "@/lib/media-upload";
 import { cn } from "@/lib/utils";
 import type {
     SlideActionTypeValue,
@@ -139,7 +141,7 @@ export function SlideForm({
                                 Haz clic para subir una imagen panorámica (16:9)
                             </p>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                JPG, PNG o WebP hasta 8 MB. Recomendado 1920×1080px o superior.
+                                JPG, PNG o WebP hasta 50 MB. Recomendado 1920×1080px o superior.
                             </p>
                         </div>
                     )}
@@ -148,7 +150,18 @@ export function SlideForm({
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         className="sr-only"
-                        onChange={(e) => onFileChange(e.target.files)}
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                const error = validateImageFileSize(file);
+                                if (error) {
+                                    toast.error(error);
+                                    e.target.value = "";
+                                    return;
+                                }
+                            }
+                            onFileChange(e.target.files);
+                        }}
                     />
                 </label>
                 <InputError message={errors.image} />
