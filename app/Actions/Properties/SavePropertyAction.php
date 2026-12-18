@@ -7,6 +7,7 @@ namespace App\Actions\Properties;
 use App\Enums\AreaUnit;
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use App\Models\Property;
 use App\Models\User;
 use App\Support\GalleryImageSyncer;
@@ -23,15 +24,22 @@ class SavePropertyAction
      *
      * @param  array<string, mixed>  $validated
      * @param  list<UploadedFile>  $newImages
+     * @param  list<UploadedFile>  $newVideos
+     * @param  array<string, UploadedFile>  $videoThumbnails
      */
     public function execute(
         array $validated,
         array $newImages,
         User $actor,
         ?Property $property = null,
+        array $newVideos = [],
+        array $videoThumbnails = [],
     ): Property {
-        return DB::transaction(function () use ($validated, $newImages, $actor, $property): Property {
+        return DB::transaction(function () use ($validated, $newImages, $actor, $property, $newVideos, $videoThumbnails): Property {
             $listingType = PropertyListingType::from((string) $validated['listing_type']);
+            $propertyType = PropertyType::tryFrom((string) ($validated['property_type'] ?? ''))
+                ?? $property?->property_type
+                ?? PropertyType::Property;
             $currency = PropertyCurrency::from((string) $validated['currency']);
             $sourceUnit = AreaUnit::tryFrom((string) ($validated['area_source_unit'] ?? 'v2')) ?? AreaUnit::SquareVaras;
 
@@ -67,6 +75,16 @@ class SavePropertyAction
                 ? trim($rawAddress)
                 : null;
 
+            $rawCity = $validated['city'] ?? null;
+            $city = is_string($rawCity) && trim($rawCity) !== ''
+                ? trim($rawCity)
+                : null;
+
+            $rawShortDescription = $validated['short_description'] ?? null;
+            $shortDescription = is_string($rawShortDescription) && trim($rawShortDescription) !== ''
+                ? trim($rawShortDescription)
+                : null;
+
             $rawDescription = $validated['description'] ?? null;
             $description = is_string($rawDescription) && trim($rawDescription) !== ''
                 ? trim($rawDescription)
@@ -77,7 +95,10 @@ class SavePropertyAction
                 'deleted_project_name' => null,
                 'name' => trim((string) $validated['name']),
                 'address' => $address,
+                'city' => $city,
+                'short_description' => $shortDescription,
                 'description' => $description,
+                'property_type' => $propertyType,
                 'listing_type' => $listingType,
                 'price' => round((float) $validated['price'], 2),
                 'currency' => $currency,
@@ -115,6 +136,9 @@ class SavePropertyAction
                 existingImageOrder: GalleryImageSyncer::extractIntList($validated['existing_image_order'] ?? []),
                 imageOrder: GalleryImageSyncer::extractStringList($validated['image_order'] ?? []),
                 coverSelection: isset($validated['cover_selection']) ? (string) $validated['cover_selection'] : null,
+                newVideos: $newVideos,
+                videoLinks: GalleryImageSyncer::extractStringList($validated['video_links'] ?? []),
+                videoThumbnails: $videoThumbnails,
             );
 
             return $property->fresh(['images', 'project.images']) ?? $property;

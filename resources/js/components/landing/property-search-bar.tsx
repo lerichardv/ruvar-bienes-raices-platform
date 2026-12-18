@@ -1,18 +1,19 @@
 import { router } from "@inertiajs/react";
-import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
+import { BudgetRangePicker } from "@/components/landing/budget-range-picker";
+import { CityCombobox } from "@/components/landing/city-combobox";
 import { RuvarButton, RuvarSurface } from "@/components/public";
-import { Switch } from "@/components/ui/switch";
 import {
     buildSearchQueryParams,
     DEFAULT_SEARCH_FILTERS,
-    formatBudgetValue,
-    getBudgetOptions,
     type PublicSearchFilters,
     SEARCH_BEDROOM_OPTIONS,
+    SEARCH_LISTING_TYPE_OPTIONS,
     SEARCH_PROPERTY_TYPE_OPTIONS,
     SEARCH_SORT_OPTIONS,
     type SearchCurrency,
+    type SearchListingType,
     type SearchPropertyType,
     type SearchSort,
 } from "@/lib/search";
@@ -28,7 +29,6 @@ interface PropertySearchBarProps {
 export function PropertySearchBar({
     variant = "hero",
     initialFilters,
-    locationSuggestions = [],
     onSearchStart,
 }: PropertySearchBarProps) {
     const idPrefix = useId();
@@ -44,6 +44,9 @@ export function PropertySearchBar({
 
     const [query, setQuery] = useState(mergedInitial.q);
     const [propertyType, setPropertyType] = useState<SearchPropertyType>(mergedInitial.type);
+    const [listingType, setListingType] = useState<SearchListingType>(
+        mergedInitial.listing_type ?? "all",
+    );
     const [currency, setCurrency] = useState<SearchCurrency>(mergedInitial.currency);
     const [budgetCurrency, setBudgetCurrency] = useState<PropertyCurrency>(
         mergedInitial.currency === "HNL" ? "HNL" : "USD",
@@ -54,7 +57,6 @@ export function PropertySearchBar({
     const [maxPrice, setMaxPrice] = useState<string>(
         mergedInitial.max_price !== null ? String(mergedInitial.max_price) : "",
     );
-    const [exclusive, setExclusive] = useState<boolean>(mergedInitial.exclusive);
     const [bedrooms, setBedrooms] = useState<string>(
         mergedInitial.bedrooms !== null ? String(mergedInitial.bedrooms) : "",
     );
@@ -64,13 +66,13 @@ export function PropertySearchBar({
     useEffect(() => {
         setQuery(mergedInitial.q);
         setPropertyType(mergedInitial.type);
+        setListingType(mergedInitial.listing_type ?? "all");
         setCurrency(mergedInitial.currency);
         if (mergedInitial.currency === "USD" || mergedInitial.currency === "HNL") {
             setBudgetCurrency(mergedInitial.currency);
         }
         setMinPrice(mergedInitial.min_price !== null ? String(mergedInitial.min_price) : "");
         setMaxPrice(mergedInitial.max_price !== null ? String(mergedInitial.max_price) : "");
-        setExclusive(mergedInitial.exclusive);
         setBedrooms(mergedInitial.bedrooms !== null ? String(mergedInitial.bedrooms) : "");
         setSort(mergedInitial.sort);
     }, [mergedInitial]);
@@ -78,39 +80,15 @@ export function PropertySearchBar({
     const activeBudgetCurrency: PropertyCurrency =
         currency === "HNL" ? "HNL" : currency === "USD" ? "USD" : budgetCurrency;
 
-    const baseBudgetOptions = useMemo(
-        () => getBudgetOptions(activeBudgetCurrency),
-        [activeBudgetCurrency],
-    );
+    const parsedMin =
+        minPrice.trim() !== "" && !Number.isNaN(Number(minPrice)) ? Number(minPrice) : null;
+    const parsedMax =
+        maxPrice.trim() !== "" && !Number.isNaN(Number(maxPrice)) ? Number(maxPrice) : null;
 
-    const parsedMin = minPrice !== "" ? Number(minPrice) : null;
-    const parsedMax = maxPrice !== "" ? Number(maxPrice) : null;
-
-    const minOptions = useMemo(() => {
-        const list = [...baseBudgetOptions];
-        if (parsedMin !== null && !list.some((opt) => opt.value === parsedMin)) {
-            list.push({
-                value: parsedMin,
-                label: formatBudgetValue(parsedMin, activeBudgetCurrency),
-            });
-            list.sort((a, b) => a.value - b.value);
-        }
-        return list;
-    }, [baseBudgetOptions, parsedMin, activeBudgetCurrency]);
-
-    const maxOptions = useMemo(() => {
-        const list = baseBudgetOptions.filter(
-            (opt) => parsedMin === null || opt.value >= parsedMin,
-        );
-        if (parsedMax !== null && !list.some((opt) => opt.value === parsedMax)) {
-            list.push({
-                value: parsedMax,
-                label: formatBudgetValue(parsedMax, activeBudgetCurrency),
-            });
-            list.sort((a, b) => a.value - b.value);
-        }
-        return list;
-    }, [baseBudgetOptions, parsedMin, parsedMax, activeBudgetCurrency]);
+    const budgetError =
+        parsedMin !== null && parsedMax !== null && parsedMin >= parsedMax
+            ? "El presupuesto mínimo debe ser menor que el máximo."
+            : null;
 
     const handleBudgetCurrencySwitch = (nextCurrency: PropertyCurrency) => {
         if (nextCurrency === activeBudgetCurrency) {
@@ -135,15 +113,12 @@ export function PropertySearchBar({
         }
     };
 
-    const handleMinChange = (value: string) => {
-        setMinPrice(value);
-        if (value !== "" && maxPrice !== "" && Number(value) > Number(maxPrice)) {
-            setMaxPrice("");
-        }
-    };
-
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+
+        if (budgetError) {
+            return;
+        }
 
         const hasBudget = parsedMin !== null || parsedMax !== null;
         const resolvedCurrency: SearchCurrency = isHero
@@ -159,10 +134,11 @@ export function PropertySearchBar({
         const params = buildSearchQueryParams({
             q: query,
             type: propertyType,
+            listing_type: listingType,
             currency: resolvedCurrency,
             min_price: parsedMin,
             max_price: parsedMax,
-            exclusive,
+            exclusive: false,
             bedrooms: !isHero && bedrooms !== "" ? Number(bedrooms) : null,
             scope: !isHero ? mergedInitial.scope : "all",
             sort: !isHero ? sort : "relevance",
@@ -180,12 +156,9 @@ export function PropertySearchBar({
     };
 
     const locationInputId = `${idPrefix}-location`;
-    const locationListId = `${idPrefix}-location-list`;
     const typeSelectId = `${idPrefix}-type`;
     const minPriceSelectId = `${idPrefix}-min-price`;
     const maxPriceSelectId = `${idPrefix}-max-price`;
-    const exclusiveSwitchId = `${idPrefix}-exclusive`;
-    const exclusiveLabelId = `${idPrefix}-exclusive-label`;
     const currencySelectId = `${idPrefix}-currency`;
     const bedroomsSelectId = `${idPrefix}-bedrooms`;
     const sortSelectId = `${idPrefix}-sort`;
@@ -253,7 +226,7 @@ export function PropertySearchBar({
                             : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                     }
                 >
-                    {/* 1. Ubicación */}
+                    {/* 1. Ciudad */}
                     <div className={isHero ? "space-y-1" : "space-y-2"}>
                         <label
                             htmlFor={locationInputId}
@@ -261,43 +234,14 @@ export function PropertySearchBar({
                                 isHero ? "text-[10px]" : "text-[11px]"
                             }`}
                         >
-                            Ubicación
+                            Ciudad
                         </label>
-                        <div className="relative flex items-center">
-                            <MapPin
-                                aria-hidden="true"
-                                className="pointer-events-none absolute left-3 size-3.5 text-sky-400/80"
-                            />
-                            <input
-                                id={locationInputId}
-                                type="text"
-                                list={locationSuggestions.length > 0 ? locationListId : undefined}
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Ciudad o zona..."
-                                autoComplete="off"
-                                className={`w-full border border-white/15 bg-[#060b16]/90 pl-9 pr-8 text-white placeholder:text-slate-500 transition-colors focus:border-sky-400/70 focus:outline-hidden ${
-                                    isHero ? "h-10 text-xs sm:text-sm" : "h-12 text-sm"
-                                }`}
-                            />
-                            {query.trim() !== "" && (
-                                <button
-                                    type="button"
-                                    onClick={() => setQuery("")}
-                                    aria-label="Limpiar ubicación"
-                                    className="absolute right-2 flex size-6 cursor-pointer items-center justify-center text-slate-400 transition-colors hover:text-white"
-                                >
-                                    <X className="size-3.5" />
-                                </button>
-                            )}
-                            {locationSuggestions.length > 0 && (
-                                <datalist id={locationListId}>
-                                    {locationSuggestions.map((location) => (
-                                        <option key={location} value={location} />
-                                    ))}
-                                </datalist>
-                            )}
-                        </div>
+                        <CityCombobox
+                            id={locationInputId}
+                            value={query}
+                            onChange={setQuery}
+                            compact={isHero}
+                        />
                     </div>
 
                     {/* 2. Tipo de Propiedad */}
@@ -334,73 +278,18 @@ export function PropertySearchBar({
                         </div>
                     </div>
 
-                    {/* 3. Presupuesto Mín. */}
-                    <div className={isHero ? "space-y-1" : "space-y-2"}>
-                        <label
-                            htmlFor={minPriceSelectId}
-                            className={`block font-bold uppercase tracking-[0.14em] text-slate-400 ${
-                                isHero ? "text-[10px]" : "text-[11px]"
-                            }`}
-                        >
-                            Presupuesto Mín.{" "}
-                            <span className="text-sky-400/80">({activeBudgetCurrency})</span>
-                        </label>
-                        <div className="relative">
-                            <select
-                                id={minPriceSelectId}
-                                value={minPrice}
-                                onChange={(e) => handleMinChange(e.target.value)}
-                                className={`w-full cursor-pointer appearance-none border border-white/15 bg-[#060b16]/90 pl-3 pr-9 font-medium text-white transition-colors focus:border-sky-400/70 focus:outline-hidden ${
-                                    isHero ? "h-10 text-xs sm:text-sm" : "h-12 text-sm"
-                                }`}
-                            >
-                                <option value="">Cualquiera</option>
-                                {minOptions.map((option) => (
-                                    <option key={option.value} value={String(option.value)}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown
-                                aria-hidden="true"
-                                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                            />
-                        </div>
-                    </div>
-
-                    {/* 4. Presupuesto Máx. */}
-                    <div className={isHero ? "space-y-1" : "space-y-2"}>
-                        <label
-                            htmlFor={maxPriceSelectId}
-                            className={`block font-bold uppercase tracking-[0.14em] text-slate-400 ${
-                                isHero ? "text-[10px]" : "text-[11px]"
-                            }`}
-                        >
-                            Presupuesto Máx.{" "}
-                            <span className="text-sky-400/80">({activeBudgetCurrency})</span>
-                        </label>
-                        <div className="relative">
-                            <select
-                                id={maxPriceSelectId}
-                                value={maxPrice}
-                                onChange={(e) => setMaxPrice(e.target.value)}
-                                className={`w-full cursor-pointer appearance-none border border-white/15 bg-[#060b16]/90 pl-3 pr-9 font-medium text-white transition-colors focus:border-sky-400/70 focus:outline-hidden ${
-                                    isHero ? "h-10 text-xs sm:text-sm" : "h-12 text-sm"
-                                }`}
-                            >
-                                <option value="">Cualquiera</option>
-                                {maxOptions.map((option) => (
-                                    <option key={option.value} value={String(option.value)}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown
-                                aria-hidden="true"
-                                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                            />
-                        </div>
-                    </div>
+                    {/* 3 & 4. Presupuesto Mín. y Máx. + Slider */}
+                    <BudgetRangePicker
+                        minId={minPriceSelectId}
+                        maxId={maxPriceSelectId}
+                        currency={activeBudgetCurrency}
+                        minPrice={minPrice}
+                        maxPrice={maxPrice}
+                        onMinChange={setMinPrice}
+                        onMaxChange={setMaxPrice}
+                        error={budgetError}
+                        compact={isHero}
+                    />
                 </div>
 
                 {/* Secondary Refinement Row (/search page variant) */}
@@ -496,31 +385,36 @@ export function PropertySearchBar({
 
                 {/* Divider & Bottom Action Row */}
                 <div
-                    className={`flex flex-col gap-3 border-t border-white/10 sm:flex-row sm:items-center sm:justify-between ${
+                    className={`flex flex-col gap-3 border-t border-white/10 lg:flex-row lg:items-center lg:justify-between ${
                         isHero ? "mt-3 pt-3" : "mt-6 pt-5"
                     }`}
                 >
-                    <div className="flex items-center gap-2.5">
-                        <Switch
-                            id={exclusiveSwitchId}
-                            checked={exclusive}
-                            onCheckedChange={setExclusive}
-                            aria-labelledby={exclusiveLabelId}
-                            className={
-                                exclusive
-                                    ? "bg-sky-400! dark:bg-sky-400!"
-                                    : "bg-white/15! dark:bg-white/15!"
-                            }
-                        />
-                        <label
-                            id={exclusiveLabelId}
-                            htmlFor={exclusiveSwitchId}
-                            className={`cursor-pointer select-none font-bold uppercase tracking-[0.12em] text-slate-300 transition-colors hover:text-white ${
-                                isHero ? "text-[11px]" : "text-xs"
-                            }`}
+                    <div className="flex flex-wrap items-center gap-4">
+                        {/* Listing Type Toggle Switch (Ambas / Compra / Alquiler) */}
+                        <div
+                            role="group"
+                            aria-label="Modalidad de operación"
+                            className="inline-flex w-fit items-center gap-0.5 border border-white/12 bg-[#060b16]/90 p-0.5"
                         >
-                            Obra Nueva / Proyecto Exclusivo
-                        </label>
+                            {SEARCH_LISTING_TYPE_OPTIONS.map((option) => {
+                                const isActive = listingType === option.value;
+                                return (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() => setListingType(option.value)}
+                                        aria-pressed={isActive}
+                                        className={`cursor-pointer px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] transition-colors ${
+                                            isActive
+                                                ? "bg-sky-400 text-[#060b16]"
+                                                : "text-slate-400 hover:text-white"
+                                        }`}
+                                    >
+                                        {option.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     <RuvarButton

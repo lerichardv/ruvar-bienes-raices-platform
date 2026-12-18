@@ -12,13 +12,17 @@ use Illuminate\Support\Facades\Storage;
 final class GalleryImageSyncer
 {
     /**
-     * Synchronize deletions, reordering, new uploads, and cover selection for gallery images.
+     * Synchronize deletions, reordering, new uploads (images & videos), external video links,
+     * optional video thumbnails, and cover selection for gallery items.
      *
      * @param  callable(): HasMany<covariant Model, covariant Model>  $relationFactory
      * @param  list<UploadedFile>  $newImages
      * @param  list<int>  $deletedImageIds
      * @param  list<int>  $existingImageOrder
      * @param  list<string>  $imageOrder
+     * @param  list<UploadedFile>  $newVideos
+     * @param  list<string>  $videoLinks
+     * @param  array<string, UploadedFile>  $videoThumbnails
      */
     public static function sync(
         callable $relationFactory,
@@ -28,15 +32,25 @@ final class GalleryImageSyncer
         array $existingImageOrder,
         array $imageOrder,
         ?string $coverSelection,
+        array $newVideos = [],
+        array $videoLinks = [],
+        array $videoThumbnails = [],
     ): void {
         if ($deletedImageIds !== []) {
-            $imagesToDelete = $relationFactory()->whereIn('id', $deletedImageIds)->get();
+            $itemsToDelete = $relationFactory()->whereIn('id', $deletedImageIds)->get();
 
-            foreach ($imagesToDelete as $image) {
-                if ($image->disk !== 'asset') {
-                    Storage::disk($image->disk)->delete($image->path);
+            foreach ($itemsToDelete as $item) {
+                if ($item->disk !== 'asset' && is_string($item->path) && $item->path !== '') {
+                    Storage::disk($item->disk)->delete($item->path);
                 }
-                $image->delete();
+                if (
+                    is_string($item->thumbnail_path ?? null)
+                    && $item->thumbnail_path !== ''
+                    && ($item->thumbnail_disk ?? 'public') !== 'asset'
+                ) {
+                    Storage::disk($item->thumbnail_disk ?? 'public')->delete($item->thumbnail_path);
+                }
+                $item->delete();
             }
         }
 
@@ -56,8 +70,8 @@ final class GalleryImageSyncer
             $nextOrder = (int) ($relationFactory()->max('sort_order') ?? -1) + 1;
         }
 
-        /** @var array<int, Model> $createdImagesByUploadIndex */
-        $createdImagesByUploadIndex = [];
+        /** @var array<string, Model> $createdByToken */
+        $createdByToken = [];
 
         foreach ($newImages as $index => $file) {
             $storedPath = $file->store($storageDirectory, 'public');
@@ -66,22 +80,93 @@ final class GalleryImageSyncer
                 continue;
             }
 
-            $createdImagesByUploadIndex[$index] = $relationFactory()->create([
+            $createdByToken["new:{$index}"] = $relationFactory()->create([
                 'disk' => 'public',
+                'media_type' => 'image',
                 'path' => $storedPath,
                 'original_name' => $file->getClientOriginalName(),
-                'sort_order' => $nextOrder,
+                'sort_order' => $nextOrder++,
                 'is_cover' => false,
             ]);
+        }
 
-            $nextOrder++;
+        foreach ($newVideos as $index => $file) {
+            $storedPath = $file->store($storageDirectory, 'public');
+
+            if ($storedPath === false) {
+                continue;
+            }
+
+            $createdByToken["video_upload:{$index}"] = $relationFactory()->create([
+                'disk' => 'public',
+                'media_type' => 'video_upload',
+                'path' => $storedPath,
+                'original_name' => $file->getClientOriginalName(),
+                'sort_order' => $nextOrder++,
+                'is_cover' => false,
+            ]);
+        }
+
+        foreach ($videoLinks as $index => $url) {
+            $trimmedUrl = trim($url);
+            if ($trimmedUrl === '') {
+                continue;
+            }
+
+            $createdByToken["video_link:{$index}"] = $relationFactory()->create([
+                'disk' => 'external',
+                'media_type' => 'video_link',
+                'path' => null,
+                'external_url' => $trimmedUrl,
+                'original_name' => self::extractLinkLabel($trimmedUrl),
+                'sort_order' => $nextOrder++,
+                'is_cover' => false,
+            ]);
+        }
+
+        foreach ($videoThumbnails as $token => $thumbFile) {
+            if (! $thumbFile instanceof UploadedFile) {
+                continue;
+            }
+
+            $targetModel = null;
+            if (isset($createdByToken[$token])) {
+                $targetModel = $createdByToken[$token];
+            } elseif (str_starts_with($token, 'existing:')) {
+                $existingId = (int) substr($token, strlen('existing:'));
+                if ($existingId > 0) {
+                    $targetModel = $relationFactory()->where('id', $existingId)->first();
+                }
+            }
+
+            if ($targetModel === null) {
+                continue;
+            }
+
+            $thumbPath = $thumbFile->store("{$storageDirectory}/thumbnails", 'public');
+            if ($thumbPath === false) {
+                continue;
+            }
+
+            if (
+                is_string($targetModel->thumbnail_path ?? null)
+                && $targetModel->thumbnail_path !== ''
+                && ($targetModel->thumbnail_disk ?? 'public') !== 'asset'
+            ) {
+                Storage::disk($targetModel->thumbnail_disk ?? 'public')->delete($targetModel->thumbnail_path);
+            }
+
+            $targetModel->update([
+                'thumbnail_disk' => 'public',
+                'thumbnail_path' => $thumbPath,
+            ]);
         }
 
         if ($imageOrder !== []) {
-            self::applyUnifiedImageOrder($relationFactory, $imageOrder, $createdImagesByUploadIndex);
+            self::applyUnifiedMediaOrder($relationFactory, $imageOrder, $createdByToken);
         }
 
-        self::assignCoverImage($relationFactory, $createdImagesByUploadIndex, $coverSelection);
+        self::assignCoverMedia($relationFactory, $createdByToken, $coverSelection);
     }
 
     /**
@@ -135,32 +220,29 @@ final class GalleryImageSyncer
     }
 
     /**
-     * Apply unified drag-and-drop ordering across existing and newly uploaded images.
+     * Apply unified drag-and-drop ordering across existing and newly added gallery items.
      *
      * @param  callable(): HasMany<covariant Model, covariant Model>  $relationFactory
      * @param  list<string>  $imageOrder
-     * @param  array<int, Model>  $createdImagesByUploadIndex
+     * @param  array<string, Model>  $createdByToken
      */
-    private static function applyUnifiedImageOrder(
+    private static function applyUnifiedMediaOrder(
         callable $relationFactory,
         array $imageOrder,
-        array $createdImagesByUploadIndex,
+        array $createdByToken,
     ): void {
         $orderedIds = [];
 
         foreach ($imageOrder as $token) {
             if (str_starts_with($token, 'existing:')) {
-                $imageId = (int) substr($token, strlen('existing:'));
-                if ($imageId > 0 && ! in_array($imageId, $orderedIds, true)) {
-                    $orderedIds[] = $imageId;
+                $itemId = (int) substr($token, strlen('existing:'));
+                if ($itemId > 0 && ! in_array($itemId, $orderedIds, true)) {
+                    $orderedIds[] = $itemId;
                 }
-            } elseif (str_starts_with($token, 'new:')) {
-                $uploadIndex = (int) substr($token, strlen('new:'));
-                if (isset($createdImagesByUploadIndex[$uploadIndex])) {
-                    $createdId = (int) $createdImagesByUploadIndex[$uploadIndex]->getKey();
-                    if (! in_array($createdId, $orderedIds, true)) {
-                        $orderedIds[] = $createdId;
-                    }
+            } elseif (isset($createdByToken[$token])) {
+                $createdId = (int) $createdByToken[$token]->getKey();
+                if (! in_array($createdId, $orderedIds, true)) {
+                    $orderedIds[] = $createdId;
                 }
             }
         }
@@ -174,51 +256,70 @@ final class GalleryImageSyncer
 
         $finalOrder = [...$orderedIds, ...$remainingIds];
 
-        foreach ($finalOrder as $position => $imageId) {
+        foreach ($finalOrder as $position => $itemId) {
             $relationFactory()
-                ->where('id', $imageId)
+                ->where('id', $itemId)
                 ->update(['sort_order' => $position]);
         }
     }
 
     /**
-     * Ensure exactly one cover image is selected when images exist.
+     * Ensure a valid cover item is selected when gallery items exist.
      *
      * @param  callable(): HasMany<covariant Model, covariant Model>  $relationFactory
-     * @param  array<int, Model>  $createdImagesByUploadIndex
+     * @param  array<string, Model>  $createdByToken
      */
-    private static function assignCoverImage(
+    private static function assignCoverMedia(
         callable $relationFactory,
-        array $createdImagesByUploadIndex,
+        array $createdByToken,
         ?string $coverSelection,
     ): void {
-        $allImages = $relationFactory()->orderBy('sort_order')->orderBy('id')->get();
+        $allItems = $relationFactory()->orderBy('sort_order')->orderBy('id')->get();
 
-        if ($allImages->isEmpty()) {
+        if ($allItems->isEmpty()) {
             return;
         }
 
-        $targetImageId = null;
+        $targetItemId = null;
 
         if ($coverSelection !== null && str_starts_with($coverSelection, 'existing:')) {
             $candidateId = (int) substr($coverSelection, strlen('existing:'));
-            if ($allImages->contains('id', $candidateId)) {
-                $targetImageId = $candidateId;
+            $candidate = $allItems->firstWhere('id', $candidateId);
+            if ($candidate !== null && self::canServeAsCover($candidate)) {
+                $targetItemId = $candidateId;
             }
-        } elseif ($coverSelection !== null && str_starts_with($coverSelection, 'new:')) {
-            $uploadIndex = (int) substr($coverSelection, strlen('new:'));
-            if (isset($createdImagesByUploadIndex[$uploadIndex])) {
-                $targetImageId = (int) $createdImagesByUploadIndex[$uploadIndex]->getKey();
+        } elseif ($coverSelection !== null && isset($createdByToken[$coverSelection])) {
+            $candidate = $allItems->firstWhere('id', (int) $createdByToken[$coverSelection]->getKey());
+            if ($candidate !== null && self::canServeAsCover($candidate)) {
+                $targetItemId = (int) $candidate->getKey();
             }
         }
 
-        if ($targetImageId === null) {
-            $existingCover = $allImages->firstWhere('is_cover', true);
-            $fallbackImage = $existingCover ?? $allImages->first();
-            $targetImageId = (int) $fallbackImage->getKey();
+        if ($targetItemId === null) {
+            $existingCover = $allItems->first(fn (Model $item): bool => (bool) $item->is_cover && self::canServeAsCover($item));
+            $fallback = $existingCover
+                ?? $allItems->first(fn (Model $item): bool => self::canServeAsCover($item))
+                ?? $allItems->first();
+            $targetItemId = (int) $fallback->getKey();
         }
 
         $relationFactory()->update(['is_cover' => false]);
-        $relationFactory()->where('id', $targetImageId)->update(['is_cover' => true]);
+        $relationFactory()->where('id', $targetItemId)->update(['is_cover' => true]);
+    }
+
+    private static function canServeAsCover(Model $item): bool
+    {
+        if (($item->media_type ?? 'image') === 'image') {
+            return true;
+        }
+
+        return is_string($item->thumbnail_path ?? null) && $item->thumbnail_path !== '';
+    }
+
+    private static function extractLinkLabel(string $url): string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? "Video ({$host})" : 'Video externo';
     }
 }

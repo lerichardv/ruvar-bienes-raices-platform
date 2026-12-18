@@ -23,22 +23,33 @@ class SaveProjectAction
      *
      * @param  array<string, mixed>  $validated
      * @param  list<UploadedFile>  $newImages
+     * @param  list<UploadedFile>  $newVideos
+     * @param  array<string, UploadedFile>  $videoThumbnails
      */
     public function execute(
         array $validated,
         array $newImages,
         User $actor,
         ?Project $project = null,
+        array $newVideos = [],
+        array $videoThumbnails = [],
     ): Project {
-        return DB::transaction(function () use ($validated, $newImages, $actor, $project): Project {
+        return DB::transaction(function () use ($validated, $newImages, $actor, $project, $newVideos, $videoThumbnails): Project {
             $rawDescription = $validated['description'] ?? null;
             $description = is_string($rawDescription) && trim($rawDescription) !== ''
                 ? trim($rawDescription)
                 : null;
 
+            $rawCity = $validated['city'] ?? null;
+            $city = is_string($rawCity) && trim($rawCity) !== ''
+                ? trim($rawCity)
+                : null;
+
             $attributes = [
                 'name' => trim((string) $validated['name']),
                 'location' => trim((string) $validated['location']),
+                'city' => $city,
+                'short_description' => trim((string) $validated['short_description']),
                 'description' => $description,
                 'amenities' => TagItemNormalizer::normalize($validated['amenities'] ?? []),
                 'is_active' => (bool) ($validated['is_active'] ?? true),
@@ -64,13 +75,49 @@ class SaveProjectAction
                 existingImageOrder: GalleryImageSyncer::extractIntList($validated['existing_image_order'] ?? []),
                 imageOrder: GalleryImageSyncer::extractStringList($validated['image_order'] ?? []),
                 coverSelection: isset($validated['cover_selection']) ? (string) $validated['cover_selection'] : null,
+                newVideos: $newVideos,
+                videoLinks: GalleryImageSyncer::extractStringList($validated['video_links'] ?? []),
+                videoThumbnails: $videoThumbnails,
             );
 
             $propertyIds = GalleryImageSyncer::extractIntList($validated['property_ids'] ?? []);
             $this->syncPropertiesAction->execute($project, $propertyIds, $actor);
 
-            return $project->fresh(['images', 'properties.images']) ?? $project;
+            $this->syncFaqs($project, is_array($validated['faqs'] ?? null) ? $validated['faqs'] : []);
+
+            return $project->fresh(['images', 'properties.images', 'faqs']) ?? $project;
         });
+    }
+
+    /**
+     * Replace the project's ordered FAQ entries.
+     *
+     * @param  array<int, mixed>  $rawFaqs
+     */
+    private function syncFaqs(Project $project, array $rawFaqs): void
+    {
+        $project->faqs()->delete();
+
+        $sortOrder = 0;
+
+        foreach ($rawFaqs as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $question = trim((string) ($entry['question'] ?? ''));
+            $answer = trim((string) ($entry['answer'] ?? ''));
+
+            if ($question === '' || $answer === '') {
+                continue;
+            }
+
+            $project->faqs()->create([
+                'question' => $question,
+                'answer' => $answer,
+                'sort_order' => $sortOrder++,
+            ]);
+        }
     }
 
     /**

@@ -40,7 +40,9 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
     const isSearchActive = url.startsWith("/search");
     const isProjectsActive = url.startsWith("/proyectos");
     const isPropertiesActive = url.startsWith("/propiedades");
+    const isLocalesActive = url.startsWith("/locales");
     const isCalculatorActive = url.startsWith("/calculadora");
+    const isBlogActive = url.startsWith("/blog");
 
     const headerClasses = isOverlay
         ? `fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
@@ -80,8 +82,14 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
                         <Link href="/propiedades" className={navLinkClasses(isPropertiesActive)}>
                             Propiedades
                         </Link>
+                        <Link href="/locales" className={navLinkClasses(isLocalesActive)}>
+                            Locales
+                        </Link>
                         <Link href="/calculadora" className={navLinkClasses(isCalculatorActive)}>
                             Calculadora
+                        </Link>
+                        <Link href="/blog" className={navLinkClasses(isBlogActive)}>
+                            Blog
                         </Link>
                     </div>
 
@@ -150,6 +158,13 @@ export function PublicNavbar({ variant = "overlay" }: PublicNavbarProps) {
                             className={`py-1.5 ${navLinkClasses(isPropertiesActive)}`}
                         >
                             Propiedades
+                        </Link>
+                        <Link
+                            href="/locales"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`py-1.5 ${navLinkClasses(isLocalesActive)}`}
+                        >
+                            Locales
                         </Link>
                         <Link
                             href="/calculadora"

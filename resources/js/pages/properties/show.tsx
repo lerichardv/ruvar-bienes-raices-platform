@@ -14,11 +14,14 @@ import {
     MessageCircle,
     Ruler,
     ScrollText,
+    ShieldCheck,
     Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
+import { RichTextContent } from "@/components/rich-text-content";
 import {
+    PrequalificationSheet,
     PublicFooter,
     PublicNavbar,
     RuvarBadge,
@@ -26,6 +29,7 @@ import {
     RuvarSurface,
     ShareDropdown,
 } from "@/components/public";
+import { GalleryStage } from "@/components/showcase/gallery-stage";
 import { PropertiesCarousel } from "@/components/showcase/properties-carousel";
 import { buildPropertySharePayload } from "@/lib/share";
 import { buildWhatsAppHref, resolvePrimaryOgImage, resolvePublicUrl } from "@/lib/whatsapp";
@@ -39,13 +43,7 @@ interface Props {
 
 export default function PropertyShow({ property, similarProperties }: Props) {
     const { siteSettings } = usePage<{ siteSettings?: SiteSettings }>().props;
-    const [activeImageUrl, setActiveImageUrl] = useState<string | null>(
-        property.cover_image_url ?? property.images[0]?.url ?? null,
-    );
-
-    useEffect(() => {
-        setActiveImageUrl(property.cover_image_url ?? property.images[0]?.url ?? null);
-    }, [property]);
+    const [prequalificationOpen, setPrequalificationOpen] = useState(false);
 
     const pageTitle = `${property.name} - Ruvar Bienes Raíces`;
     const metaDescription = property.seo_description;
@@ -62,7 +60,9 @@ export default function PropertyShow({ property, similarProperties }: Props) {
         : null;
     const effectivePrice = formattedDealPrice ?? formattedOriginalPrice;
 
-    const propertyUrl = resolvePublicUrl(`/propiedades/${property.slug}`);
+    const isLocal = property.property_type === "local";
+    const backHref = isLocal ? "/locales" : "/propiedades";
+    const propertyUrl = resolvePublicUrl(`${backHref}/${property.slug}`);
     const sharePayload = buildPropertySharePayload(property);
     const whatsappMessage = [
         `Hola, me interesa la propiedad *${property.name}* (${property.listing_type_label}).`,
@@ -94,36 +94,68 @@ export default function PropertyShow({ property, similarProperties }: Props) {
 
             <div
                 style={{ colorScheme: "only dark" }}
-                className="ruvar-public-site dark flex min-h-screen flex-col bg-[#060b16] text-slate-100 antialiased selection:bg-sky-400/25 selection:text-white"
+                className="ruvar-public-site dark flex min-h-screen flex-col overflow-x-clip bg-[#060b16] text-slate-100 antialiased selection:bg-sky-400/25 selection:text-white"
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="flex-1">
+                <main className="min-w-0 flex-1 overflow-x-clip">
                     <div className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10 md:px-12 md:py-14">
-                        {/* Back Link */}
-                        <div className="flex flex-wrap items-center gap-3">
-                            <RuvarButton href="/propiedades" variant="subtle" size="sm">
-                                <ArrowLeft className="size-3.5" />
-                                <span>Volver a Propiedades</span>
-                            </RuvarButton>
-
-                            {property.project && (
-                                <RuvarButton
-                                    href={`/proyectos/${property.project.slug}`}
-                                    variant="outline"
-                                    size="sm"
-                                >
-                                    <FolderKanban className="size-3.5 text-sky-400" />
-                                    <span>Proyecto: {property.project.name}</span>
-                                    <ArrowUpRight className="size-3.5" />
+                        {/* Back Link & Share Utility */}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <RuvarButton href={backHref} variant="subtle" size="sm">
+                                    <ArrowLeft className="size-3.5" />
+                                    <span>
+                                        {isLocal ? "Volver a Locales" : "Volver a Propiedades"}
+                                    </span>
                                 </RuvarButton>
-                            )}
+
+                                {property.project && (
+                                    <RuvarButton
+                                        href={`/proyectos/${property.project.slug}`}
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        <FolderKanban className="size-3.5 text-sky-400" />
+                                        <span>Proyecto: {property.project.name}</span>
+                                        <ArrowUpRight className="size-3.5" />
+                                    </RuvarButton>
+                                )}
+                            </div>
+
+                            <ShareDropdown
+                                payload={sharePayload}
+                                entityLabel={property.name}
+                                variant="button"
+                                size="sm"
+                                label="Compartir Propiedad"
+                            />
                         </div>
 
-                        {/* Top Meta, Title & Price + WhatsApp CTA */}
+                        {/* Top Meta, Title & Price + Financing Actions */}
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                            <div className="space-y-3">
-                                <div className="flex flex-wrap items-center gap-2">
+                            <div className="min-w-0 flex-1 space-y-3">
+                                <div className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.22em] text-sky-400 sm:text-base">
+                                    <Building2 className="size-4 sm:size-5" />
+                                    <span>{isLocal ? "Local Comercial" : "Propiedad"}</span>
+                                </div>
+
+                                <h1 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
+                                    {property.name}
+                                </h1>
+
+                                {(property.address || property.project) && (
+                                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                        <MapPin className="size-4 text-sky-400" />
+                                        <span>
+                                            {property.address && property.project
+                                                ? `${property.address} · ${property.project.location}`
+                                                : property.address || property.project?.location}
+                                        </span>
+                                    </p>
+                                )}
+
+                                <div className="flex flex-wrap items-center gap-2 pt-1">
                                     <RuvarBadge
                                         tone={property.listing_type === "sale" ? "emerald" : "sky"}
                                     >
@@ -152,27 +184,12 @@ export default function PropertyShow({ property, similarProperties }: Props) {
                                         </Link>
                                     )}
                                 </div>
-
-                                <h1 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
-                                    {property.name}
-                                </h1>
-
-                                {(property.address || property.project) && (
-                                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                        <MapPin className="size-4 text-sky-400" />
-                                        <span>
-                                            {property.address && property.project
-                                                ? `${property.address} · ${property.project.location}`
-                                                : property.address || property.project?.location}
-                                        </span>
-                                    </p>
-                                )}
                             </div>
 
                             <RuvarSurface
                                 chamfer="14px"
                                 className="shrink-0"
-                                innerClassName="flex flex-col gap-4 px-6 py-5 sm:min-w-[300px]"
+                                innerClassName="flex flex-col gap-4 px-6 py-5 sm:min-w-[340px]"
                             >
                                 <div>
                                     <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -213,103 +230,52 @@ export default function PropertyShow({ property, similarProperties }: Props) {
                                     )}
 
                                     {property.listing_type === "sale" && (
-                                        <RuvarButton
-                                            href={`/calculadora?propiedad=${property.slug}`}
-                                            variant="institutional"
-                                            size="md"
-                                            className="w-full"
-                                        >
-                                            <Calculator className="size-4 text-sky-300" />
-                                            <span>Estimar Cuota</span>
-                                            <ArrowUpRight className="size-4" />
-                                        </RuvarButton>
-                                    )}
+                                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                            <RuvarButton
+                                                type="button"
+                                                variant="institutional"
+                                                size="md"
+                                                className="w-full"
+                                                onClick={() => setPrequalificationOpen(true)}
+                                            >
+                                                <ShieldCheck className="size-4 text-sky-300" />
+                                                <span>Precalificar</span>
+                                            </RuvarButton>
 
-                                    <ShareDropdown
-                                        payload={sharePayload}
-                                        entityLabel={property.name}
-                                        variant="button"
-                                        size="md"
-                                        label="Compartir Propiedad"
-                                        className="w-full"
-                                    />
+                                            <RuvarButton
+                                                href={`/calculadora?propiedad=${property.slug}`}
+                                                variant="institutional"
+                                                size="md"
+                                                className="w-full"
+                                            >
+                                                <Calculator className="size-4 text-sky-300" />
+                                                <span>Estimar Cuota</span>
+                                            </RuvarButton>
+                                        </div>
+                                    )}
                                 </div>
                             </RuvarSurface>
                         </div>
 
                         {/* Gallery */}
-                        {property.images.length > 0 ? (
-                            <div className="space-y-3">
-                                <RuvarSurface chamfer="18px" innerClassName="overflow-hidden">
-                                    <div className="relative aspect-[16/9] w-full bg-[#070e1c] sm:max-h-[520px]">
-                                        <img
-                                            src={activeImageUrl || property.images[0].url}
-                                            alt={property.name}
-                                            fetchPriority="high"
-                                            className="size-full object-cover"
-                                        />
-                                    </div>
-                                </RuvarSurface>
-
-                                {property.images.length > 1 && (
-                                    <div className="flex gap-3 overflow-x-auto pb-1">
-                                        {property.images.map((image) => {
-                                            const isActive =
-                                                (activeImageUrl || property.images[0].url) ===
-                                                image.url;
-
-                                            return (
-                                                <button
-                                                    key={image.id}
-                                                    type="button"
-                                                    onClick={() => setActiveImageUrl(image.url)}
-                                                    style={
-                                                        {
-                                                            "--ruvar-chamfer": "8px",
-                                                        } as React.CSSProperties
-                                                    }
-                                                    className={`ruvar-chamfer shrink-0 cursor-pointer p-[1.5px] transition-all ${
-                                                        isActive
-                                                            ? "bg-sky-400"
-                                                            : "bg-white/15 opacity-65 hover:opacity-100"
-                                                    }`}
-                                                >
-                                                    <span className="ruvar-chamfer-inner block size-20 overflow-hidden bg-[#070e1c] sm:h-20 sm:w-28">
-                                                        <img
-                                                            src={image.url}
-                                                            alt={
-                                                                image.original_name || property.name
-                                                            }
-                                                            className="size-full object-cover"
-                                                        />
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <RuvarSurface
-                                chamfer="16px"
-                                innerClassName="flex h-64 flex-col items-center justify-center text-slate-500"
-                            >
-                                <Building2 className="size-10" />
-                                <span className="mt-2 text-xs">Sin imágenes registradas</span>
-                            </RuvarSurface>
-                        )}
+                        <GalleryStage
+                            items={property.images}
+                            entityName={property.name}
+                            emptyIcon={<Building2 className="size-10" />}
+                            emptyLabel="Sin multimedia registrada"
+                        />
 
                         {/* Description + Key Specs */}
                         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <div className="space-y-6 lg:col-span-2">
+                            <div className="min-w-0 space-y-6 lg:col-span-2">
                                 {/* Description */}
                                 <RuvarSurface chamfer="16px" innerClassName="space-y-3 p-6 sm:p-8">
                                     <h2 className="text-xs font-bold uppercase tracking-widest text-sky-300">
                                         Descripción de la Propiedad
                                     </h2>
-                                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300 sm:text-base">
-                                        {property.description || property.seo_description}
-                                    </p>
+                                    <RichTextContent
+                                        content={property.description || property.seo_description}
+                                    />
                                 </RuvarSurface>
 
                                 {/* Amenities */}
@@ -489,6 +455,17 @@ export default function PropertyShow({ property, similarProperties }: Props) {
 
                 <PublicFooter />
             </div>
+
+            {property.listing_type === "sale" && (
+                <PrequalificationSheet
+                    open={prequalificationOpen}
+                    onOpenChange={setPrequalificationOpen}
+                    propertyId={property.id}
+                    projectId={property.project?.id ?? null}
+                    targetLabel={property.name}
+                    targetKind="property"
+                />
+            )}
         </>
     );
 }

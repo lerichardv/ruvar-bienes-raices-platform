@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -30,8 +31,28 @@ class PublicSearchRequest extends FormRequest
             : '';
 
         $rawType = is_scalar($this->input('type')) ? strtolower(trim((string) $this->input('type'))) : 'all';
-        $allowedTypes = ['all', PropertyListingType::Sale->value, PropertyListingType::Rent->value, 'project'];
+        $rawListingType = is_scalar($this->input('listing_type'))
+            ? strtolower(trim((string) $this->input('listing_type')))
+            : 'all';
+
+        // Backward-compatibility: map legacy type=sale/rent into listing_type
+        if (in_array($rawType, [PropertyListingType::Sale->value, PropertyListingType::Rent->value], true)) {
+            if ($rawListingType === 'all') {
+                $rawListingType = $rawType;
+            }
+            $rawType = 'all';
+        }
+
+        $allowedTypes = [
+            'all',
+            PropertyType::Property->value,
+            PropertyType::Local->value,
+            'project',
+        ];
         $type = in_array($rawType, $allowedTypes, true) ? $rawType : 'all';
+
+        $allowedListingTypes = ['all', PropertyListingType::Sale->value, PropertyListingType::Rent->value];
+        $listingType = in_array($rawListingType, $allowedListingTypes, true) ? $rawListingType : 'all';
 
         $rawCurrency = is_scalar($this->input('currency')) ? strtoupper(trim((string) $this->input('currency'))) : 'all';
         $allowedCurrencies = ['all', PropertyCurrency::Usd->value, PropertyCurrency::Hnl->value];
@@ -55,6 +76,7 @@ class PublicSearchRequest extends FormRequest
         $this->merge([
             'q' => $query,
             'type' => $type,
+            'listing_type' => $listingType,
             'currency' => $currency,
             'min_price' => $minPrice,
             'max_price' => $maxPrice,
@@ -74,7 +96,8 @@ class PublicSearchRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:120'],
-            'type' => ['required', 'string', 'in:all,sale,rent,project'],
+            'type' => ['required', 'string', 'in:all,property,local,project'],
+            'listing_type' => ['required', 'string', 'in:all,sale,rent'],
             'currency' => ['required', 'string', 'in:all,USD,HNL'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
@@ -91,6 +114,7 @@ class PublicSearchRequest extends FormRequest
      * @return array{
      *     q: string,
      *     type: string,
+     *     listing_type: string,
      *     currency: string,
      *     min_price: float|null,
      *     max_price: float|null,
@@ -107,6 +131,7 @@ class PublicSearchRequest extends FormRequest
         return [
             'q' => (string) ($validated['q'] ?? ''),
             'type' => (string) ($validated['type'] ?? 'all'),
+            'listing_type' => (string) ($validated['listing_type'] ?? 'all'),
             'currency' => (string) ($validated['currency'] ?? 'all'),
             'min_price' => isset($validated['min_price']) ? (float) $validated['min_price'] : null,
             'max_price' => isset($validated['max_price']) ? (float) $validated['max_price'] : null,

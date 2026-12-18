@@ -18,14 +18,22 @@ final class PropertyPresenter
     {
         $images = $property->images->map(fn (PropertyImage $image): array => [
             'id' => $image->id,
+            'media_type' => $image->media_type ?? 'image',
             'url' => $image->url,
+            'external_url' => $image->external_url,
+            'thumbnail_url' => $image->thumbnail_url,
             'original_name' => $image->original_name,
             'sort_order' => $image->sort_order,
             'is_cover' => $image->is_cover,
         ])->values()->all();
 
-        $coverImage = $property->images->firstWhere('is_cover', true) ?? $property->images->first();
-        $coverImageUrl = $coverImage?->url;
+        $coverItem = $property->images->firstWhere('is_cover', true) ?? $property->images->first();
+        $firstImageFallback = $property->images->firstWhere('media_type', 'image')?->url;
+        $coverImageUrl = $coverItem === null
+            ? null
+            : (($coverItem->media_type ?? 'image') === 'image'
+                ? $coverItem->url
+                : ($coverItem->thumbnail_url ?? $firstImageFallback));
         $seoImageUrl = SeoMetaFormatter::absoluteImageUrl($coverImageUrl);
 
         return [
@@ -37,7 +45,10 @@ final class PropertyPresenter
             'deleted_project_name' => $property->deleted_project_name,
             'name' => $property->name,
             'address' => $property->address,
+            'city' => $property->city,
             'slug' => $property->slug,
+            'property_type' => $property->property_type?->value ?? 'property',
+            'short_description' => $property->short_description,
             'description' => $property->description,
             'seo_description' => self::buildSeoDescription($property),
             'seo_image_url' => $seoImageUrl,
@@ -75,6 +86,6 @@ final class PropertyPresenter
         $listingPhrase = mb_strtolower($property->listing_type->label());
         $fallback = "{$property->name} {$listingPhrase} en RUVAR Bienes Raíces. {$property->bedrooms} hab., {$property->bathrooms} baños y {$property->area_v2} v² de terreno.";
 
-        return SeoMetaFormatter::description($property->description, $fallback);
+        return SeoMetaFormatter::description($property->short_description ?: $property->description, $fallback);
     }
 }

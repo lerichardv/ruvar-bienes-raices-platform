@@ -12,8 +12,10 @@ import type { ProjectItem, PropertyItem, SliderItem } from "@/types/real-estate"
 interface HomePageProps {
     heroSlider: SliderItem | null;
     properties: PropertyItem[];
+    locales?: PropertyItem[];
     projects: ProjectItem[];
     totalPropertiesCount: number;
+    totalLocalesCount?: number;
     totalProjectsCount: number;
     locationSuggestions?: string[];
 }
@@ -21,6 +23,7 @@ interface HomePageProps {
 export default function Index({
     heroSlider,
     properties,
+    locales = [],
     projects,
     locationSuggestions = [],
 }: HomePageProps) {
@@ -75,6 +78,17 @@ export default function Index({
                         viewAllHref="/propiedades"
                         viewAllLabel="Ver Todas las Propiedades"
                     />
+
+                    {locales.length > 0 && (
+                        <PropertiesShowcase
+                            id="locales"
+                            properties={locales}
+                            eyebrow="Espacios Comerciales"
+                            title="Locales Comerciales"
+                            viewAllHref="/locales"
+                            viewAllLabel="Ver Todos los Locales"
+                        />
+                    )}
 
                     <ContactCta />
                 </main>

@@ -1,6 +1,7 @@
 import type { PropertyCurrency } from "@/types/real-estate";
 
-export type SearchPropertyType = "all" | "sale" | "rent" | "project";
+export type SearchPropertyType = "all" | "property" | "local" | "project";
+export type SearchListingType = "all" | "sale" | "rent";
 export type SearchCurrency = "all" | PropertyCurrency;
 export type SearchScope = "all" | "properties" | "projects";
 export type SearchSort = "relevance" | "price_asc" | "price_desc" | "newest";
@@ -8,6 +9,7 @@ export type SearchSort = "relevance" | "price_asc" | "price_desc" | "newest";
 export interface PublicSearchFilters {
     q: string;
     type: SearchPropertyType;
+    listing_type: SearchListingType;
     currency: SearchCurrency;
     min_price: number | null;
     max_price: number | null;
@@ -31,6 +33,7 @@ export interface BudgetOption {
 export const DEFAULT_SEARCH_FILTERS: PublicSearchFilters = {
     q: "",
     type: "all",
+    listing_type: "all",
     currency: "all",
     min_price: null,
     max_price: null,
@@ -69,9 +72,18 @@ export const SEARCH_PROPERTY_TYPE_OPTIONS: ReadonlyArray<{
     label: string;
 }> = [
     { value: "all", label: "Todos los tipos" },
-    { value: "sale", label: "En Venta" },
-    { value: "rent", label: "En Alquiler" },
-    { value: "project", label: "Proyecto Exclusivo" },
+    { value: "property", label: "Propiedades" },
+    { value: "local", label: "Locales" },
+    { value: "project", label: "Proyectos" },
+];
+
+export const SEARCH_LISTING_TYPE_OPTIONS: ReadonlyArray<{
+    value: SearchListingType;
+    label: string;
+}> = [
+    { value: "all", label: "Ambas" },
+    { value: "sale", label: "Compra" },
+    { value: "rent", label: "Alquiler" },
 ];
 
 export const SEARCH_SORT_OPTIONS: ReadonlyArray<{
@@ -96,6 +108,173 @@ export const SEARCH_BEDROOM_OPTIONS: ReadonlyArray<{
     { value: "5", label: "5+ hab." },
 ];
 
+export const HONDURAS_CITIES: readonly string[] = [
+    // Principales mercados
+    "Tegucigalpa",
+    "San Pedro Sula",
+    "Comayagua",
+    "La Ceiba",
+    "Choloma",
+    "El Progreso",
+    "Choluteca",
+    "Danlí",
+    "Siguatepeque",
+    "Roatán",
+    // Ciudades y municipios por orden alfabético
+    "Agua Caliente",
+    "Amapala",
+    "Arizona",
+    "Balfate",
+    "Belén",
+    "Bonito Oriental",
+    "Brus Laguna",
+    "Campamento",
+    "Candelaria",
+    "Cantarranas",
+    "Caridad",
+    "Catacamas",
+    "Cedros",
+    "Chinda",
+    "Cofradía",
+    "Colón",
+    "Concepción del Norte",
+    "Concepción del Sur",
+    "Copán Ruinas",
+    "Corquín",
+    "Cucuyagua",
+    "Dulce Nombre de Culmí",
+    "El Negrito",
+    "El Paraíso",
+    "El Porvenir",
+    "El Rosario",
+    "El Triunfo",
+    "Erandique",
+    "Esparta",
+    "Esquías",
+    "Florida",
+    "Goascorán",
+    "Gracias",
+    "Guaimaca",
+    "Gualaco",
+    "Guanaja",
+    "Guarizama",
+    "Guayape",
+    "Güinope",
+    "Intibucá",
+    "Iriona",
+    "Jacaleapa",
+    "Jesús de Otoro",
+    "Jícaro Galán",
+    "Jocón",
+    "José Santos Guardiola",
+    "Juticalpa",
+    "La Campa",
+    "La Entrada",
+    "La Esperanza",
+    "La Iguala",
+    "La Jigua",
+    "La Libertad",
+    "La Lima",
+    "La Masica",
+    "La Paz",
+    "La Unión",
+    "La Venta",
+    "Langue",
+    "Las Vegas",
+    "Lepaera",
+    "Lepaterique",
+    "Limón",
+    "Macuelizo",
+    "Magdalena",
+    "Manto",
+    "Marcovia",
+    "Marcala",
+    "Meámbar",
+    "Minas de Oro",
+    "Morazán",
+    "Morocelí",
+    "Nacaome",
+    "Namasigüe",
+    "Naranjito",
+    "Nueva Arcadia",
+    "Nueva Frontera",
+    "Ojojona",
+    "Olanchito",
+    "Omoa",
+    "Orocuina",
+    "Oropolí",
+    "Patuca",
+    "Pespire",
+    "Petoa",
+    "Pimienta",
+    "Pinalejo",
+    "Potrerillos",
+    "Protección",
+    "Puerto Cortés",
+    "Puerto Lempira",
+    "Quimistán",
+    "Reitoca",
+    "Saba",
+    "Sabanagrande",
+    "Salamá",
+    "San Antonio de Cortés",
+    "San Antonio de Flores",
+    "San Esteban",
+    "San Francisco de Becerra",
+    "San Francisco de la Paz",
+    "San Francisco de Yojoa",
+    "San Ignacio",
+    "San José",
+    "San Juan Pueblo",
+    "San Lorenzo",
+    "San Luis",
+    "San Manuel",
+    "San Marcos",
+    "San Marcos de Colón",
+    "San Nicolás",
+    "San Pedro de Tutule",
+    "Santa Bárbara",
+    "Santa Cruz de Yojoa",
+    "Santa Elena",
+    "Santa Fe",
+    "Santa Lucía",
+    "Santa María del Real",
+    "Santa Rita",
+    "Santa Rosa de Aguán",
+    "Santa Rosa de Copán",
+    "Sensenti",
+    "Sinuapa",
+    "Sonaguera",
+    "Sulaco",
+    "Talanga",
+    "Tatumbla",
+    "Taulabé",
+    "Tela",
+    "Teupasenti",
+    "Tocoa",
+    "Trinidad",
+    "Trojes",
+    "Trujillo",
+    "Utila",
+    "Valle de Ángeles",
+    "Victoria",
+    "Villa de San Antonio",
+    "Villa de San Francisco",
+    "Villanueva",
+    "Yorito",
+    "Yoro",
+    "Yuscarán",
+    "Zambrano",
+];
+
+export function normalizeSearchText(value: string): string {
+    return value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
 export function getBudgetOptions(currency: PropertyCurrency): readonly BudgetOption[] {
     return currency === "HNL" ? HNL_BUDGET_OPTIONS : USD_BUDGET_OPTIONS;
 }
@@ -116,6 +295,13 @@ export function getSearchTypeLabel(type: SearchPropertyType): string {
     );
 }
 
+export function getSearchListingTypeLabel(listingType: SearchListingType): string {
+    return (
+        SEARCH_LISTING_TYPE_OPTIONS.find((option) => option.value === listingType)?.label ??
+        "Ambas"
+    );
+}
+
 export function buildSearchQueryParams(
     filters: Partial<PublicSearchFilters>,
 ): Record<string, string | number> {
@@ -128,6 +314,10 @@ export function buildSearchQueryParams(
 
     if (filters.type && filters.type !== "all") {
         params.type = filters.type;
+    }
+
+    if (filters.listing_type && filters.listing_type !== "all") {
+        params.listing_type = filters.listing_type;
     }
 
     if (filters.currency && filters.currency !== "all") {
@@ -165,6 +355,7 @@ export function hasActiveSearchFilters(filters: PublicSearchFilters): boolean {
     return (
         filters.q.trim() !== "" ||
         filters.type !== "all" ||
+        filters.listing_type !== "all" ||
         filters.currency !== "all" ||
         filters.min_price !== null ||
         filters.max_price !== null ||
@@ -182,6 +373,10 @@ export function buildSearchWhatsAppMessage(filters: PublicSearchFilters): string
 
     if (filters.type !== "all") {
         parts.push(`tipo "${getSearchTypeLabel(filters.type)}"`);
+    }
+
+    if (filters.listing_type !== "all") {
+        parts.push(`operación "${getSearchListingTypeLabel(filters.listing_type)}"`);
     }
 
     if (filters.min_price !== null || filters.max_price !== null) {

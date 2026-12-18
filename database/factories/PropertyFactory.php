@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use App\Models\Property;
 use App\Support\PropertyAreaConverter;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -33,7 +34,10 @@ class PropertyFactory extends Factory
         return [
             'name' => Str::title($name),
             'address' => fake()->streetAddress().', '.fake()->city(),
+            'city' => null,
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
+            'property_type' => PropertyType::Property,
+            'short_description' => fake()->sentence(12),
             'description' => fake()->paragraph(2),
             'listing_type' => $listingType,
             'price' => $listingType === PropertyListingType::Sale
@@ -106,6 +110,16 @@ class PropertyFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'deleted_at' => now(),
+        ]);
+    }
+
+    /**
+     * Indicate that the property is a commercial local.
+     */
+    public function local(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'property_type' => PropertyType::Local,
         ]);
     }
 }

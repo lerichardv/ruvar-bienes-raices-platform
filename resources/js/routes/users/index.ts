@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
@@ -11,13 +11,13 @@ export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 index.definition = {
     methods: ["get","head"],
-    url: '/usuarios',
+    url: '/dashboard/usuarios',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 index.url = (options?: RouteQueryOptions) => {
     return index.definition.url + queryParams(options)
@@ -26,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
@@ -36,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
@@ -46,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url(options),
@@ -56,7 +56,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url(options),
@@ -66,7 +66,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 /**
 * @see \App\Http\Controllers\UserController::index
 * @see app/Http/Controllers/UserController.php:19
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url({
@@ -83,7 +83,7 @@ index.form = indexForm
 /**
 * @see \App\Http\Controllers\UserController::store
 * @see app/Http/Controllers/UserController.php:69
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
@@ -92,13 +92,13 @@ export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 store.definition = {
     methods: ["post"],
-    url: '/usuarios',
+    url: '/dashboard/usuarios',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\UserController::store
 * @see app/Http/Controllers/UserController.php:69
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 store.url = (options?: RouteQueryOptions) => {
     return store.definition.url + queryParams(options)
@@ -107,7 +107,7 @@ store.url = (options?: RouteQueryOptions) => {
 /**
 * @see \App\Http\Controllers\UserController::store
 * @see app/Http/Controllers/UserController.php:69
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
@@ -117,7 +117,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 /**
 * @see \App\Http\Controllers\UserController::store
 * @see app/Http/Controllers/UserController.php:69
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(options),
@@ -127,7 +127,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 /**
 * @see \App\Http\Controllers\UserController::store
 * @see app/Http/Controllers/UserController.php:69
-* @route '/usuarios'
+* @route '/dashboard/usuarios'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(options),
@@ -139,7 +139,7 @@ store.form = storeForm
 /**
 * @see \App\Http\Controllers\UserController::update
 * @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 export const update = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
@@ -147,14 +147,14 @@ export const update = (args: { user: number | { id: number } } | [user: number |
 })
 
 update.definition = {
-    methods: ["put","patch"],
-    url: '/usuarios/{user}',
-} satisfies RouteDefinition<["put","patch"]>
+    methods: ["put"],
+    url: '/dashboard/usuarios/{user}',
+} satisfies RouteDefinition<["put"]>
 
 /**
 * @see \App\Http\Controllers\UserController::update
 * @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 update.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -187,7 +187,7 @@ update.url = (args: { user: number | { id: number } } | [user: number | { id: nu
 /**
 * @see \App\Http\Controllers\UserController::update
 * @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 update.put = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
@@ -197,17 +197,7 @@ update.put = (args: { user: number | { id: number } } | [user: number | { id: nu
 /**
 * @see \App\Http\Controllers\UserController::update
 * @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
-*/
-update.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: update.url(args, options),
-    method: 'patch',
-})
-
-/**
-* @see \App\Http\Controllers\UserController::update
-* @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 const updateForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
@@ -222,7 +212,7 @@ const updateForm = (args: { user: number | { id: number } } | [user: number | { 
 /**
 * @see \App\Http\Controllers\UserController::update
 * @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 updateForm.put = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
@@ -234,27 +224,12 @@ updateForm.put = (args: { user: number | { id: number } } | [user: number | { id
     method: 'post',
 })
 
-/**
-* @see \App\Http\Controllers\UserController::update
-* @see app/Http/Controllers/UserController.php:92
-* @route '/usuarios/{user}'
-*/
-updateForm.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: update.url(args, {
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'PATCH',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'post',
-})
-
 update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\UserController::destroy
 * @see app/Http/Controllers/UserController.php:117
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 export const destroy = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
@@ -263,13 +238,13 @@ export const destroy = (args: { user: number | { id: number } } | [user: number 
 
 destroy.definition = {
     methods: ["delete"],
-    url: '/usuarios/{user}',
+    url: '/dashboard/usuarios/{user}',
 } satisfies RouteDefinition<["delete"]>
 
 /**
 * @see \App\Http\Controllers\UserController::destroy
 * @see app/Http/Controllers/UserController.php:117
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 destroy.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -302,7 +277,7 @@ destroy.url = (args: { user: number | { id: number } } | [user: number | { id: n
 /**
 * @see \App\Http\Controllers\UserController::destroy
 * @see app/Http/Controllers/UserController.php:117
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 destroy.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
@@ -312,7 +287,7 @@ destroy.delete = (args: { user: number | { id: number } } | [user: number | { id
 /**
 * @see \App\Http\Controllers\UserController::destroy
 * @see app/Http/Controllers/UserController.php:117
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 const destroyForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {
@@ -327,7 +302,7 @@ const destroyForm = (args: { user: number | { id: number } } | [user: number | {
 /**
 * @see \App\Http\Controllers\UserController::destroy
 * @see app/Http/Controllers/UserController.php:117
-* @route '/usuarios/{user}'
+* @route '/dashboard/usuarios/{user}'
 */
 destroyForm.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: destroy.url(args, {

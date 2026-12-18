@@ -144,6 +144,12 @@
         @apply border-border outline-ring/50;
     }
 
+    html,
+    body {
+        overflow-x: clip;
+        max-width: 100%;
+    }
+
     body {
         @apply bg-background text-foreground;
     }
@@ -295,4 +301,124 @@
     .ruvar-marquee-duplicate {
         display: none;
     }
+}
+
+/* RUVAR Public Website: Rich Text (Tiptap) Rendered Content */
+.ruvar-rich-text {
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.75;
+    word-break: break-word;
+}
+
+.ruvar-rich-text > * + * {
+    margin-top: 0.85em;
+}
+
+.ruvar-rich-text p {
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+.ruvar-rich-text p:empty::before {
+    content: "\00a0";
+}
+
+.ruvar-rich-text h1,
+.ruvar-rich-text h2,
+.ruvar-rich-text h3,
+.ruvar-rich-text h4 {
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin-top: 1.35em;
+    margin-bottom: 0.5em;
+}
+
+.ruvar-rich-text h1 {
+    font-size: 1.65rem;
+}
+
+.ruvar-rich-text h2 {
+    font-size: 1.35rem;
+}
+
+.ruvar-rich-text h3 {
+    font-size: 1.15rem;
+}
+
+.ruvar-rich-text h4 {
+    font-size: 1rem;
+}
+
+.ruvar-rich-text ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+}
+
+.ruvar-rich-text ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+}
+
+.ruvar-rich-text li {
+    margin-top: 0.35em;
+    margin-bottom: 0.35em;
+}
+
+.ruvar-rich-text li > p {
+    margin: 0;
+}
+
+.ruvar-rich-text strong,
+.ruvar-rich-text b {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.ruvar-rich-text em,
+.ruvar-rich-text i {
+    font-style: italic;
+}
+
+.ruvar-rich-text u {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ruvar-rich-text s,
+.ruvar-rich-text strike {
+    text-decoration: line-through;
+}
+
+.ruvar-rich-text mark {
+    border-radius: 0.25rem;
+    padding: 0.05rem 0.3rem;
+}
+
+.ruvar-rich-text blockquote {
+    border-left: 3px solid #38bdf8;
+    padding-left: 1rem;
+    color: #e2e8f0;
+    font-style: italic;
+    background: rgba(15, 23, 42, 0.5);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.ruvar-rich-text a {
+    color: #38bdf8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ruvar-rich-text img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }

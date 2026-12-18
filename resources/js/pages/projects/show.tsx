@@ -4,14 +4,19 @@ import {
     ArrowUpRight,
     Building2,
     CheckCircle2,
+    ChevronDown,
     FolderKanban,
+    HelpCircle,
     MapPin,
     MessageCircle,
+    ShieldCheck,
     Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LucideIconByName } from "@/components/lucide-icon-picker";
+import { RichTextContent } from "@/components/rich-text-content";
 import {
+    PrequalificationSheet,
     PublicFooter,
     PublicNavbar,
     RuvarBadge,
@@ -19,6 +24,7 @@ import {
     RuvarSurface,
     ShareDropdown,
 } from "@/components/public";
+import { GalleryStage } from "@/components/showcase/gallery-stage";
 import { PropertiesShowcase } from "@/components/showcase/properties-showcase";
 import { buildProjectSharePayload } from "@/lib/share";
 import { buildWhatsAppHref, resolvePrimaryOgImage, resolvePublicUrl } from "@/lib/whatsapp";
@@ -32,13 +38,8 @@ interface ProjectShowProps {
 
 export default function ProjectShow({ project, properties }: ProjectShowProps) {
     const { siteSettings } = usePage<{ siteSettings?: SiteSettings }>().props;
-    const [activeImageUrl, setActiveImageUrl] = useState<string | null>(
-        project.cover_image_url ?? project.images[0]?.url ?? null,
-    );
-
-    useEffect(() => {
-        setActiveImageUrl(project.cover_image_url ?? project.images[0]?.url ?? null);
-    }, [project]);
+    const [prequalificationOpen, setPrequalificationOpen] = useState(false);
+    const [openFaqId, setOpenFaqId] = useState<number | null>(project.faqs?.[0]?.id ?? null);
 
     const pageTitle = `${project.name} - Ruvar Bienes Raíces`;
     const metaDescription =
@@ -70,26 +71,47 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
 
             <div
                 style={{ colorScheme: "only dark" }}
-                className="ruvar-public-site dark flex min-h-screen flex-col bg-[#060b16] text-slate-100 antialiased selection:bg-sky-400/25 selection:text-white"
+                className="ruvar-public-site dark flex min-h-screen flex-col overflow-x-clip bg-[#060b16] text-slate-100 antialiased selection:bg-sky-400/25 selection:text-white"
             >
                 <PublicNavbar variant="solid" />
 
-                <main className="flex-1">
+                <main className="min-w-0 flex-1 overflow-x-clip">
                     <div className="mx-auto w-full max-w-6xl space-y-10 px-6 py-10 md:px-12 md:py-14">
                         {/* Top Navigation + Title */}
-                        <div className="space-y-5">
-                            <RuvarButton href="/proyectos" variant="subtle" size="sm">
-                                <ArrowLeft className="size-3.5" />
-                                <span>Volver a Proyectos</span>
-                            </RuvarButton>
+                        <div className="space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <RuvarButton href="/proyectos" variant="subtle" size="sm">
+                                    <ArrowLeft className="size-3.5" />
+                                    <span>Volver a Proyectos</span>
+                                </RuvarButton>
+
+                                <ShareDropdown
+                                    payload={sharePayload}
+                                    entityLabel={project.name}
+                                    variant="button"
+                                    size="sm"
+                                    label="Compartir"
+                                />
+                            </div>
 
                             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                                <div className="space-y-3">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <RuvarBadge tone="sky">
-                                            <FolderKanban className="size-3.5" />
-                                            <span>Proyecto Inmobiliario</span>
-                                        </RuvarBadge>
+                                <div className="min-w-0 flex-1 space-y-3">
+                                    <div className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.22em] text-sky-400 sm:text-base">
+                                        <FolderKanban className="size-4 sm:size-5" />
+                                        <span>Proyecto Inmobiliario</span>
+                                    </div>
+
+                                    <h1 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
+                                        {project.name}
+                                    </h1>
+
+                                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        {project.location && (
+                                            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                                <MapPin className="size-4 text-sky-400" />
+                                                <span>{project.location}</span>
+                                            </p>
+                                        )}
 
                                         <RuvarBadge tone="emerald">
                                             <Building2 className="size-3.5" />
@@ -107,27 +129,18 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                                             </RuvarBadge>
                                         )}
                                     </div>
-
-                                    <h1 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
-                                        {project.name}
-                                    </h1>
-
-                                    {project.location && (
-                                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                            <MapPin className="size-4 text-sky-400" />
-                                            <span>{project.location}</span>
-                                        </p>
-                                    )}
                                 </div>
 
                                 <div className="flex shrink-0 flex-wrap items-center gap-3">
-                                    <ShareDropdown
-                                        payload={sharePayload}
-                                        entityLabel={project.name}
-                                        variant="button"
+                                    <RuvarButton
+                                        type="button"
+                                        variant="institutional"
                                         size="lg"
-                                        label="Compartir"
-                                    />
+                                        onClick={() => setPrequalificationOpen(true)}
+                                    >
+                                        <ShieldCheck className="size-4 text-sky-300" />
+                                        <span>Precalificar</span>
+                                    </RuvarButton>
 
                                     {contactTarget && (
                                         <RuvarButton
@@ -146,66 +159,13 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                         </div>
 
                         {/* Gallery */}
-                        {project.images.length > 0 ? (
-                            <div className="space-y-3">
-                                <RuvarSurface chamfer="18px" innerClassName="overflow-hidden">
-                                    <div className="relative aspect-[16/9] w-full bg-[#070e1c]">
-                                        <img
-                                            src={activeImageUrl || project.images[0].url}
-                                            alt={project.name}
-                                            fetchPriority="high"
-                                            className="size-full object-cover"
-                                        />
-                                    </div>
-                                </RuvarSurface>
-
-                                {project.images.length > 1 && (
-                                    <div className="flex gap-3 overflow-x-auto pb-1">
-                                        {project.images.map((image) => {
-                                            const isSelected =
-                                                (activeImageUrl || project.images[0].url) ===
-                                                image.url;
-
-                                            return (
-                                                <button
-                                                    key={image.id}
-                                                    type="button"
-                                                    onClick={() => setActiveImageUrl(image.url)}
-                                                    style={
-                                                        {
-                                                            "--ruvar-chamfer": "8px",
-                                                        } as React.CSSProperties
-                                                    }
-                                                    className={`ruvar-chamfer shrink-0 cursor-pointer p-[1.5px] transition-all ${
-                                                        isSelected
-                                                            ? "bg-sky-400"
-                                                            : "bg-white/15 opacity-65 hover:opacity-100"
-                                                    }`}
-                                                >
-                                                    <span className="ruvar-chamfer-inner block size-20 overflow-hidden bg-[#070e1c] sm:h-20 sm:w-28">
-                                                        <img
-                                                            src={image.url}
-                                                            alt={
-                                                                image.original_name || project.name
-                                                            }
-                                                            className="size-full object-cover"
-                                                        />
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <RuvarSurface
-                                chamfer="16px"
-                                innerClassName="flex h-72 flex-col items-center justify-center text-slate-500"
-                            >
-                                <FolderKanban className="size-10" />
-                                <span className="mt-2 text-xs">Sin imágenes registradas</span>
-                            </RuvarSurface>
-                        )}
+                        <GalleryStage
+                            items={project.images}
+                            entityName={project.name}
+                            emptyIcon={<FolderKanban className="size-10" />}
+                            emptyLabel="Sin multimedia registrada"
+                            stageClassName="relative aspect-[16/9] w-full bg-[#070e1c]"
+                        />
 
                         {/* Description & Amenities */}
                         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -214,9 +174,9 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                                     <h2 className="text-xs font-bold uppercase tracking-widest text-sky-300">
                                         Visión del Proyecto
                                     </h2>
-                                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300 sm:text-base">
-                                        {metaDescription}
-                                    </p>
+                                    <RichTextContent
+                                        content={project.description || metaDescription}
+                                    />
                                 </RuvarSurface>
                             </div>
 
@@ -264,10 +224,90 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                         title={`Propiedades en ${project.name}`}
                         subtitle="Explora cada residencia o unidad disponible dentro de este proyecto y conoce sus especificaciones detalladas."
                     />
+
+                    {/* Project FAQs Section */}
+                    {project.faqs && project.faqs.length > 0 && (
+                        <section
+                            id="preguntas-frecuentes"
+                            className="border-t border-white/10 bg-[#070e1c]/60 py-14 md:py-20"
+                        >
+                            <div className="mx-auto w-full max-w-4xl space-y-8 px-6 md:px-12">
+                                <div className="space-y-2.5 text-center">
+                                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
+                                        <HelpCircle className="size-3.5" />
+                                        <span>Información Clave</span>
+                                    </div>
+                                    <h2 className="text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
+                                        Preguntas Frecuentes
+                                    </h2>
+                                    <p className="mx-auto max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+                                        Resuelve tus dudas sobre {project.name}, disponibilidad,
+                                        financiamiento y características del desarrollo.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3">
+                                    {project.faqs.map((faq) => {
+                                        const isExpanded = openFaqId === faq.id;
+                                        const panelId = `project-faq-panel-${faq.id}`;
+
+                                        return (
+                                            <RuvarSurface
+                                                key={faq.id}
+                                                chamfer="12px"
+                                                innerClassName="overflow-hidden"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    aria-expanded={isExpanded}
+                                                    aria-controls={panelId}
+                                                    onClick={() =>
+                                                        setOpenFaqId((prev) =>
+                                                            prev === faq.id ? null : faq.id,
+                                                        )
+                                                    }
+                                                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.03] sm:px-6"
+                                                >
+                                                    <span className="text-sm font-semibold text-white sm:text-base">
+                                                        {faq.question}
+                                                    </span>
+                                                    <ChevronDown
+                                                        aria-hidden="true"
+                                                        className={`size-4 shrink-0 text-sky-400 transition-transform duration-200 ${
+                                                            isExpanded ? "rotate-180" : ""
+                                                        }`}
+                                                    />
+                                                </button>
+
+                                                {isExpanded && (
+                                                    <div
+                                                        id={panelId}
+                                                        className="border-t border-white/10 px-5 py-4 sm:px-6"
+                                                    >
+                                                        <p className="whitespace-pre-line text-xs leading-relaxed text-slate-300 sm:text-sm">
+                                                            {faq.answer}
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </RuvarSurface>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </section>
+                    )}
                 </main>
 
                 <PublicFooter />
             </div>
+
+            <PrequalificationSheet
+                open={prequalificationOpen}
+                onOpenChange={setPrequalificationOpen}
+                projectId={project.id}
+                targetLabel={project.name}
+                targetKind="project"
+            />
         </>
     );
 }

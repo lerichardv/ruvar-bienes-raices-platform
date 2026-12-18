@@ -34,10 +34,13 @@ export type AuthPermissions = {
     propiedades: ModulePermission;
     proyectos: ModulePermission;
     solicitudes: ModulePermission;
+    precalificaciones: ModulePermission;
     calculadora: ModulePermission;
     sliders: ModulePermission;
     configuracion: ModulePermission;
     articulos: ModulePermission;
+    autores: ModulePermission;
+    comentarios: ModulePermission;
     usuarios: ModulePermission;
     roles: ModulePermission;
 };
@@ -49,6 +52,7 @@ export type SiteSettings = {
 
 export type Auth = {
     user: User;
+    has_author_profile?: boolean;
     permissions?: AuthPermissions;
 };
 

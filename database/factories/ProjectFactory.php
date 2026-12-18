@@ -27,8 +27,10 @@ class ProjectFactory extends Factory
         return [
             'name' => Str::title($name),
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
+            'short_description' => fake()->sentence(14),
             'description' => fake()->paragraph(2),
             'location' => fake()->city().', Honduras',
+            'city' => null,
             'amenities' => [
                 ['label' => 'Seguridad 24/7', 'icon' => 'ShieldCheck'],
                 ['label' => 'Casa Club', 'icon' => 'Building2'],

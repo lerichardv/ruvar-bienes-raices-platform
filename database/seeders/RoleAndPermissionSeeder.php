@@ -19,10 +19,13 @@ class RoleAndPermissionSeeder extends Seeder
             'propiedades' => 'Propiedades',
             'proyectos' => 'Proyectos',
             'solicitudes' => 'Solicitudes',
+            'precalificaciones' => 'Precalificaciones',
             'calculadora' => 'Calculadora Financiera',
             'sliders' => 'Sliders',
             'configuracion' => 'Configuración',
             'articulos' => 'Artículos',
+            'autores' => 'Autores del Blog',
+            'comentarios' => 'Comentarios del Blog',
             'usuarios' => 'Lista de Usuarios',
             'roles' => 'Roles de Usuarios',
         ];
@@ -98,6 +101,15 @@ class RoleAndPermissionSeeder extends Seeder
             $asesorRole->update(['color' => '#475569']);
         }
 
+        $editorArticulosRole = Role::firstOrCreate(
+            ['slug' => 'editor-articulos'],
+            [
+                'name' => 'Editor de Artículos',
+                'description' => 'Acceso exclusivo para crear artículos y editar sus propias publicaciones del blog.',
+                'color' => '#0ea5e9',
+            ]
+        );
+
         // 3. Assign permissions to roles
         // Admin gets all permissions
         $adminRole->permissions()->sync(collect($permissions)->pluck('id'));
@@ -110,6 +122,8 @@ class RoleAndPermissionSeeder extends Seeder
             $permissions['proyectos.manage']->id,
             $permissions['solicitudes.view']->id,
             $permissions['solicitudes.manage']->id,
+            $permissions['precalificaciones.view']->id,
+            $permissions['precalificaciones.manage']->id,
             $permissions['calculadora.view']->id,
             $permissions['calculadora.manage']->id,
             $permissions['articulos.view']->id,
@@ -130,8 +144,15 @@ class RoleAndPermissionSeeder extends Seeder
             $permissions['propiedades.view']->id,
             $permissions['proyectos.view']->id,
             $permissions['solicitudes.view']->id,
+            $permissions['precalificaciones.view']->id,
             $permissions['calculadora.view']->id,
             $permissions['articulos.view']->id,
+        ]);
+
+        // Editor de Artículos gets only articulos permissions (create & edit own posts)
+        $editorArticulosRole->permissions()->sync([
+            $permissions['articulos.view']->id,
+            $permissions['articulos.manage']->id,
         ]);
 
         // 4. Update or create the primary user to have Admin role

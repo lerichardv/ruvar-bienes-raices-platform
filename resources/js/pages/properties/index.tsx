@@ -15,11 +15,13 @@ import type {
     PropertyItem,
     PropertyListingType,
     PropertyProjectSummary,
+    PropertyType,
 } from "@/types/real-estate";
 
 interface PublicPropertiesIndexProps {
     properties: PropertyItem[];
     projects: PropertyProjectSummary[];
+    catalogType?: PropertyType;
     filters: {
         search: string;
         listing_type: string;
@@ -33,8 +35,10 @@ type FilterTab = "all" | PropertyListingType;
 export default function PublicPropertiesIndex({
     properties,
     projects,
+    catalogType = "property",
     filters,
 }: PublicPropertiesIndexProps) {
+    const isLocal = catalogType === "local";
     const [searchQuery, setSearchQuery] = useState(filters.search || "");
     const [activeType, setActiveType] = useState<FilterTab>(
         filters.listing_type === "sale" || filters.listing_type === "rent"
@@ -100,11 +104,21 @@ export default function PublicPropertiesIndex({
 
     return (
         <>
-            <Head title="Catálogo de Propiedades - Ruvar Bienes Raíces">
+            <Head
+                title={
+                    isLocal
+                        ? "Catálogo de Locales Comerciales - Ruvar Bienes Raíces"
+                        : "Catálogo de Propiedades - Ruvar Bienes Raíces"
+                }
+            >
                 <meta
                     head-key="description"
                     name="description"
-                    content="Explora todas las propiedades en venta y alquiler de RUVAR Bienes Raíces."
+                    content={
+                        isLocal
+                            ? "Explora todos los locales comerciales en venta y alquiler de RUVAR Bienes Raíces."
+                            : "Explora todas las propiedades en venta y alquiler de RUVAR Bienes Raíces."
+                    }
                 />
                 <meta
                     head-key="og:image"
@@ -131,13 +145,15 @@ export default function PublicPropertiesIndex({
                                     </RuvarBadge>
 
                                     <h1 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl lg:text-5xl">
-                                        Propiedades Disponibles
+                                        {isLocal
+                                            ? "Locales Comerciales"
+                                            : "Propiedades Disponibles"}
                                     </h1>
 
                                     <p className="text-sm leading-relaxed text-slate-400 sm:text-base">
-                                        Residencias exclusivas, apartamentos contemporáneos e
-                                        inversiones inmobiliarias listas para habitar o
-                                        rentabilizar.
+                                        {isLocal
+                                            ? "Espacios comerciales estratégicos, oficinas y locales listos para impulsar tu negocio o inversión."
+                                            : "Residencias exclusivas, apartamentos contemporáneos e inversiones inmobiliarias listas para habitar o rentabilizar."}
                                     </p>
                                 </div>
 
@@ -145,9 +161,13 @@ export default function PublicPropertiesIndex({
                                     <Building2 className="size-3.5" />
                                     <span>
                                         {filteredProperties.length}{" "}
-                                        {filteredProperties.length === 1
-                                            ? "Propiedad Encontrada"
-                                            : "Propiedades Encontradas"}
+                                        {isLocal
+                                            ? filteredProperties.length === 1
+                                                ? "Local Encontrado"
+                                                : "Locales Encontrados"
+                                            : filteredProperties.length === 1
+                                              ? "Propiedad Encontrada"
+                                              : "Propiedades Encontradas"}
                                     </span>
                                 </RuvarBadge>
                             </div>
@@ -162,7 +182,11 @@ export default function PublicPropertiesIndex({
                                             type="search"
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
-                                            placeholder="Buscar propiedad por nombre, proyecto, ubicación o amenidad..."
+                                            placeholder={
+                                                isLocal
+                                                    ? "Buscar local por nombre, proyecto, ubicación o amenidad..."
+                                                    : "Buscar propiedad por nombre, proyecto, ubicación o amenidad..."
+                                            }
                                             className="h-11 w-full border border-white/10 bg-[#060b16] pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-sky-400/50 focus:outline-hidden"
                                         />
                                     </div>
@@ -255,7 +279,9 @@ export default function PublicPropertiesIndex({
                                                     </option>
                                                 ))}
                                                 <option value="none">
-                                                    Propiedades independientes
+                                                    {isLocal
+                                                        ? "Locales independientes"
+                                                        : "Propiedades independientes"}
                                                 </option>
                                             </select>
                                         </div>
@@ -285,7 +311,9 @@ export default function PublicPropertiesIndex({
                                 >
                                     <Building2 className="size-10 text-slate-500" />
                                     <h2 className="mt-4 text-lg font-bold text-white">
-                                        No hay propiedades que coincidan con tu búsqueda
+                                        {isLocal
+                                            ? "No hay locales que coincidan con tu búsqueda"
+                                            : "No hay propiedades que coincidan con tu búsqueda"}
                                     </h2>
                                     <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
                                         Ajusta los filtros aplicados o restablece la búsqueda para

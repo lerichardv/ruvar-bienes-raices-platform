@@ -31,6 +31,7 @@ export default function Profile() {
 
                 <Form
                     {...ProfileController.update.form()}
+                    noValidate
                     options={{
                         preserveScroll: true,
                     }}
@@ -49,6 +50,7 @@ export default function Profile() {
                                     required
                                     autoComplete="name"
                                     placeholder="Nombre completo"
+                                    aria-invalid={Boolean(errors.name)}
                                 />
 
                                 <InputError className="mt-2" message={errors.name} />
@@ -66,6 +68,7 @@ export default function Profile() {
                                     required
                                     autoComplete="username"
                                     placeholder="correo@ruvar.com"
+                                    aria-invalid={Boolean(errors.email)}
                                 />
 
                                 <InputError className="mt-2" message={errors.email} />

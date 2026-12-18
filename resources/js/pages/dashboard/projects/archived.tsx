@@ -201,8 +201,10 @@ export default function ArchivedProjectsIndex({ projects, filters, can }: Props)
                                                     <span className="font-bold text-slate-900 dark:text-white">
                                                         {project.name}
                                                     </span>
-                                                    <span className="line-clamp-1 text-[11px] text-slate-400">
-                                                        {project.description || "Sin descripción"}
+                                                    <span className="line-clamp-2 max-w-xs text-[11px] text-slate-400">
+                                                        {project.short_description ||
+                                                            project.seo_description ||
+                                                            "Sin descripción"}
                                                     </span>
                                                 </div>
                                             </td>

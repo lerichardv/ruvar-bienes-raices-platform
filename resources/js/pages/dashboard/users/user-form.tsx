@@ -35,7 +35,7 @@ export function UserForm({
         data.password !== data.password_confirmation;
 
     return (
-        <form id={formId} onSubmit={onSubmit} className="space-y-6 pt-2">
+        <form id={formId} noValidate onSubmit={onSubmit} className="space-y-6 pt-2">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {/* Nombre Completo */}
                 <div className="space-y-1.5">
@@ -53,6 +53,7 @@ export function UserForm({
                         onChange={(e) => setData('name', e.target.value)}
                         placeholder="Ej. Roberto Gómez"
                         required
+                        aria-invalid={Boolean(errors.name)}
                         className="rounded-xl border-slate-200 py-2 text-xs transition-colors focus:border-slate-400 dark:border-slate-700"
                     />
                     {errors.name && (
@@ -78,6 +79,7 @@ export function UserForm({
                         onChange={(e) => setData('email', e.target.value)}
                         placeholder="correo@ruvar.com"
                         required
+                        aria-invalid={Boolean(errors.email)}
                         className="rounded-xl border-slate-200 py-2 text-xs transition-colors focus:border-slate-400 dark:border-slate-700"
                     />
                     {errors.email && (
@@ -114,7 +116,12 @@ export function UserForm({
                             value={data.role_id}
                             onChange={(e) => setData('role_id', e.target.value)}
                             required
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 transition-colors focus:border-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            aria-invalid={Boolean(errors.role_id)}
+                            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 transition-colors focus:outline-none dark:bg-slate-800 dark:text-slate-200 ${
+                                errors.role_id
+                                    ? 'border-rose-500 focus:border-rose-500'
+                                    : 'border-slate-200 focus:border-slate-400 dark:border-slate-700'
+                            }`}
                         >
                             {roles.map((r) => (
                                 <option key={r.id} value={String(r.id)}>
@@ -149,6 +156,7 @@ export function UserForm({
                         placeholder="••••••••"
                         required={!isEditing}
                         minLength={8}
+                        aria-invalid={Boolean(errors.password)}
                         className="rounded-xl border-slate-200 py-2 text-xs transition-colors focus:border-slate-400 dark:border-slate-700"
                     />
                     {isEditing && (
@@ -180,8 +188,9 @@ export function UserForm({
                         placeholder="••••••••"
                         required={!isEditing || Boolean(data.password)}
                         minLength={8}
+                        aria-invalid={Boolean(errors.password_confirmation || passwordsMismatch)}
                         className={`rounded-xl py-2 text-xs transition-colors dark:border-slate-700 ${
-                            passwordsMismatch
+                            passwordsMismatch || errors.password_confirmation
                                 ? 'border-rose-400 focus:border-rose-500'
                                 : passwordsMatch
                                   ? 'border-emerald-500 focus:border-emerald-600'

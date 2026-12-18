@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +23,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $deleted_project_name
  * @property string $name
  * @property string|null $address
+ * @property string|null $city
  * @property string $slug
+ * @property PropertyType $property_type
+ * @property string|null $short_description
  * @property string|null $description
  * @property PropertyListingType $listing_type
  * @property string $price
@@ -58,7 +62,10 @@ class Property extends Model
         'deleted_project_name',
         'name',
         'address',
+        'city',
         'slug',
+        'property_type',
+        'short_description',
         'description',
         'listing_type',
         'price',
@@ -87,6 +94,7 @@ class Property extends Model
     protected function casts(): array
     {
         return [
+            'property_type' => PropertyType::class,
             'listing_type' => PropertyListingType::class,
             'currency' => PropertyCurrency::class,
             'price' => 'decimal:2',
@@ -181,5 +189,17 @@ class Property extends Model
     protected function forRent(Builder $query): Builder
     {
         return $query->where('listing_type', PropertyListingType::Rent);
+    }
+
+    /**
+     * Scope to a specific property type (property or local).
+     *
+     * @param  Builder<Property>  $query
+     * @return Builder<Property>
+     */
+    #[Scope]
+    protected function ofType(Builder $query, PropertyType $type): Builder
+    {
+        return $query->where('property_type', $type);
     }
 }

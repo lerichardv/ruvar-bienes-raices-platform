@@ -402,7 +402,11 @@ export function PropertyDetailSheet({
                         <SheetFooter className="mt-6 flex flex-row justify-end gap-2 border-t border-slate-100 pt-5 dark:border-white/10">
                             {!property.deleted_at && (
                                 <a
-                                    href={`/propiedades/${property.slug}`}
+                                    href={
+                                        property.property_type === "local"
+                                            ? `/locales/${property.slug}`
+                                            : `/propiedades/${property.slug}`
+                                    }
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
@@ -429,7 +433,9 @@ export function PropertyDetailSheet({
                                     className="rounded-xl bg-[#0b1a30] text-xs font-bold text-white hover:bg-[#15233c] cursor-pointer"
                                 >
                                     <Pencil className="mr-1.5 size-3.5" />
-                                    Editar Propiedad
+                                    {property.property_type === "local"
+                                        ? "Editar Local"
+                                        : "Editar Propiedad"}
                                 </Button>
                             )}
                         </SheetFooter>

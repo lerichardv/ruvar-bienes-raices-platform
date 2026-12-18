@@ -27,7 +27,7 @@ import { dashboard } from "@/routes";
 import { PropertyDetailSheet } from "./property-detail-sheet";
 import { PropertyPrice } from "./property-price";
 import { PropertyProjectBadge } from "./property-project-badge";
-import type { PropertyItem } from "./types";
+import type { PropertyItem, PropertyType } from "./types";
 
 interface Props {
     properties: PropertyItem[];
@@ -39,7 +39,18 @@ interface Props {
     };
 }
 
-export default function ArchivedPropertiesIndex({ properties, filters, can }: Props) {
+interface ArchivedPropertiesViewProps extends Props {
+    propertyType?: PropertyType;
+}
+
+export function ArchivedPropertiesView({
+    properties,
+    filters,
+    can,
+    propertyType = "property",
+}: ArchivedPropertiesViewProps) {
+    const isLocal = propertyType === "local";
+    const basePath = isLocal ? "/dashboard/locales" : "/dashboard/propiedades";
     const [searchQuery, setSearchQuery] = useState(filters.search || "");
     const [viewingProperty, setViewingProperty] = useState<PropertyItem | null>(null);
     const [propertyToDelete, setPropertyToDelete] = useState<PropertyItem | null>(null);
@@ -53,12 +64,16 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
 
         setRestoringId(property.id);
         router.post(
-            `/dashboard/propiedades/${property.id}/restaurar`,
+            `${basePath}/${property.id}/restaurar`,
             {},
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Propiedad restaurada exitosamente.");
+                    toast.success(
+                        isLocal
+                            ? "Local restaurado exitosamente."
+                            : "Propiedad restaurada exitosamente.",
+                    );
                 },
                 onFinish: () => {
                     setRestoringId(null);
@@ -73,10 +88,14 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
         }
 
         setIsDeleting(true);
-        router.delete(`/dashboard/propiedades/${propertyToDelete.id}/forzar-eliminacion`, {
+        router.delete(`${basePath}/${propertyToDelete.id}/forzar-eliminacion`, {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Propiedad eliminada permanentemente.");
+                toast.success(
+                    isLocal
+                        ? "Local eliminado permanentemente."
+                        : "Propiedad eliminada permanentemente.",
+                );
             },
             onFinish: () => {
                 setIsDeleting(false);
@@ -97,26 +116,34 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
 
     return (
         <>
-            <Head title="Propiedades Archivadas - Ruvar Bienes Raíces" />
+            <Head
+                title={
+                    isLocal
+                        ? "Locales Archivados - Ruvar Bienes Raíces"
+                        : "Propiedades Archivadas - Ruvar Bienes Raíces"
+                }
+            />
 
             <div className="flex-1 space-y-6 bg-[#f8fafc] p-6 md:p-8 dark:bg-[#080d16]">
                 {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-black uppercase tracking-tight text-[#0b1a30] dark:text-white">
-                            PROPIEDADES ARCHIVADAS
+                            {isLocal ? "LOCALES ARCHIVADOS" : "PROPIEDADES ARCHIVADAS"}
                         </h1>
                         <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            RESTAURA PROPIEDADES AL CATÁLOGO O ELIMÍNALAS PERMANENTEMENTE
+                            {isLocal
+                                ? "RESTAURA LOCALES AL CATÁLOGO O ELIMÍNALOS PERMANENTEMENTE"
+                                : "RESTAURA PROPIEDADES AL CATÁLOGO O ELIMÍNALAS PERMANENTEMENTE"}
                         </p>
                     </div>
 
                     <Link
-                        href="/dashboard/propiedades"
+                        href={basePath}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-[#0d1627] dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <ArrowLeft className="size-4" />
-                        <span>Volver a Propiedades</span>
+                        <span>{isLocal ? "Volver a Locales" : "Volver a Propiedades"}</span>
                     </Link>
                 </div>
 
@@ -124,9 +151,9 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                 <div className="flex items-center gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/80 p-4 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200">
                     <Info className="size-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     <span>
-                        Las propiedades archivadas se conservan con sus imágenes e historial
-                        mediante archivo seguro. Puedes restaurarlas en cualquier momento o
-                        eliminarlas de forma definitiva.
+                        {isLocal
+                            ? "Los locales archivados se conservan con sus imágenes e historial mediante archivo seguro. Puedes restaurarlos en cualquier momento o eliminarlos de forma definitiva."
+                            : "Las propiedades archivadas se conservan con sus imágenes e historial mediante archivo seguro. Puedes restaurarlas en cualquier momento o eliminarlas de forma definitiva."}
                     </span>
                 </div>
 
@@ -138,7 +165,11 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Buscar propiedad archivada por nombre..."
+                            placeholder={
+                                isLocal
+                                    ? "Buscar local archivado por nombre..."
+                                    : "Buscar propiedad archivada por nombre..."
+                            }
                             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-xs text-slate-800 placeholder-slate-400 transition-colors focus:border-slate-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
                         />
                     </div>
@@ -151,11 +182,11 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                             <thead>
                                 <tr className="border-b border-slate-200/80 bg-slate-50/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-slate-900/40">
                                     <th className="py-4 pl-6 pr-3">IMAGEN</th>
-                                    <th className="px-4 py-4">PROPIEDAD</th>
+                                    <th className="px-4 py-4">{isLocal ? "LOCAL" : "PROPIEDAD"}</th>
                                     <th className="px-4 py-4">PROYECTO</th>
                                     <th className="px-4 py-4">TIPO</th>
                                     <th className="px-4 py-4">PRECIO</th>
-                                    <th className="px-4 py-4">ARCHIVADA</th>
+                                    <th className="px-4 py-4">{isLocal ? "ARCHIVADO" : "ARCHIVADA"}</th>
                                     <th className="py-4 pl-4 pr-6 text-right">ACCIONES</th>
                                 </tr>
                             </thead>
@@ -168,7 +199,11 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                                         >
                                             <div className="flex flex-col items-center gap-2">
                                                 <Archive className="size-6 text-slate-300" />
-                                                <span>No hay propiedades archivadas.</span>
+                                                <span>
+                                                    {isLocal
+                                                        ? "No hay locales archivados."
+                                                        : "No hay propiedades archivadas."}
+                                                </span>
                                             </div>
                                         </td>
                                     </tr>
@@ -322,7 +357,9 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
                             <AlertTriangle className="size-5" />
                         </div>
                         <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">
-                            ¿Eliminar propiedad permanentemente?
+                            {isLocal
+                                ? "¿Eliminar local permanentemente?"
+                                : "¿Eliminar propiedad permanentemente?"}
                         </DialogTitle>
                         <DialogDescription className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                             Estás a punto de eliminar de forma definitiva{" "}
@@ -358,6 +395,10 @@ export default function ArchivedPropertiesIndex({ properties, filters, can }: Pr
             </Dialog>
         </>
     );
+}
+
+export default function ArchivedPropertiesIndex(props: Props) {
+    return <ArchivedPropertiesView {...props} propertyType="property" />;
 }
 
 ArchivedPropertiesIndex.layout = {

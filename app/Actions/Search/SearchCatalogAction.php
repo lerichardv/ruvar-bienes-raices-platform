@@ -6,6 +6,7 @@ namespace App\Actions\Search;
 
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use App\Models\Project;
 use App\Models\Property;
 use App\Support\ProjectPresenter;
@@ -91,6 +92,7 @@ class SearchCatalogAction
      * @param  array{
      *     q: string,
      *     type: string,
+     *     listing_type?: string,
      *     currency: string,
      *     min_price: float|null,
      *     max_price: float|null,
@@ -286,6 +288,7 @@ class SearchCatalogAction
         bool $ignoreExclusive = false,
     ): bool {
         $type = (string) $filters['type'];
+        $listingType = (string) ($filters['listing_type'] ?? 'all');
         $exclusive = (bool) $filters['exclusive'];
         $currency = (string) $filters['currency'];
         $minPrice = $filters['min_price'];
@@ -298,11 +301,19 @@ class SearchCatalogAction
             }
         }
 
-        if ($type === PropertyListingType::Sale->value && $property->listing_type !== PropertyListingType::Sale) {
+        if ($type === PropertyType::Property->value && $property->property_type !== PropertyType::Property) {
             return false;
         }
 
-        if ($type === PropertyListingType::Rent->value && $property->listing_type !== PropertyListingType::Rent) {
+        if ($type === PropertyType::Local->value && $property->property_type !== PropertyType::Local) {
+            return false;
+        }
+
+        if ($listingType === PropertyListingType::Sale->value && $property->listing_type !== PropertyListingType::Sale) {
+            return false;
+        }
+
+        if ($listingType === PropertyListingType::Rent->value && $property->listing_type !== PropertyListingType::Rent) {
             return false;
         }
 
@@ -349,6 +360,13 @@ class SearchCatalogAction
             return 10.0 + $tieBreaker;
         }
 
+        $propertyCity = $this->normalizeText((string) ($property->city ?? $property->project?->city ?? ''));
+        if ($propertyCity !== '') {
+            if ($propertyCity !== $normalizedQuery && ! str_contains($propertyCity, $normalizedQuery)) {
+                return 0.0;
+            }
+        }
+
         $address = $this->normalizeText((string) ($property->address ?? ''));
         $name = $this->normalizeText($property->name);
         $projectLocation = $this->normalizeText((string) ($property->project?->location ?? ''));
@@ -356,7 +374,7 @@ class SearchCatalogAction
         $amenities = $this->normalizeText($this->flattenTagLabels($property->amenities ?? []));
         $description = $this->normalizeText((string) ($property->description ?? ''));
 
-        $score = 0.0;
+        $score = $propertyCity !== '' ? 150.0 : 0.0;
 
         // Exact or phrase-level bonuses
         $score += $this->phraseWeight($address, $normalizedQuery, 120.0, 95.0, 75.0);
@@ -432,6 +450,13 @@ class SearchCatalogAction
             return 10.0 + $tieBreaker;
         }
 
+        $projectCity = $this->normalizeText((string) ($project->city ?? ''));
+        if ($projectCity !== '') {
+            if ($projectCity !== $normalizedQuery && ! str_contains($projectCity, $normalizedQuery)) {
+                return 0.0;
+            }
+        }
+
         $location = $this->normalizeText($project->location);
         $name = $this->normalizeText($project->name);
         $amenities = $this->normalizeText($this->flattenTagLabels($project->amenities ?? []));
@@ -442,7 +467,7 @@ class SearchCatalogAction
                 ->implode(' '),
         );
 
-        $score = 0.0;
+        $score = $projectCity !== '' ? 150.0 : 0.0;
 
         $score += $this->phraseWeight($location, $normalizedQuery, 120.0, 95.0, 75.0);
         $score += $this->phraseWeight($name, $normalizedQuery, 105.0, 82.0, 65.0);
@@ -674,7 +699,16 @@ class SearchCatalogAction
      */
     private function hasPropertySpecificFilter(array $filters): bool
     {
-        return in_array($filters['type'], [PropertyListingType::Sale->value, PropertyListingType::Rent->value], true)
+        return in_array(
+            $filters['type'],
+            [PropertyType::Property->value, PropertyType::Local->value],
+            true,
+        )
+            || in_array(
+                (string) ($filters['listing_type'] ?? 'all'),
+                [PropertyListingType::Sale->value, PropertyListingType::Rent->value],
+                true,
+            )
             || in_array($filters['currency'], [PropertyCurrency::Usd->value, PropertyCurrency::Hnl->value], true)
             || $filters['min_price'] !== null
             || $filters['max_price'] !== null
@@ -688,6 +722,7 @@ class SearchCatalogAction
     {
         return $filters['q'] !== ''
             || $filters['type'] !== 'all'
+            || ($filters['listing_type'] ?? 'all') !== 'all'
             || $filters['currency'] !== 'all'
             || $filters['min_price'] !== null
             || $filters['max_price'] !== null

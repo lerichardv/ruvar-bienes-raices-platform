@@ -58,6 +58,7 @@ class ProjectManagementTest extends TestCase
         $response = $this->actingAs($admin)->post(route('projects.store'), [
             'name' => 'Residencial Monte Real',
             'location' => 'Lomas del Guijarro, Tegucigalpa',
+            'short_description' => 'Proyecto exclusivo con seguridad 24/7 y casa club.',
             'description' => 'Proyecto exclusivo con seguridad y casa club.',
             'is_active' => true,
             'amenities' => [
@@ -108,6 +109,7 @@ class ProjectManagementTest extends TestCase
         $response = $this->actingAs($admin)->put(route('projects.update', $project), [
             'name' => 'Proyecto Renovado',
             'location' => 'Colonia Palmira, Tegucigalpa',
+            'short_description' => 'Resumen actualizado del proyecto.',
             'description' => 'Descripción actualizada.',
             'is_active' => false,
             'amenities' => [
@@ -265,6 +267,7 @@ class ProjectManagementTest extends TestCase
         $this->actingAs($admin)->post(route('projects.store'), [
             'name' => 'Torre Mirador OG',
             'location' => 'Lomas del Guijarro',
+            'short_description' => 'Proyecto residencial contemporáneo.',
             'description' => 'Proyecto residencial con diseño arquitectónico contemporáneo.',
             'is_active' => true,
             'amenities' => [],
@@ -289,5 +292,111 @@ class ProjectManagementTest extends TestCase
             ->where('project.seo_image_url', $expectedOgImage)
             ->where('project.cover_image_url', $coverImage->url)
         );
+    }
+
+    public function test_project_faqs_can_be_created_reordered_and_viewed_on_public_page(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('projects.store'), [
+            'name' => 'Residencial Las Cumbres',
+            'location' => 'Tegucigalpa',
+            'short_description' => 'Vistas panorámicas en Tegucigalpa.',
+            'description' => '<p><strong>Proyecto</strong> exclusivo con vistas panorámicas.</p>',
+            'is_active' => true,
+            'amenities' => [],
+            'faqs' => [
+                ['question' => '¿Cuál es la prima mínima?', 'answer' => 'Desde el 10% del valor.'],
+                ['question' => '¿Aceptan financiamiento?', 'answer' => 'Sí, con todos los bancos aliados.'],
+            ],
+        ])->assertRedirect(route('projects.index'));
+
+        $project = Project::where('name', 'Residencial Las Cumbres')->firstOrFail();
+        $this->assertCount(2, $project->faqs);
+        $this->assertSame(0, $project->faqs[0]->sort_order);
+        $this->assertSame('¿Cuál es la prima mínima?', $project->faqs[0]->question);
+
+        // Reorder FAQs via update
+        $this->actingAs($admin)->put(route('projects.update', $project), [
+            'name' => 'Residencial Las Cumbres',
+            'location' => 'Tegucigalpa',
+            'short_description' => 'Vistas panorámicas en Tegucigalpa.',
+            'description' => '<p><strong>Proyecto</strong> exclusivo con vistas panorámicas.</p>',
+            'is_active' => true,
+            'amenities' => [],
+            'faqs' => [
+                ['question' => '¿Aceptan financiamiento?', 'answer' => 'Sí, con todos los bancos aliados.'],
+                ['question' => '¿Cuál es la prima mínima?', 'answer' => 'Desde el 10% del valor.'],
+            ],
+        ])->assertRedirect(route('projects.index'));
+
+        $this->get(route('projects.show', $project->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/show')
+                ->has('project.faqs', 2)
+                ->where('project.faqs.0.question', '¿Aceptan financiamiento?')
+                ->where('project.faqs.1.question', '¿Cuál es la prima mínima?')
+            );
+    }
+
+    public function test_rich_text_editor_image_can_be_uploaded(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $response = $this->actingAs($admin)->postJson(route('dashboard.editor-images.store'), [
+            'image' => UploadedFile::fake()->image('plano.jpg', 800, 600),
+        ]);
+
+        $response->assertCreated();
+        $response->assertJsonStructure(['url']);
+    }
+
+    public function test_short_description_is_required_to_create_project(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('projects.store'), [
+            'name' => 'Proyecto Sin Resumen',
+            'location' => 'Tegucigalpa',
+            'short_description' => '',
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertSessionHasErrors('short_description');
+    }
+
+    public function test_project_gallery_supports_external_video_link_with_thumbnail_as_cover(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('projects.store'), [
+            'name' => 'Torre Video Proyecto',
+            'location' => 'Tegucigalpa',
+            'short_description' => 'Proyecto con recorrido en video.',
+            'is_active' => true,
+            'amenities' => [],
+            'video_links' => ['https://vimeo.com/123456789'],
+            'video_thumbnails' => [
+                'video_link:0' => UploadedFile::fake()->image('vimeo-thumb.jpg', 1280, 720),
+            ],
+            'image_order' => ['video_link:0'],
+            'cover_selection' => 'video_link:0',
+        ])->assertRedirect(route('projects.index'));
+
+        $project = Project::with('images')->where('name', 'Torre Video Proyecto')->firstOrFail();
+        $this->assertCount(1, $project->images);
+        $this->assertSame('video_link', $project->images[0]->media_type);
+        $this->assertTrue($project->images[0]->is_cover);
+        $this->assertNotNull($project->images[0]->thumbnail_url);
+
+        $this->get(route('projects.show', $project->slug))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/show')
+                ->where('project.cover_image_url', $project->images[0]->thumbnail_url)
+                ->where('project.images.0.media_type', 'video_link')
+            );
     }
 }

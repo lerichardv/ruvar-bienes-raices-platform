@@ -41,6 +41,7 @@ export default function Security(props: Props) {
 
                 <Form
                     {...SecurityController.update.form()}
+                    noValidate
                     options={{
                         preserveScroll: true,
                     }}
@@ -75,6 +76,7 @@ export default function Security(props: Props) {
                                     className="mt-1 block w-full"
                                     autoComplete="current-password"
                                     placeholder="Ingresa tu contraseña actual"
+                                    aria-invalid={Boolean(errors.current_password)}
                                 />
 
                                 <InputError message={errors.current_password} />
@@ -91,6 +93,7 @@ export default function Security(props: Props) {
                                     autoComplete="new-password"
                                     placeholder="Ingresa la nueva contraseña"
                                     passwordrules={props.passwordRules}
+                                    aria-invalid={Boolean(errors.password)}
                                 />
 
                                 <InputError message={errors.password} />
@@ -108,6 +111,7 @@ export default function Security(props: Props) {
                                     autoComplete="new-password"
                                     placeholder="Repite la nueva contraseña"
                                     passwordrules={props.passwordRules}
+                                    aria-invalid={Boolean(errors.password_confirmation)}
                                 />
 
                                 <InputError

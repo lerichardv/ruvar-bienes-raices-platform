@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Search\SearchCatalogAction;
+use App\Enums\PropertyType;
 use App\Models\Project;
 use App\Models\Property;
 use App\Models\Slider;
@@ -36,11 +37,25 @@ class HomeController extends Controller
             ? SliderPresenter::toArray($heroSliderModel, onlyActiveSlides: true)
             : null;
 
-        $totalPropertiesCount = Property::query()->active()->count();
+        $totalPropertiesCount = Property::query()->active()->ofType(PropertyType::Property)->count();
+        $totalLocalesCount = Property::query()->active()->ofType(PropertyType::Local)->count();
         $totalProjectsCount = Project::query()->active()->count();
 
         $properties = Property::query()
             ->active()
+            ->ofType(PropertyType::Property)
+            ->with(['images', 'project.images'])
+            ->orderByDesc('has_deal')
+            ->latest('id')
+            ->limit(6)
+            ->get()
+            ->map(fn (Property $property): array => PropertyPresenter::toArray($property))
+            ->values()
+            ->all();
+
+        $locales = Property::query()
+            ->active()
+            ->ofType(PropertyType::Local)
             ->with(['images', 'project.images'])
             ->orderByDesc('has_deal')
             ->latest('id')
@@ -73,8 +88,10 @@ class HomeController extends Controller
         return Inertia::render('index', [
             'heroSlider' => $heroSlider,
             'properties' => $properties,
+            'locales' => $locales,
             'projects' => $projects,
             'totalPropertiesCount' => $totalPropertiesCount,
+            'totalLocalesCount' => $totalLocalesCount,
             'totalProjectsCount' => $totalProjectsCount,
             'locationSuggestions' => $searchCatalog->locationSuggestions(),
         ])->withViewData([

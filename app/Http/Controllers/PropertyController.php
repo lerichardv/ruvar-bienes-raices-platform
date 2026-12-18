@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Properties\SavePropertyAction;
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use App\Http\Requests\Properties\StorePropertyRequest;
 use App\Http\Requests\Properties\UpdatePropertyRequest;
 use App\Models\Project;
@@ -29,6 +30,22 @@ class PropertyController extends Controller
      */
     public function index(Request $request): Response
     {
+        return $this->renderManagementIndex($request, PropertyType::Property, 'dashboard/properties/index');
+    }
+
+    /**
+     * Display the active/inactive commercial locales management screen.
+     */
+    public function localesIndex(Request $request): Response
+    {
+        return $this->renderManagementIndex($request, PropertyType::Local, 'dashboard/locales/index');
+    }
+
+    /**
+     * Build the management index response scoped to a property type.
+     */
+    private function renderManagementIndex(Request $request, PropertyType $propertyType, string $component): Response
+    {
         Gate::authorize('viewAny', Property::class);
 
         $search = trim((string) $request->input('search', ''));
@@ -38,6 +55,7 @@ class PropertyController extends Controller
         $projectFilter = (string) $request->input('project_id', 'all');
 
         $properties = Property::query()
+            ->ofType($propertyType)
             ->with(['images', 'project.images'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where('name', 'like', "%{$search}%");
@@ -71,20 +89,20 @@ class PropertyController extends Controller
             ->values()
             ->all();
 
-        $allPropertiesQuery = Property::query();
+        $allPropertiesQuery = Property::query()->ofType($propertyType);
 
         $stats = [
             'total' => (clone $allPropertiesQuery)->count(),
             'for_sale' => (clone $allPropertiesQuery)->forSale()->count(),
             'for_rent' => (clone $allPropertiesQuery)->forRent()->count(),
             'active' => (clone $allPropertiesQuery)->active()->count(),
-            'archived' => Property::onlyTrashed()->count(),
+            'archived' => Property::onlyTrashed()->ofType($propertyType)->count(),
         ];
 
         /** @var User|null $user */
         $user = $request->user();
 
-        return Inertia::render('dashboard/properties/index', [
+        return Inertia::render($component, [
             'properties' => $properties,
             'projects' => $projects,
             'stats' => $stats,
@@ -106,6 +124,22 @@ class PropertyController extends Controller
      */
     public function publicIndex(Request $request): Response
     {
+        return $this->renderPublicCatalog($request, PropertyType::Property);
+    }
+
+    /**
+     * Display the public catalog page listing all active commercial locales.
+     */
+    public function publicLocalesIndex(Request $request): Response
+    {
+        return $this->renderPublicCatalog($request, PropertyType::Local);
+    }
+
+    /**
+     * Build the public catalog response scoped to a property type.
+     */
+    private function renderPublicCatalog(Request $request, PropertyType $propertyType): Response
+    {
         $search = trim((string) $request->input('search', ''));
         $listingType = (string) $request->input('listing_type', 'all');
         $currency = (string) $request->input('currency', 'all');
@@ -113,6 +147,7 @@ class PropertyController extends Controller
 
         $properties = Property::query()
             ->active()
+            ->ofType($propertyType)
             ->with(['images', 'project.images'])
             ->latest('id')
             ->get()
@@ -129,9 +164,12 @@ class PropertyController extends Controller
             ->values()
             ->all();
 
+        $isLocal = $propertyType === PropertyType::Local;
+
         return Inertia::render('properties/index', [
             'properties' => $properties,
             'projects' => $projects,
+            'catalogType' => $propertyType->value,
             'filters' => [
                 'search' => $search,
                 'listing_type' => $listingType,
@@ -139,8 +177,12 @@ class PropertyController extends Controller
                 'project_id' => $projectId,
             ],
         ])->withViewData([
-            'metaTitle' => 'Catálogo de Propiedades - Ruvar Bienes Raíces',
-            'metaDescription' => 'Explora todas las propiedades en venta y alquiler de RUVAR Bienes Raíces.',
+            'metaTitle' => $isLocal
+                ? 'Catálogo de Locales Comerciales - Ruvar Bienes Raíces'
+                : 'Catálogo de Propiedades - Ruvar Bienes Raíces',
+            'metaDescription' => $isLocal
+                ? 'Explora todos los locales comerciales en venta y alquiler de RUVAR Bienes Raíces.'
+                : 'Explora todas las propiedades en venta y alquiler de RUVAR Bienes Raíces.',
             'metaImage' => asset('images/og-ruvar.jpg'),
         ]);
     }
@@ -163,6 +205,7 @@ class PropertyController extends Controller
 
         $similarProperties = Property::query()
             ->active()
+            ->ofType($property->property_type)
             ->where('id', '!=', $property->id)
             ->with(['images', 'project.images'])
             ->when($property->project_id !== null, function ($query) use ($property): void {
@@ -195,6 +238,25 @@ class PropertyController extends Controller
      */
     public function store(StorePropertyRequest $request, SavePropertyAction $action): RedirectResponse|JsonResponse
     {
+        return $this->storeByType($request, $action, PropertyType::Property);
+    }
+
+    /**
+     * Store a newly created commercial local.
+     */
+    public function storeLocal(StorePropertyRequest $request, SavePropertyAction $action): RedirectResponse|JsonResponse
+    {
+        return $this->storeByType($request, $action, PropertyType::Local);
+    }
+
+    /**
+     * Persist a newly created property or local.
+     */
+    private function storeByType(
+        StorePropertyRequest $request,
+        SavePropertyAction $action,
+        PropertyType $propertyType,
+    ): RedirectResponse|JsonResponse {
         /** @var User $actor */
         $actor = $request->user();
         $rawImages = $request->file('images');
@@ -203,21 +265,41 @@ class PropertyController extends Controller
             ? array_values($rawImages)
             : ($rawImages !== null ? [$rawImages] : []);
 
+        $rawVideos = $request->file('videos');
+        /** @var list<UploadedFile> $uploadedVideos */
+        $uploadedVideos = is_array($rawVideos)
+            ? array_values($rawVideos)
+            : ($rawVideos !== null ? [$rawVideos] : []);
+
+        $rawThumbs = $request->file('video_thumbnails');
+        /** @var array<string, UploadedFile> $uploadedThumbnails */
+        $uploadedThumbnails = is_array($rawThumbs)
+            ? array_filter($rawThumbs, static fn (mixed $file): bool => $file instanceof UploadedFile)
+            : [];
+
+        $validated = $request->validated();
+        $validated['property_type'] = $propertyType->value;
+
         $property = $action->execute(
-            validated: $request->validated(),
+            validated: $validated,
             newImages: $uploadedImages,
             actor: $actor,
+            newVideos: $uploadedVideos,
+            videoThumbnails: $uploadedThumbnails,
         );
+
+        $isLocal = $propertyType === PropertyType::Local;
+        $message = $isLocal ? 'Local creado exitosamente.' : 'Propiedad creada exitosamente.';
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Propiedad creada exitosamente.',
+                'message' => $message,
                 'property' => PropertyPresenter::toArray($property),
             ], 201);
         }
 
-        return redirect()->route('properties.index')
-            ->with('success', 'Propiedad creada exitosamente.');
+        return redirect()->route($isLocal ? 'locales.index' : 'properties.index')
+            ->with('success', $message);
     }
 
     /**
@@ -225,6 +307,26 @@ class PropertyController extends Controller
      */
     public function update(UpdatePropertyRequest $request, Property $property, SavePropertyAction $action): RedirectResponse
     {
+        return $this->updateByType($request, $property, $action, PropertyType::Property);
+    }
+
+    /**
+     * Update the specified commercial local.
+     */
+    public function updateLocal(UpdatePropertyRequest $request, Property $property, SavePropertyAction $action): RedirectResponse
+    {
+        return $this->updateByType($request, $property, $action, PropertyType::Local);
+    }
+
+    /**
+     * Persist updates to an existing property or local.
+     */
+    private function updateByType(
+        UpdatePropertyRequest $request,
+        Property $property,
+        SavePropertyAction $action,
+        PropertyType $propertyType,
+    ): RedirectResponse {
         /** @var User $actor */
         $actor = $request->user();
         $rawImages = $request->file('images');
@@ -233,15 +335,34 @@ class PropertyController extends Controller
             ? array_values($rawImages)
             : ($rawImages !== null ? [$rawImages] : []);
 
+        $rawVideos = $request->file('videos');
+        /** @var list<UploadedFile> $uploadedVideos */
+        $uploadedVideos = is_array($rawVideos)
+            ? array_values($rawVideos)
+            : ($rawVideos !== null ? [$rawVideos] : []);
+
+        $rawThumbs = $request->file('video_thumbnails');
+        /** @var array<string, UploadedFile> $uploadedThumbnails */
+        $uploadedThumbnails = is_array($rawThumbs)
+            ? array_filter($rawThumbs, static fn (mixed $file): bool => $file instanceof UploadedFile)
+            : [];
+
+        $validated = $request->validated();
+        $validated['property_type'] = $propertyType->value;
+
         $action->execute(
-            validated: $request->validated(),
+            validated: $validated,
             newImages: $uploadedImages,
             actor: $actor,
             property: $property,
+            newVideos: $uploadedVideos,
+            videoThumbnails: $uploadedThumbnails,
         );
 
-        return redirect()->route('properties.index')
-            ->with('success', 'Propiedad actualizada exitosamente.');
+        $isLocal = $propertyType === PropertyType::Local;
+
+        return redirect()->route($isLocal ? 'locales.index' : 'properties.index')
+            ->with('success', $isLocal ? 'Local actualizado exitosamente.' : 'Propiedad actualizada exitosamente.');
     }
 
     /**
@@ -306,9 +427,15 @@ class PropertyController extends Controller
     {
         Gate::authorize('delete', $property);
 
+        $isLocal = $property->property_type === PropertyType::Local;
         $property->delete();
 
-        return redirect()->route('properties.index')
-            ->with('success', 'Propiedad archivada correctamente. Puedes restaurarla o eliminarla desde Archivadas.');
+        return redirect()->route($isLocal ? 'locales.index' : 'properties.index')
+            ->with(
+                'success',
+                $isLocal
+                    ? 'Local archivado correctamente. Puedes restaurarlo o eliminarlo desde Archivados.'
+                    : 'Propiedad archivada correctamente. Puedes restaurarla o eliminarla desde Archivadas.',
+            );
     }
 }

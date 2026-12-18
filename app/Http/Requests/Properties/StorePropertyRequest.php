@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Properties;
 
 use App\Concerns\PropertyValidationRules;
+use App\Enums\PropertyType;
 use App\Models\Property;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -38,6 +39,7 @@ class StorePropertyRequest extends FormRequest
         $this->merge([
             'project_id' => $projectId,
             'address' => $address,
+            'property_type' => $this->input('property_type', PropertyType::Property->value),
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
             'has_deal' => $this->has('has_deal') ? $this->boolean('has_deal') : false,
             'amenities' => $this->input('amenities', []),

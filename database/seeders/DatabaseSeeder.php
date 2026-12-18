@@ -18,10 +18,12 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             RoleAndPermissionSeeder::class,
             PropertySeeder::class,
+            LocalSeeder::class,
             ProjectSeeder::class,
             SliderSeeder::class,
             SettingSeeder::class,
             BankSeeder::class,
+            BlogSeeder::class,
         ]);
     }
 }

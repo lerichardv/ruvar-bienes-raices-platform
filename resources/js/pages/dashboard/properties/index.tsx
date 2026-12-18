@@ -36,7 +36,13 @@ import { PropertyDetailSheet } from "./property-detail-sheet";
 import { PropertyPrice } from "./property-price";
 import { PropertyProjectBadge } from "./property-project-badge";
 import { PropertySheet } from "./property-sheet";
-import type { PropertyFilters, PropertyItem, PropertyProjectSummary, PropertyStats } from "./types";
+import type {
+    PropertyFilters,
+    PropertyItem,
+    PropertyProjectSummary,
+    PropertyStats,
+    PropertyType,
+} from "./types";
 
 interface Props {
     properties: PropertyItem[];
@@ -48,7 +54,21 @@ interface Props {
     };
 }
 
-export default function PropertiesIndex({ properties, projects, stats, filters, can }: Props) {
+interface PropertiesManagementViewProps extends Props {
+    propertyType?: PropertyType;
+}
+
+export function PropertiesManagementView({
+    properties,
+    projects,
+    stats,
+    filters,
+    can,
+    propertyType = "property",
+}: PropertiesManagementViewProps) {
+    const isLocal = propertyType === "local";
+    const basePath = isLocal ? "/dashboard/locales" : "/dashboard/propiedades";
+    const archivedPath = isLocal ? "/dashboard/locales/archivados" : "/dashboard/propiedades/archivadas";
     const [searchQuery, setSearchQuery] = useState(filters.search || "");
     const [selectedType, setSelectedType] = useState(filters.listing_type || "all");
     const [selectedStatus, setSelectedStatus] = useState(filters.status || "all");
@@ -89,15 +109,19 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
 
         setTogglingId(property.id);
         router.patch(
-            `/dashboard/propiedades/${property.id}/toggle-status`,
+            `${basePath}/${property.id}/toggle-status`,
             {},
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success(
                         property.is_active
-                            ? "Propiedad marcada como inactiva."
-                            : "Propiedad marcada como activa.",
+                            ? isLocal
+                                ? "Local marcado como inactivo."
+                                : "Propiedad marcada como inactiva."
+                            : isLocal
+                              ? "Local marcado como activo."
+                              : "Propiedad marcada como activa.",
                     );
                 },
                 onFinish: () => {
@@ -113,10 +137,14 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
         }
 
         setIsArchiving(true);
-        router.delete(`/dashboard/propiedades/${propertyToArchive.id}`, {
+        router.delete(`${basePath}/${propertyToArchive.id}`, {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Propiedad archivada correctamente.");
+                toast.success(
+                    isLocal
+                        ? "Local archivado correctamente."
+                        : "Propiedad archivada correctamente.",
+                );
             },
             onFinish: () => {
                 setIsArchiving(false);
@@ -133,6 +161,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                 query === "" ||
                 property.name.toLowerCase().includes(query) ||
                 (property.address?.toLowerCase().includes(query) ?? false) ||
+                (property.short_description?.toLowerCase().includes(query) ?? false) ||
                 (property.description?.toLowerCase().includes(query) ?? false) ||
                 (property.project?.name.toLowerCase().includes(query) ?? false) ||
                 (property.deleted_project_name?.toLowerCase().includes(query) ?? false) ||
@@ -173,34 +202,39 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
 
     return (
         <>
-            <Head title="Propiedades - Ruvar Bienes Raíces" />
+            <Head title={isLocal ? "Locales - Ruvar Bienes Raíces" : "Propiedades - Ruvar Bienes Raíces"} />
 
             <div className="flex-1 space-y-6 bg-[#f8fafc] p-6 md:p-8 dark:bg-[#080d16]">
                 {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-black uppercase tracking-tight text-[#0b1a30] dark:text-white">
-                            GESTIÓN DE PROPIEDADES
+                            {isLocal ? "GESTIÓN DE LOCALES" : "GESTIÓN DE PROPIEDADES"}
                         </h1>
                         <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            ADMINISTRA LOS LISTADOS DE VENTA Y ALQUILER DE BIENES RAÍCES PREMIUM
+                            {isLocal
+                                ? "ADMINISTRA LOS LOCALES COMERCIALES EN VENTA Y ALQUILER DE RUVAR"
+                                : "ADMINISTRA LOS LISTADOS DE VENTA Y ALQUILER DE BIENES RAÍCES PREMIUM"}
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
                         <Link
-                            href="/dashboard/propiedades/archivadas"
+                            href={archivedPath}
                             className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-[#0d1627] dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <Archive className="size-4 text-slate-500" />
-                            <span>Archivadas</span>
+                            <span>{isLocal ? "Archivados" : "Archivadas"}</span>
                             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                 {stats.archived}
                             </span>
                         </Link>
 
                         {can.manage && (
-                            <CreateButton label="Nueva Propiedad" onClick={openCreateSheet} />
+                            <CreateButton
+                                label={isLocal ? "Nuevo Local" : "Nueva Propiedad"}
+                                onClick={openCreateSheet}
+                            />
                         )}
                     </div>
                 </div>
@@ -213,7 +247,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                         </div>
                         <div>
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                TOTAL PROPIEDADES
+                                {isLocal ? "TOTAL LOCALES" : "TOTAL PROPIEDADES"}
                             </span>
                             <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
                                 {stats.total}
@@ -407,9 +441,11 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                                                             </span>
                                                         </span>
                                                     )}
-                                                    {property.description && (
+                                                    {(property.short_description ||
+                                                        property.description) && (
                                                         <span className="line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                                                            {property.description}
+                                                            {property.short_description ||
+                                                                property.seo_description}
                                                         </span>
                                                     )}
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -607,7 +643,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                             setPerPage(nextPerPage);
                             setCurrentPage(1);
                         }}
-                        itemLabel="propiedades"
+                        itemLabel={isLocal ? "locales" : "propiedades"}
                     />
                 </div>
             </div>
@@ -618,6 +654,7 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                     isOpen={isSheetOpen}
                     onOpenChange={setIsSheetOpen}
                     property={editingProperty}
+                    propertyType={propertyType}
                     projects={projects}
                 />
             )}
@@ -650,16 +687,17 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                             <Archive className="size-5" />
                         </div>
                         <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">
-                            ¿Archivar esta propiedad?
+                            {isLocal ? "¿Archivar este local?" : "¿Archivar esta propiedad?"}
                         </DialogTitle>
                         <DialogDescription className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            La propiedad{" "}
+                            {isLocal ? "El local" : "La propiedad"}{" "}
                             <strong className="text-slate-800 dark:text-slate-200">
                                 {propertyToArchive?.name}
                             </strong>{" "}
-                            se moverá a la sección de <strong>Archivadas</strong>. No se eliminará
-                            permanentemente y podrás restaurarla o eliminarla definitivamente más
-                            adelante.
+                            se moverá a la sección de{" "}
+                            <strong>{isLocal ? "Archivados" : "Archivadas"}</strong>. No se eliminará
+                            permanentemente y podrás {isLocal ? "restaurarlo o eliminarlo" : "restaurarla o eliminarla"}{" "}
+                            definitivamente más adelante.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -680,13 +718,17 @@ export default function PropertiesIndex({ properties, projects, stats, filters, 
                             className="rounded-xl bg-[#0b1a30] px-4 py-2 text-xs font-bold text-white hover:bg-[#15233c] cursor-pointer"
                         >
                             {isArchiving && <Spinner className="mr-2" />}
-                            Archivar Propiedad
+                            {isLocal ? "Archivar Local" : "Archivar Propiedad"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
         </>
     );
+}
+
+export default function PropertiesIndex(props: Props) {
+    return <PropertiesManagementView {...props} propertyType="property" />;
 }
 
 PropertiesIndex.layout = {

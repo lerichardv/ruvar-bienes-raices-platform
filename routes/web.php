@@ -1,15 +1,25 @@
 <?php
 
+use App\Http\Controllers\ArchivedArticleController;
 use App\Http\Controllers\ArchivedProjectController;
 use App\Http\Controllers\ArchivedPropertyController;
+use App\Http\Controllers\ArticleCategoryController;
+use App\Http\Controllers\ArticleCommentController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BankController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\FinancialCalculatorController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PrequalificationController;
+use App\Http\Controllers\PrequalificationResponseEmailController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyRequestController;
 use App\Http\Controllers\PropertyRequestEmailController;
 use App\Http\Controllers\PropertyRequestFollowUpController;
+use App\Http\Controllers\RichTextImageController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingController;
@@ -22,6 +32,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('dashboard')->middleware(['auth'])->group(function () {
     Route::inertia('/', 'dashboard/index')->name('dashboard');
+    Route::post('editor-images', [RichTextImageController::class, 'store'])
+        ->name('dashboard.editor-images.store');
 
     // Projects Management
     Route::middleware('permission:proyectos,view')->group(function () {
@@ -77,6 +89,33 @@ Route::prefix('dashboard')->middleware(['auth'])->group(function () {
             ->name('properties.force-destroy');
     });
 
+    // Locales Management
+    Route::middleware('permission:propiedades,view')->group(function () {
+        Route::get('locales', [PropertyController::class, 'localesIndex'])
+            ->name('locales.index');
+        Route::get('locales/archivados', [ArchivedPropertyController::class, 'localesIndex'])
+            ->name('locales.archived');
+    });
+
+    Route::middleware('permission:propiedades,manage')->group(function () {
+        Route::post('locales', [PropertyController::class, 'storeLocal'])
+            ->name('locales.store');
+        Route::put('locales/{property}', [PropertyController::class, 'updateLocal'])
+            ->name('locales.update');
+        Route::patch('locales/{property}/proyecto', [PropertyController::class, 'assignProject'])
+            ->name('locales.assign-project');
+        Route::patch('locales/{property}/toggle-status', [PropertyController::class, 'toggleStatus'])
+            ->name('locales.toggle-status');
+        Route::delete('locales/{property}', [PropertyController::class, 'destroy'])
+            ->name('locales.destroy');
+        Route::post('locales/{property}/restaurar', [ArchivedPropertyController::class, 'restore'])
+            ->withTrashed()
+            ->name('locales.restore');
+        Route::delete('locales/{property}/forzar-eliminacion', [ArchivedPropertyController::class, 'destroy'])
+            ->withTrashed()
+            ->name('locales.force-destroy');
+    });
+
     // Property Listing Requests (Leads & Follow-Ups)
     Route::middleware('permission:solicitudes,view')->group(function () {
         Route::get('solicitudes', [PropertyRequestController::class, 'index'])
@@ -92,6 +131,23 @@ Route::prefix('dashboard')->middleware(['auth'])->group(function () {
             ->name('dashboard.property-requests.email.store');
         Route::delete('solicitudes/{propertyRequest}', [PropertyRequestController::class, 'destroy'])
             ->name('dashboard.property-requests.destroy');
+    });
+
+    // Prequalifications & Consolidated Customers Management
+    Route::middleware('permission:precalificaciones,view')->group(function () {
+        Route::get('precalificaciones', [PrequalificationController::class, 'index'])
+            ->name('dashboard.prequalifications.index');
+        Route::get('clientes', [CustomerController::class, 'index'])
+            ->name('dashboard.customers.index');
+    });
+
+    Route::middleware('permission:precalificaciones,manage')->group(function () {
+        Route::patch('precalificaciones/{prequalification}', [PrequalificationController::class, 'update'])
+            ->name('dashboard.prequalifications.update');
+        Route::post('precalificaciones/{prequalification}/responder', [PrequalificationResponseEmailController::class, 'store'])
+            ->name('dashboard.prequalifications.respond');
+        Route::delete('precalificaciones/{prequalification}', [PrequalificationController::class, 'destroy'])
+            ->name('dashboard.prequalifications.destroy');
     });
 
     // Financial Calculator Management (Banks & Calculation History)
@@ -111,6 +167,75 @@ Route::prefix('dashboard')->middleware(['auth'])->group(function () {
             ->name('dashboard.banks.destroy');
         Route::delete('calculadora/historial/{financialCalculation}', [FinancialCalculatorController::class, 'destroy'])
             ->name('dashboard.calculator.history.destroy');
+    });
+
+    // Blog Management (Articles, Categories, Authors & Comments Moderation)
+    Route::middleware('permission:articulos,view')->group(function () {
+        Route::get('articulos', [ArticleController::class, 'index'])
+            ->name('dashboard.articles.index');
+        Route::get('articulos/archivados', [ArchivedArticleController::class, 'index'])
+            ->name('dashboard.articles.archived');
+        Route::get('articulos/categorias', [ArticleCategoryController::class, 'index'])
+            ->name('dashboard.articles.categories.index');
+    });
+
+    Route::middleware('permission:articulos,manage')->group(function () {
+        Route::post('articulos', [ArticleController::class, 'store'])
+            ->name('dashboard.articles.store');
+        Route::put('articulos/{article}', [ArticleController::class, 'update'])
+            ->name('dashboard.articles.update');
+        Route::patch('articulos/{article}/toggle-status', [ArticleController::class, 'toggleStatus'])
+            ->name('dashboard.articles.toggle-status');
+        Route::delete('articulos/{article}', [ArticleController::class, 'destroy'])
+            ->name('dashboard.articles.destroy');
+        Route::post('articulos/{article}/restaurar', [ArchivedArticleController::class, 'restore'])
+            ->withTrashed()
+            ->name('dashboard.articles.restore');
+        Route::delete('articulos/{article}/forzar-eliminacion', [ArchivedArticleController::class, 'destroy'])
+            ->withTrashed()
+            ->name('dashboard.articles.force-destroy');
+
+        Route::post('articulos/categorias', [ArticleCategoryController::class, 'store'])
+            ->name('dashboard.articles.categories.store');
+        Route::put('articulos/categorias/{articleCategory}', [ArticleCategoryController::class, 'update'])
+            ->name('dashboard.articles.categories.update');
+        Route::delete('articulos/categorias/{articleCategory}', [ArticleCategoryController::class, 'destroy'])
+            ->name('dashboard.articles.categories.destroy');
+    });
+
+    Route::get('mi-perfil-autor', [AuthorController::class, 'myProfile'])
+        ->name('dashboard.authors.my-profile');
+    Route::put('mi-perfil-autor', [AuthorController::class, 'updateMyProfile'])
+        ->name('dashboard.authors.my-profile.update');
+
+    Route::middleware('permission:autores,view')->group(function () {
+        Route::get('autores', [AuthorController::class, 'index'])
+            ->name('dashboard.authors.index');
+    });
+
+    Route::middleware('permission:autores,manage')->group(function () {
+        Route::post('autores', [AuthorController::class, 'store'])
+            ->name('dashboard.authors.store');
+        Route::put('autores/{authorProfile}', [AuthorController::class, 'update'])
+            ->name('dashboard.authors.update');
+        Route::patch('autores/{authorProfile}/toggle-status', [AuthorController::class, 'toggleStatus'])
+            ->name('dashboard.authors.toggle-status');
+    });
+
+    Route::middleware('permission:comentarios,view')->group(function () {
+        Route::get('comentarios', [ArticleCommentController::class, 'index'])
+            ->name('dashboard.comments.index');
+    });
+
+    Route::middleware('permission:comentarios,manage')->group(function () {
+        Route::patch('comentarios/{comment}/aprobar', [ArticleCommentController::class, 'approve'])
+            ->name('dashboard.comments.approve');
+        Route::patch('comentarios/{comment}/rechazar', [ArticleCommentController::class, 'reject'])
+            ->name('dashboard.comments.reject');
+        Route::post('comentarios/{comment}/responder', [ArticleCommentController::class, 'reply'])
+            ->name('dashboard.comments.reply');
+        Route::delete('comentarios/{comment}', [ArticleCommentController::class, 'destroy'])
+            ->name('dashboard.comments.destroy');
     });
 
     // Sliders Management
@@ -195,6 +320,10 @@ Route::get('propiedades', [PropertyController::class, 'publicIndex'])
     ->name('public.properties.index');
 Route::get('propiedades/{property:slug}', [PropertyController::class, 'show'])
     ->name('properties.show');
+Route::get('locales', [PropertyController::class, 'publicLocalesIndex'])
+    ->name('public.locales.index');
+Route::get('locales/{property:slug}', [PropertyController::class, 'show'])
+    ->name('locales.show');
 Route::get('proyectos', [ProjectController::class, 'publicIndex'])
     ->name('public.projects.index');
 Route::get('proyectos/{project:slug}', [ProjectController::class, 'show'])
@@ -202,10 +331,24 @@ Route::get('proyectos/{project:slug}', [ProjectController::class, 'show'])
 Route::post('solicitudes-propiedad', [PropertyRequestController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('property-requests.store');
+Route::post('precalificaciones', [PrequalificationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('prequalifications.store');
 Route::get('calculadora', [FinancialCalculatorController::class, 'index'])
     ->name('calculator.index');
 Route::post('calculadora/calcular', [FinancialCalculatorController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('calculator.store');
+
+// Public Blog, Articles & Author Profiles
+Route::get('blog', [BlogController::class, 'index'])
+    ->name('blog.index');
+Route::get('blog/autores/{authorProfile:slug}', [BlogController::class, 'showAuthor'])
+    ->name('blog.authors.show');
+Route::get('blog/{article:slug}', [BlogController::class, 'show'])
+    ->name('blog.show');
+Route::post('blog/{article:slug}/comentarios', [BlogController::class, 'storeComment'])
+    ->middleware('throttle:5,1')
+    ->name('blog.comments.store');
 
 require __DIR__.'/settings.php';

@@ -31,6 +31,9 @@ export function PublicFooter() {
                         <Link href="/propiedades" className="transition-colors hover:text-sky-300">
                             Propiedades
                         </Link>
+                        <Link href="/locales" className="transition-colors hover:text-sky-300">
+                            Locales
+                        </Link>
                         <Link href="/calculadora" className="transition-colors hover:text-sky-300">
                             Calculadora
                         </Link>

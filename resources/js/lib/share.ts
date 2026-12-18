@@ -19,7 +19,11 @@ export function buildProjectSharePayload(project: ProjectItem): SharePayload {
 }
 
 export function buildPropertySharePayload(property: PropertyItem): SharePayload {
-    const url = resolvePublicUrl(`/propiedades/${property.slug}`);
+    const path =
+        property.property_type === "local"
+            ? `/locales/${property.slug}`
+            : `/propiedades/${property.slug}`;
+    const url = resolvePublicUrl(path);
     const effectivePrice =
         property.has_deal && property.deal_price !== null
             ? formatPropertyPrice(property.deal_price, property.currency, property.listing_type)

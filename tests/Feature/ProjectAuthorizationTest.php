@@ -100,6 +100,7 @@ class ProjectAuthorizationTest extends TestCase
         return [
             'name' => 'Proyecto Permitido',
             'location' => 'Tegucigalpa, Honduras',
+            'short_description' => 'Descripción corta del proyecto.',
             'description' => 'Descripción del proyecto.',
             'is_active' => true,
             'amenities' => [],

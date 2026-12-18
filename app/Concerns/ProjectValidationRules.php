@@ -6,6 +6,8 @@ namespace App\Concerns;
 
 trait ProjectValidationRules
 {
+    use GalleryValidationRules;
+
     /**
      * Get the common validation rules for creating and updating a project.
      *
@@ -16,18 +18,19 @@ trait ProjectValidationRules
         return [
             'name' => ['required', 'string', 'max:255'],
             'location' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'short_description' => ['required', 'string', 'max:320'],
+            'description' => ['nullable', 'string', 'max:20000'],
             'is_active' => ['required', 'boolean'],
             'amenities' => ['present', 'array', 'max:50'],
             'amenities.*.label' => ['required', 'string', 'max:100'],
             'amenities.*.icon' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z][A-Za-z0-9-]*$/'],
+            'faqs' => ['nullable', 'array', 'max:30'],
+            'faqs.*.question' => ['required', 'string', 'max:255'],
+            'faqs.*.answer' => ['required', 'string', 'max:5000'],
             'property_ids' => ['nullable', 'array', 'max:200'],
             'property_ids.*' => ['integer', 'min:1', 'exists:properties,id'],
-            'images' => ['nullable', 'array', 'max:20'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'image_order' => ['nullable', 'array', 'max:40'],
-            'image_order.*' => ['string', 'max:50'],
-            'cover_selection' => ['nullable', 'string', 'max:50'],
+            ...$this->galleryMediaRules(),
         ];
     }
 
@@ -41,10 +44,15 @@ trait ProjectValidationRules
         return [
             'name.required' => 'El nombre del proyecto es obligatorio.',
             'location.required' => 'La ubicación del proyecto es obligatoria.',
+            'short_description.required' => 'La descripción corta del proyecto es obligatoria.',
+            'short_description.max' => 'La descripción corta no debe superar los 320 caracteres.',
             'amenities.*.label.required' => 'Cada amenidad debe tener un texto descriptivo.',
+            'faqs.*.question.required' => 'Cada pregunta frecuente debe tener un título.',
+            'faqs.*.question.max' => 'La pregunta no debe superar los 255 caracteres.',
+            'faqs.*.answer.required' => 'Cada pregunta frecuente debe tener una respuesta.',
+            'faqs.*.answer.max' => 'La respuesta no debe superar los 5,000 caracteres.',
             'property_ids.*.exists' => 'Una o más propiedades seleccionadas no existen.',
-            'images.*.image' => 'Cada archivo debe ser una imagen válida (JPG, PNG o WebP).',
-            'images.*.max' => 'Cada imagen no debe superar los 5 MB.',
+            ...$this->galleryMediaMessages(),
         ];
     }
 }

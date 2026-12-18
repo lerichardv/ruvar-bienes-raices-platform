@@ -7,11 +7,14 @@ namespace App\Concerns;
 use App\Enums\AreaUnit;
 use App\Enums\PropertyCurrency;
 use App\Enums\PropertyListingType;
+use App\Enums\PropertyType;
 use Closure;
 use Illuminate\Validation\Rule;
 
 trait PropertyValidationRules
 {
+    use GalleryValidationRules;
+
     /**
      * Get the common validation rules for creating and updating a property.
      *
@@ -27,7 +30,10 @@ trait PropertyValidationRules
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'short_description' => ['nullable', 'string', 'max:320'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'property_type' => ['nullable', Rule::enum(PropertyType::class)],
             'listing_type' => ['required', Rule::enum(PropertyListingType::class)],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'currency' => ['required', Rule::enum(PropertyCurrency::class)],
@@ -86,11 +92,7 @@ trait PropertyValidationRules
                 Rule::when($isRent, ['required', 'string', 'max:200'], ['nullable', 'string', 'max:200']),
             ],
             'rental_rules.*.icon' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z][A-Za-z0-9-]*$/'],
-            'images' => ['nullable', 'array', 'max:20'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'image_order' => ['nullable', 'array', 'max:40'],
-            'image_order.*' => ['string', 'max:50'],
-            'cover_selection' => ['nullable', 'string', 'max:50'],
+            ...$this->galleryMediaRules(),
         ];
     }
 
@@ -105,7 +107,8 @@ trait PropertyValidationRules
             'project_id.exists' => 'El proyecto seleccionado no existe.',
             'name.required' => 'El nombre de la propiedad es obligatorio.',
             'address.max' => 'La dirección no debe superar los 255 caracteres.',
-            'description.max' => 'La descripción no debe superar los 5,000 caracteres.',
+            'short_description.max' => 'La descripción corta no debe superar los 320 caracteres.',
+            'description.max' => 'La descripción no debe superar los 20,000 caracteres.',
             'listing_type.required' => 'Selecciona si la propiedad es para venta o alquiler.',
             'price.required' => 'El precio de la propiedad es obligatorio.',
             'price.min' => 'El precio no puede ser negativo.',
@@ -117,8 +120,7 @@ trait PropertyValidationRules
             'floors.min' => 'La propiedad debe tener al menos 1 piso.',
             'amenities.*.label.required' => 'Cada amenidad debe tener un texto descriptivo.',
             'rental_rules.*.label.required' => 'Cada regla de alquiler debe tener un texto descriptivo.',
-            'images.*.image' => 'Cada archivo debe ser una imagen válida (JPG, PNG o WebP).',
-            'images.*.max' => 'Cada imagen no debe superar los 5 MB.',
+            ...$this->galleryMediaMessages(),
         ];
     }
 }

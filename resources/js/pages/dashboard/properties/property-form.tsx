@@ -16,6 +16,8 @@ import {
     Tag,
 } from "lucide-react";
 import React from "react";
+import { CitySelectField } from "@/components/dashboard/city-select-field";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -47,6 +49,9 @@ interface PropertyFormProps {
     galleryItems: GalleryItem[];
     coverUid: string;
     onAddFiles: (files: FileList | null) => void;
+    onAddVideoFiles: (files: FileList | null) => void;
+    onAddVideoLink: (url: string) => boolean;
+    onSetVideoThumbnail: (uid: string, file: File) => void;
     onReorderGallery: (startIndex: number, endIndex: number) => void;
     onSelectCover: (uid: string) => void;
     onRemoveGalleryItem: (uid: string) => void;
@@ -82,6 +87,9 @@ export function PropertyForm({
     galleryItems,
     coverUid,
     onAddFiles,
+    onAddVideoFiles,
+    onAddVideoLink,
+    onSetVideoThumbnail,
     onReorderGallery,
     onSelectCover,
     onRemoveGalleryItem,
@@ -134,7 +142,10 @@ export function PropertyForm({
 
     const activeCoverItem =
         galleryItems.find((item) => item.uid === coverUid) ?? galleryItems[0] ?? null;
-    const cleanDescriptionForSeo = data.description.replace(/\s+/g, " ").trim();
+    const cleanDescriptionForSeo = data.description
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     const seoDescriptionPreview =
         cleanDescriptionForSeo !== ""
             ? cleanDescriptionForSeo.length > 160
@@ -150,7 +161,7 @@ export function PropertyForm({
             .replace(/^-+|-+$/g, "") || "propiedad";
 
     return (
-        <form id={formId} onSubmit={onSubmit} className="space-y-7 pt-2">
+        <form id={formId} noValidate onSubmit={onSubmit} className="space-y-7 pt-2">
             {/* Sección 1: Información General y Tipo de Operación */}
             <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5 dark:border-white/10 dark:bg-slate-900/30">
                 <div className="flex items-center justify-between">
@@ -193,6 +204,7 @@ export function PropertyForm({
                             onChange={(e) => setData("name", e.target.value)}
                             placeholder="Ej. Villa Residencial Las Colinas"
                             required
+                            aria-invalid={Boolean(errors.name)}
                             className="rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
                         />
                         {errors.name && (
@@ -238,28 +250,52 @@ export function PropertyForm({
                     </div>
                 </div>
 
-                <div className="space-y-1.5">
-                    <Label
-                        htmlFor="property-address"
-                        className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
-                    >
-                        <MapPin className="size-3.5 text-slate-400" />
-                        <span>Dirección / Ubicación</span>
-                    </Label>
-                    <Input
-                        id="property-address"
-                        type="text"
-                        value={data.address}
-                        onChange={(e) => setData("address", e.target.value)}
-                        placeholder="Ej. Lomas del Guijarro, Blvd. Morazán, Tegucigalpa"
-                        maxLength={255}
-                        className="rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
-                    />
-                    {errors.address && (
-                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                            {errors.address}
-                        </p>
-                    )}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                        <Label
+                            htmlFor="property-city"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            <MapPin className="size-3.5 text-slate-400" />
+                            <span>Ciudad</span>
+                        </Label>
+                        <CitySelectField
+                            id="property-city"
+                            value={data.city}
+                            onChange={(city) => setData("city", city)}
+                            error={Boolean(errors.city)}
+                        />
+                        {errors.city && (
+                            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                                {errors.city}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label
+                            htmlFor="property-address"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            <MapPin className="size-3.5 text-slate-400" />
+                            <span>Dirección / Ubicación</span>
+                        </Label>
+                        <Input
+                            id="property-address"
+                            type="text"
+                            value={data.address}
+                            onChange={(e) => setData("address", e.target.value)}
+                            placeholder="Ej. Lomas del Guijarro, Blvd. Morazán"
+                            maxLength={255}
+                            aria-invalid={Boolean(errors.address)}
+                            className="rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
+                        />
+                        {errors.address && (
+                            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                                {errors.address}
+                            </p>
+                        )}
+                    </div>
                 </div>
 
                 {(projects.length > 0 || lockedProjectId !== null) && (
@@ -284,6 +320,7 @@ export function PropertyForm({
                         >
                             <SelectTrigger
                                 id="property-project"
+                                aria-invalid={Boolean(errors.project_id)}
                                 className="w-full rounded-xl border-slate-200 bg-white text-xs dark:border-slate-700 dark:bg-slate-800"
                             >
                                 <SelectValue placeholder="Sin proyecto asignado" />
@@ -311,6 +348,43 @@ export function PropertyForm({
                     </div>
                 )}
 
+                <div className="space-y-1.5 border-t border-slate-200/70 pt-3.5 dark:border-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                        <Label
+                            htmlFor="property-short-description"
+                            className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            Descripción Corta (Para Tarjetas Públicas)
+                        </Label>
+                        <span className="text-[10px] font-semibold tabular-nums text-slate-400">
+                            {data.short_description.length} / 320
+                        </span>
+                    </div>
+                    <textarea
+                        id="property-short-description"
+                        rows={2}
+                        maxLength={320}
+                        value={data.short_description}
+                        onChange={(e) => setData("short_description", e.target.value)}
+                        placeholder="Resumen breve que se mostrará en las tarjetas del catálogo público..."
+                        aria-invalid={Boolean(errors.short_description)}
+                        className={`w-full rounded-xl border bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none dark:bg-slate-800 dark:text-slate-100 ${
+                            errors.short_description
+                                ? "border-destructive ring-[3px] ring-destructive/20 dark:ring-destructive/40"
+                                : "border-slate-200 focus:border-slate-400 dark:border-slate-700"
+                        }`}
+                    />
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Se muestra como texto plano en las tarjetas públicas (sin formato
+                        enriquecido).
+                    </p>
+                    {errors.short_description && (
+                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                            {errors.short_description}
+                        </p>
+                    )}
+                </div>
+
                 <div className="space-y-2 border-t border-slate-200/70 pt-3.5 dark:border-white/10">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <Label
@@ -332,13 +406,12 @@ export function PropertyForm({
                         </span>
                     </div>
 
-                    <textarea
+                    <RichTextEditor
                         id="property-description"
-                        rows={3}
                         value={data.description}
-                        onChange={(e) => setData("description", e.target.value)}
+                        onChange={(html) => setData("description", html)}
                         placeholder="Describe los acabados, entorno y diferenciadores de la propiedad. Este texto alimenta la etiqueta meta description del SEO..."
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        error={Boolean(errors.description)}
                     />
                     {errors.description && (
                         <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
@@ -453,6 +526,7 @@ export function PropertyForm({
                             onChange={(e) => setData("price", e.target.value)}
                             placeholder={data.currency === "USD" ? "350000.00" : "8500000.00"}
                             required
+                            aria-invalid={Boolean(errors.price)}
                             className="rounded-xl border-slate-200 bg-white text-xs font-bold tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                         {errors.price && (
@@ -508,6 +582,7 @@ export function PropertyForm({
                                 onChange={(e) => setData("deal_price", e.target.value)}
                                 placeholder={data.currency === "USD" ? "315000.00" : "7800000.00"}
                                 required={data.has_deal}
+                                aria-invalid={Boolean(errors.deal_price)}
                                 className="rounded-xl border-emerald-300 bg-white text-xs font-bold tabular-nums focus:border-emerald-500 dark:border-emerald-800 dark:bg-slate-800"
                             />
                             {errors.deal_price && (
@@ -558,6 +633,7 @@ export function PropertyForm({
                             onChange={(e) => handleAreaV2Change(e.target.value)}
                             placeholder="Ej. 500.00"
                             required
+                            aria-invalid={Boolean(errors.area_v2)}
                             className="rounded-xl border-slate-200 bg-white text-xs font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                         {errors.area_v2 && (
@@ -590,6 +666,7 @@ export function PropertyForm({
                             onChange={(e) => handleAreaM2Change(e.target.value)}
                             placeholder="Ej. 349.37"
                             required
+                            aria-invalid={Boolean(errors.area_m2)}
                             className="rounded-xl border-slate-200 bg-white text-xs font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                         {errors.area_m2 && (
@@ -614,6 +691,7 @@ export function PropertyForm({
                             value={data.construction_area_m2}
                             onChange={(e) => setData("construction_area_m2", e.target.value)}
                             placeholder="Ej. 280.00"
+                            aria-invalid={Boolean(errors.construction_area_m2)}
                             className="rounded-xl border-slate-200 bg-white text-xs font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-800"
                         />
                         {errors.construction_area_m2 && (
@@ -805,10 +883,21 @@ export function PropertyForm({
                 items={galleryItems}
                 coverUid={coverUid}
                 onAddFiles={onAddFiles}
+                onAddVideoFiles={onAddVideoFiles}
+                onAddVideoLink={onAddVideoLink}
+                onSetVideoThumbnail={onSetVideoThumbnail}
                 onReorder={onReorderGallery}
                 onSelectCover={onSelectCover}
                 onRemove={onRemoveGalleryItem}
-                error={errors.images || errors["images.0"]}
+                error={
+                    errors.images ||
+                    errors["images.0"] ||
+                    errors.videos ||
+                    errors["videos.0"] ||
+                    errors.video_links ||
+                    errors["video_links.0"] ||
+                    errors.cover_selection
+                }
             />
 
             {/* Sección 6: Amenidades Personalizadas */}

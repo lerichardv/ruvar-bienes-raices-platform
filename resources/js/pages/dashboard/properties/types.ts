@@ -1,6 +1,7 @@
 import type { GalleryItem } from "@/components/image-gallery-field";
 import type { TagItem } from "@/components/tag-list-editor";
 
+export type PropertyType = "property" | "local";
 export type PropertyListingType = "sale" | "rent";
 export type PropertyCurrency = "USD" | "HNL";
 export type AreaUnit = "v2" | "m2";
@@ -12,6 +13,7 @@ export interface PropertyProjectSummary {
     id: number;
     name: string;
     address: string | null;
+    city: string | null;
     slug: string;
     location: string;
     is_active: boolean;
@@ -19,9 +21,14 @@ export interface PropertyProjectSummary {
     cover_image_url: string | null;
 }
 
+export type GalleryMediaType = "image" | "video_upload" | "video_link";
+
 export interface PropertyImageItem {
     id: number;
+    media_type?: GalleryMediaType;
     url: string;
+    external_url?: string | null;
+    thumbnail_url?: string | null;
     original_name: string | null;
     sort_order: number;
     is_cover: boolean;
@@ -34,7 +41,10 @@ export interface PropertyItem {
     deleted_project_name: string | null;
     name: string;
     address: string | null;
+    city: string | null;
     slug: string;
+    property_type?: PropertyType;
+    short_description: string | null;
     description: string | null;
     seo_description: string;
     seo_image_url: string | null;
@@ -81,8 +91,11 @@ export interface PropertyFilters {
 
 export interface PropertyFormData {
     project_id: string;
+    property_type: PropertyType;
     name: string;
     address: string;
+    city: string;
+    short_description: string;
     description: string;
     listing_type: PropertyListingType;
     price: string;

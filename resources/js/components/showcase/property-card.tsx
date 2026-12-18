@@ -34,6 +34,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
             : `${property.area_m2} m²`;
     const displayLocation = property.address?.trim() || property.project?.location || null;
     const sharePayload = buildPropertySharePayload(property);
+    const detailHref =
+        property.property_type === "local"
+            ? `/locales/${property.slug}`
+            : `/propiedades/${property.slug}`;
 
     return (
         <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -45,7 +49,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             >
                 {/* Cover Image */}
                 <Link
-                    href={`/propiedades/${property.slug}`}
+                    href={detailHref}
                     className="relative block aspect-[16/10] w-full overflow-hidden bg-[#070e1c]"
                 >
                     {property.cover_image_url ? (
@@ -105,11 +109,17 @@ export function PropertyCard({ property }: PropertyCardProps) {
                             </p>
                         )}
 
-                        <Link href={`/propiedades/${property.slug}`} className="block">
+                        <Link href={detailHref} className="block">
                             <h3 className="line-clamp-2 text-lg font-bold tracking-tight text-white transition-colors group-hover:text-sky-300">
                                 {property.name}
                             </h3>
                         </Link>
+
+                        {property.short_description && (
+                            <p className="line-clamp-2 text-xs leading-relaxed text-slate-400">
+                                {property.short_description}
+                            </p>
+                        )}
 
                         {/* Price */}
                         <div className="pt-0.5">
@@ -161,12 +171,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
                         <div className="flex items-center gap-2">
                             <RuvarButton
-                                href={`/propiedades/${property.slug}`}
+                                href={detailHref}
                                 variant="subtle"
                                 size="md"
                                 className="flex-1"
                             >
-                                <span>Ver Propiedad</span>
+                                <span>Ver Detalles</span>
                                 <ArrowUpRight className="size-3.5" />
                             </RuvarButton>
 

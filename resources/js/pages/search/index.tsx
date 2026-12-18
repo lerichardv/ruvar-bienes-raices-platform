@@ -24,6 +24,7 @@ import {
     buildSearchQueryParams,
     buildSearchWhatsAppMessage,
     formatBudgetValue,
+    getSearchListingTypeLabel,
     getSearchTypeLabel,
     hasActiveSearchFilters,
     type PublicSearchCounts,
@@ -118,6 +119,14 @@ export default function SearchIndex({
                 key: "type",
                 label: `Tipo: ${getSearchTypeLabel(filters.type)}`,
                 onRemove: () => applyFilters({ ...filters, type: "all" }),
+            });
+        }
+
+        if (filters.listing_type !== "all") {
+            chips.push({
+                key: "listing_type",
+                label: `Operación: ${getSearchListingTypeLabel(filters.listing_type)}`,
+                onRemove: () => applyFilters({ ...filters, listing_type: "all" }),
             });
         }
 

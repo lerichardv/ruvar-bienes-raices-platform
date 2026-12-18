@@ -18,8 +18,10 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property string|null $short_description
  * @property string|null $description
  * @property string $location
+ * @property string|null $city
  * @property array<int, array{label: string, icon: string|null}> $amenities
  * @property bool $is_active
  * @property int|null $created_by
@@ -39,8 +41,10 @@ class Project extends Model
     protected $fillable = [
         'name',
         'slug',
+        'short_description',
         'description',
         'location',
+        'city',
         'amenities',
         'is_active',
         'created_by',
@@ -81,6 +85,18 @@ class Project extends Model
     {
         return $this->hasMany(Property::class)
             ->orderByDesc('id');
+    }
+
+    /**
+     * Get the FAQs ordered for display on the project page.
+     *
+     * @return HasMany<ProjectFaq, $this>
+     */
+    public function faqs(): HasMany
+    {
+        return $this->hasMany(ProjectFaq::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 
     /**

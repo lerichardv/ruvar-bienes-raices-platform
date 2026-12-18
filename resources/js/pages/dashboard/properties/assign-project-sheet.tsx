@@ -48,17 +48,24 @@ export function AssignProjectSheet({ property, projects, onOpenChange }: AssignP
             return;
         }
 
+        const isLocal = property.property_type === "local";
+        const basePath = isLocal ? "/dashboard/locales" : "/dashboard/propiedades";
+
         setIsSaving(true);
         router.patch(
-            `/dashboard/propiedades/${property.id}/proyecto`,
+            `${basePath}/${property.id}/proyecto`,
             { project_id: selectedProjectId },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success(
                         selectedProjectId !== null
-                            ? "Propiedad asignada al proyecto correctamente."
-                            : "Propiedad desvinculada del proyecto.",
+                            ? isLocal
+                                ? "Local asignado al proyecto correctamente."
+                                : "Propiedad asignada al proyecto correctamente."
+                            : isLocal
+                              ? "Local desvinculado del proyecto."
+                              : "Propiedad desvinculada del proyecto.",
                     );
                     onOpenChange(false);
                 },

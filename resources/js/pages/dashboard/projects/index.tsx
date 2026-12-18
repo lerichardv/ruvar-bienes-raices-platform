@@ -131,6 +131,7 @@ export default function ProjectsIndex({
                 query === "" ||
                 project.name.toLowerCase().includes(query) ||
                 project.location.toLowerCase().includes(query) ||
+                (project.short_description?.toLowerCase().includes(query) ?? false) ||
                 (project.description?.toLowerCase().includes(query) ?? false) ||
                 project.amenities.some((amenity) => amenity.label.toLowerCase().includes(query));
 
@@ -333,7 +334,8 @@ export default function ProjectsIndex({
                                                         {project.name}
                                                     </span>
                                                     <span className="line-clamp-2 text-[11px] text-slate-500 dark:text-slate-400">
-                                                        {project.description ||
+                                                        {project.short_description ||
+                                                            project.seo_description ||
                                                             "Sin descripción registrada."}
                                                     </span>
                                                 </div>

@@ -35,7 +35,7 @@ class ProjectController extends Controller
         $status = (string) $request->input('status', 'all');
 
         $projects = Project::query()
-            ->with(['images', 'properties.images'])
+            ->with(['images', 'properties.images', 'faqs'])
             ->withCount('properties')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($nested) use ($search): void {
@@ -136,6 +136,7 @@ class ProjectController extends Controller
 
         $project->load([
             'images',
+            'faqs',
             'properties' => function ($query): void {
                 $query->active()
                     ->with(['images', 'project.images'])
@@ -179,10 +180,24 @@ class ProjectController extends Controller
             ? array_values($rawImages)
             : ($rawImages !== null ? [$rawImages] : []);
 
+        $rawVideos = $request->file('videos');
+        /** @var list<UploadedFile> $uploadedVideos */
+        $uploadedVideos = is_array($rawVideos)
+            ? array_values($rawVideos)
+            : ($rawVideos !== null ? [$rawVideos] : []);
+
+        $rawThumbs = $request->file('video_thumbnails');
+        /** @var array<string, UploadedFile> $uploadedThumbnails */
+        $uploadedThumbnails = is_array($rawThumbs)
+            ? array_filter($rawThumbs, static fn (mixed $file): bool => $file instanceof UploadedFile)
+            : [];
+
         $action->execute(
             validated: $request->validated(),
             newImages: $uploadedImages,
             actor: $actor,
+            newVideos: $uploadedVideos,
+            videoThumbnails: $uploadedThumbnails,
         );
 
         return redirect()->route('projects.index')
@@ -202,11 +217,25 @@ class ProjectController extends Controller
             ? array_values($rawImages)
             : ($rawImages !== null ? [$rawImages] : []);
 
+        $rawVideos = $request->file('videos');
+        /** @var list<UploadedFile> $uploadedVideos */
+        $uploadedVideos = is_array($rawVideos)
+            ? array_values($rawVideos)
+            : ($rawVideos !== null ? [$rawVideos] : []);
+
+        $rawThumbs = $request->file('video_thumbnails');
+        /** @var array<string, UploadedFile> $uploadedThumbnails */
+        $uploadedThumbnails = is_array($rawThumbs)
+            ? array_filter($rawThumbs, static fn (mixed $file): bool => $file instanceof UploadedFile)
+            : [];
+
         $action->execute(
             validated: $request->validated(),
             newImages: $uploadedImages,
             actor: $actor,
             project: $project,
+            newVideos: $uploadedVideos,
+            videoThumbnails: $uploadedThumbnails,
         );
 
         return redirect()->route('projects.index')

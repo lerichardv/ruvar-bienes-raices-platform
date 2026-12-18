@@ -1,16 +1,32 @@
 import type { GalleryItem } from "@/components/image-gallery-field";
 import type { TagItem } from "@/components/tag-list-editor";
-import type { PropertyCurrency, PropertyListingType } from "../properties/types";
+import type { PropertyCurrency, PropertyListingType, GalleryMediaType } from "../properties/types";
 
 export type ProjectTagItem = TagItem;
 export type { GalleryItem };
 
 export interface ProjectImageItem {
     id: number;
+    media_type?: GalleryMediaType;
     url: string;
+    external_url?: string | null;
+    thumbnail_url?: string | null;
     original_name: string | null;
     sort_order: number;
     is_cover: boolean;
+}
+
+export interface ProjectFaqItem {
+    id: number;
+    question: string;
+    answer: string;
+    sort_order: number;
+}
+
+export interface ProjectFaqFormItem {
+    uid: string;
+    question: string;
+    answer: string;
 }
 
 export interface ProjectAssignedProperty {
@@ -31,8 +47,11 @@ export interface ProjectItem {
     id: number;
     name: string;
     slug: string;
+    short_description: string | null;
     description: string | null;
+    seo_description?: string | null;
     location: string;
+    city: string | null;
     amenities: ProjectTagItem[];
     is_active: boolean;
     cover_image_url: string | null;
@@ -41,6 +60,7 @@ export interface ProjectItem {
     properties: ProjectAssignedProperty[];
     properties_count: number;
     property_ids: number[];
+    faqs?: ProjectFaqItem[];
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -62,9 +82,12 @@ export interface ProjectFilters {
 export interface ProjectFormData {
     name: string;
     location: string;
+    city: string;
+    short_description: string;
     description: string;
     is_active: boolean;
     amenities: ProjectTagItem[];
+    faqs: ProjectFaqFormItem[];
     property_ids: number[];
     images: File[];
     deleted_image_ids: number[];

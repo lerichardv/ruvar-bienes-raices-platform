@@ -698,4 +698,78 @@ class PropertyManagementTest extends TestCase
 
         $this->assertNull($property->fresh()->address);
     }
+
+    public function test_property_gallery_supports_video_upload_external_link_and_cover_thumbnail_rule(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+
+        // Reject non-video file in videos[]
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'name' => 'Casa Video Inválido',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '250000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '400',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+            'videos' => [UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf')],
+        ])->assertSessionHasErrors('videos.0');
+
+        // Reject setting video as cover without a thumbnail
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'name' => 'Casa Video Sin Miniatura',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '250000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '400',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+            'video_links' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+            'cover_selection' => 'video_link:0',
+        ])->assertSessionHasErrors('cover_selection');
+
+        // Allow video as cover when thumbnail is provided
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'name' => 'Casa Con Video Portada',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '250000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '400',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+            'videos' => [UploadedFile::fake()->create('tour.mp4', 2048, 'video/mp4')],
+            'video_links' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+            'video_thumbnails' => [
+                'video_upload:0' => UploadedFile::fake()->image('video-cover.jpg', 1280, 720),
+            ],
+            'image_order' => ['video_upload:0', 'video_link:0'],
+            'cover_selection' => 'video_upload:0',
+        ])->assertRedirect(route('properties.index'));
+
+        $property = Property::with('images')->where('name', 'Casa Con Video Portada')->firstOrFail();
+        $this->assertCount(2, $property->images);
+        $this->assertSame('video_upload', $property->images[0]->media_type);
+        $this->assertTrue($property->images[0]->is_cover);
+        $this->assertNotNull($property->images[0]->thumbnail_url);
+        $this->assertSame('video_link', $property->images[1]->media_type);
+    }
 }

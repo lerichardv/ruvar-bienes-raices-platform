@@ -1,25 +1,17 @@
 import { useForm } from "@inertiajs/react";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetFooter,
-    SheetHeader,
-    SheetTitle,
-} from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
+import { FormSheet } from "@/components/dashboard/form-sheet";
 import { useGalleryState } from "@/hooks/use-gallery-state";
 import { buildFormData, getXsrfToken } from "@/lib/form-data";
 import { PropertyForm } from "./property-form";
-import type { PropertyFormData, PropertyItem, PropertyProjectSummary } from "./types";
+import type { PropertyFormData, PropertyItem, PropertyProjectSummary, PropertyType } from "./types";
 
 interface PropertySheetProps {
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
     property: PropertyItem | null;
+    propertyType?: PropertyType;
     projects?: PropertyProjectSummary[];
     defaultProjectId?: number | null;
     lockProject?: boolean;
@@ -29,12 +21,16 @@ interface PropertySheetProps {
 function buildInitialData(
     property: PropertyItem | null,
     defaultProjectId: number | null = null,
+    propertyType: PropertyType = "property",
 ): PropertyFormData {
     if (!property) {
         return {
             project_id: defaultProjectId !== null ? String(defaultProjectId) : "",
+            property_type: propertyType,
             name: "",
             address: "",
+            city: "",
+            short_description: "",
             description: "",
             listing_type: "sale",
             price: "",
@@ -64,8 +60,11 @@ function buildInitialData(
 
     return {
         project_id: property.project_id !== null ? String(property.project_id) : "",
+        property_type: property.property_type ?? propertyType,
         name: property.name,
         address: property.address ?? "",
+        city: property.city ?? "",
+        short_description: property.short_description ?? "",
         description: property.description ?? "",
         listing_type: property.listing_type,
         price: String(property.price),
@@ -96,12 +95,15 @@ export function PropertySheet({
     isOpen,
     onOpenChange,
     property,
+    propertyType = "property",
     projects = [],
     defaultProjectId = null,
     lockProject = false,
     onCreated,
 }: PropertySheetProps) {
     const isEditing = Boolean(property);
+    const isLocal = propertyType === "local";
+    const apiBasePath = isLocal ? "/dashboard/locales" : "/dashboard/propiedades";
     const [jsonProcessing, setJsonProcessing] = useState(false);
 
     const {
@@ -110,20 +112,23 @@ export function PropertySheet({
         setCoverUid,
         resetGallery,
         handleAddFiles,
+        handleAddVideoFiles,
+        handleAddVideoLink,
+        handleSetVideoThumbnail,
         handleReorderGallery,
         handleRemoveGalleryItem,
         buildSubmissionPayload,
     } = useGalleryState();
 
     const { data, setData, post, transform, processing, errors, setError, reset, clearErrors } =
-        useForm<PropertyFormData>(buildInitialData(null, defaultProjectId));
+        useForm<PropertyFormData>(buildInitialData(null, defaultProjectId, propertyType));
 
     useEffect(() => {
         clearErrors();
-        const initial = buildInitialData(property, defaultProjectId);
+        const initial = buildInitialData(property, defaultProjectId, propertyType);
         setData(initial);
         resetGallery(property?.images ?? []);
-    }, [property, defaultProjectId, isOpen]);
+    }, [property, defaultProjectId, propertyType, isOpen]);
 
     const buildNormalizedPayload = (currentData: PropertyFormData) => {
         const galleryPayload = buildSubmissionPayload();
@@ -135,8 +140,11 @@ export function PropertySheet({
         return {
             ...currentData,
             ...(isEditing ? { _method: "put" } : {}),
+            property_type: propertyType,
             project_id: resolvedProjectId,
             address: currentData.address.trim() || null,
+            city: currentData.city.trim() || null,
+            short_description: currentData.short_description.trim() || null,
             is_active: currentData.is_active ? "1" : "0",
             has_deal: currentData.has_deal ? "1" : "0",
             deal_price:
@@ -159,7 +167,7 @@ export function PropertySheet({
             const payload = buildNormalizedPayload(data);
             const formData = buildFormData(payload);
 
-            const response = await fetch("/dashboard/propiedades", {
+            const response = await fetch(apiBasePath, {
                 method: "POST",
                 credentials: "same-origin",
                 headers: {
@@ -186,17 +194,29 @@ export function PropertySheet({
             }
 
             if (!response.ok) {
-                toast.error("No se pudo crear la propiedad. Intenta nuevamente.");
+                toast.error(
+                    isLocal
+                        ? "No se pudo crear el local. Intenta nuevamente."
+                        : "No se pudo crear la propiedad. Intenta nuevamente.",
+                );
                 return;
             }
 
             const body = (await response.json()) as { property: PropertyItem };
-            toast.success("Propiedad creada y agregada al proyecto.");
+            toast.success(
+                isLocal
+                    ? "Local creado y agregado al proyecto."
+                    : "Propiedad creada y agregada al proyecto.",
+            );
             onCreated(body.property);
             onOpenChange(false);
             reset();
         } catch {
-            toast.error("Error de conexión al guardar la propiedad.");
+            toast.error(
+                isLocal
+                    ? "Error de conexión al guardar el local."
+                    : "Error de conexión al guardar la propiedad.",
+            );
         } finally {
             setJsonProcessing(false);
         }
@@ -214,9 +234,7 @@ export function PropertySheet({
         transform((currentData) => buildNormalizedPayload(currentData));
 
         const targetUrl =
-            isEditing && property
-                ? `/dashboard/propiedades/${property.id}`
-                : "/dashboard/propiedades";
+            isEditing && property ? `${apiBasePath}/${property.id}` : apiBasePath;
 
         post(targetUrl, {
             forceFormData: true,
@@ -224,8 +242,12 @@ export function PropertySheet({
             onSuccess: () => {
                 toast.success(
                     isEditing
-                        ? "Propiedad actualizada exitosamente."
-                        : "Propiedad creada exitosamente.",
+                        ? isLocal
+                            ? "Local actualizado exitosamente."
+                            : "Propiedad actualizada exitosamente."
+                        : isLocal
+                          ? "Local creado exitosamente."
+                          : "Propiedad creada exitosamente.",
                 );
                 onOpenChange(false);
                 reset();
@@ -239,60 +261,50 @@ export function PropertySheet({
     const isSubmitting = processing || jsonProcessing;
 
     return (
-        <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent
-                side="right"
-                className="flex w-full flex-col justify-between overflow-y-auto bg-white p-6 sm:max-w-3xl sm:p-8 lg:max-w-4xl dark:bg-[#0d1627]"
-            >
-                <div className="space-y-6">
-                    <SheetHeader className="border-b border-slate-100 pb-4 text-left dark:border-white/10">
-                        <SheetTitle className="text-xl font-black uppercase tracking-tight text-[#0b1a30] dark:text-white">
-                            {isEditing ? "Editar Propiedad" : "Nueva Propiedad"}
-                        </SheetTitle>
-                        <SheetDescription className="text-xs text-slate-500 dark:text-slate-400">
-                            {isEditing
-                                ? `Actualiza las especificaciones, precios, galería y amenidades de ${property?.name}.`
-                                : "Registra una nueva propiedad en venta o alquiler dentro del catálogo de RUVAR."}
-                        </SheetDescription>
-                    </SheetHeader>
-
-                    <PropertyForm
-                        formId="property-sheet-form"
-                        data={data}
-                        setData={setData}
-                        errors={errors as Partial<Record<string, string>>}
-                        projects={projects}
-                        lockedProjectId={lockProject ? defaultProjectId : null}
-                        galleryItems={galleryItems}
-                        coverUid={coverUid}
-                        onAddFiles={handleAddFiles}
-                        onReorderGallery={handleReorderGallery}
-                        onSelectCover={setCoverUid}
-                        onRemoveGalleryItem={handleRemoveGalleryItem}
-                        onSubmit={handleSubmit}
-                    />
-                </div>
-
-                <SheetFooter className="mt-6 flex flex-row justify-end gap-3 border-t border-slate-100 pt-5 dark:border-white/10">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        className="rounded-xl border-slate-200 px-4 py-2 text-xs hover:bg-slate-50 dark:border-slate-700 cursor-pointer"
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="property-sheet-form"
-                        disabled={isSubmitting}
-                        className="rounded-xl bg-[#0b1a30] px-6 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#15233c] cursor-pointer"
-                    >
-                        {isSubmitting && <Spinner className="mr-2" />}
-                        {isEditing ? "Guardar Cambios" : "Crear Propiedad"}
-                    </Button>
-                </SheetFooter>
-            </SheetContent>
-        </Sheet>
+        <FormSheet
+            open={isOpen}
+            onOpenChange={onOpenChange}
+            title={
+                isEditing
+                    ? isLocal
+                        ? "Editar Local"
+                        : "Editar Propiedad"
+                    : isLocal
+                      ? "Nuevo Local"
+                      : "Nueva Propiedad"
+            }
+            description={
+                isEditing
+                    ? `Actualiza las especificaciones, precios, galería y amenidades de ${property?.name}.`
+                    : isLocal
+                      ? "Registra un nuevo local comercial en venta o alquiler dentro del catálogo de RUVAR."
+                      : "Registra una nueva propiedad en venta o alquiler dentro del catálogo de RUVAR."
+            }
+            formId="property-sheet-form"
+            submitLabel={
+                isEditing ? "Guardar Cambios" : isLocal ? "Crear Local" : "Crear Propiedad"
+            }
+            processing={isSubmitting}
+            size="4xl"
+        >
+            <PropertyForm
+                formId="property-sheet-form"
+                data={data}
+                setData={setData}
+                errors={errors as Partial<Record<string, string>>}
+                projects={projects}
+                lockedProjectId={lockProject ? defaultProjectId : null}
+                galleryItems={galleryItems}
+                coverUid={coverUid}
+                onAddFiles={handleAddFiles}
+                onAddVideoFiles={handleAddVideoFiles}
+                onAddVideoLink={handleAddVideoLink}
+                onSetVideoThumbnail={handleSetVideoThumbnail}
+                onReorderGallery={handleReorderGallery}
+                onSelectCover={setCoverUid}
+                onRemoveGalleryItem={handleRemoveGalleryItem}
+                onSubmit={handleSubmit}
+            />
+        </FormSheet>
     );
 }

@@ -37,6 +37,11 @@ class RoleController extends Controller
                 'description' => 'Solicitudes de propietarios para vender o alquilar inmuebles y seguimiento comercial.',
             ],
             [
+                'key' => 'precalificaciones',
+                'name' => 'Precalificaciones y Clientes',
+                'description' => 'Precalificaciones crediticias de clientes, respuestas por correo y consolidación por DNI.',
+            ],
+            [
                 'key' => 'calculadora',
                 'name' => 'Calculadora Financiera',
                 'description' => 'Gestión de bancos, tasas de interés referenciales e historial de cálculos hipotecarios.',
@@ -45,6 +50,16 @@ class RoleController extends Controller
                 'key' => 'articulos',
                 'name' => 'Artículos',
                 'description' => 'Publicaciones del portal, artículos informativos y noticias del mercado.',
+            ],
+            [
+                'key' => 'autores',
+                'name' => 'Autores del Blog',
+                'description' => 'Perfiles públicos de autores y sus accesos de Editor de Artículos.',
+            ],
+            [
+                'key' => 'comentarios',
+                'name' => 'Comentarios del Blog',
+                'description' => 'Moderación (aprobación/rechazo) y respuestas a comentarios de visitantes.',
             ],
             [
                 'key' => 'usuarios',

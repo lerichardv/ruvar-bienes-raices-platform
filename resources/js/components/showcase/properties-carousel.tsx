@@ -69,7 +69,7 @@ export function PropertiesCarousel({
             aria-label={title}
             className="border-t border-white/10 bg-[#070e1c] py-16 md:py-20"
         >
-            <div className="mx-auto max-w-6xl space-y-8 px-6 md:px-12">
+            <div className="mx-auto min-w-0 max-w-6xl space-y-8 overflow-x-clip px-6 md:px-12">
                 {/* Header + Arrow Controls */}
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div className="max-w-2xl space-y-3">

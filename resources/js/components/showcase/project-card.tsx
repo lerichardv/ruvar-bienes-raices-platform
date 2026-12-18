@@ -80,9 +80,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
                             </p>
                         )}
 
-                        {project.description && (
+                        {(project.short_description || project.seo_description) && (
                             <p className="line-clamp-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
-                                {project.description}
+                                {project.short_description || project.seo_description}
                             </p>
                         )}
 

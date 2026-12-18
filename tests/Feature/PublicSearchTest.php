@@ -300,4 +300,131 @@ class PublicSearchTest extends TestCase
             ->has('locationSuggestions', 2)
         );
     }
+
+    public function test_it_filters_by_honduras_cities_such_as_comayagua_and_san_pedro_sula(): void
+    {
+        Property::factory()->create([
+            'name' => 'Casa Colonial Centro',
+            'city' => 'Comayagua',
+            'address' => 'Barrio Arriba, Comayagua',
+            'is_active' => true,
+        ]);
+        Property::factory()->create([
+            'name' => 'Torre Corporativa Norte',
+            'city' => 'San Pedro Sula',
+            'address' => 'Colonia Trejo, San Pedro Sula',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('public.search', ['q' => 'Comayagua']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Casa Colonial Centro')
+            );
+
+        $this->get(route('public.search', ['q' => 'San Pedro Sula']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Torre Corporativa Norte')
+            );
+    }
+
+    public function test_it_filters_by_local_property_type(): void
+    {
+        Property::factory()->create([
+            'name' => 'Casa Residencial',
+            'is_active' => true,
+        ]);
+        Property::factory()->local()->create([
+            'name' => 'Local Comercial Plaza',
+            'is_active' => true,
+        ]);
+        Project::factory()->create([
+            'name' => 'Proyecto Residencial',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('public.search', ['type' => 'local']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Local Comercial Plaza')
+                ->has('projects', 0)
+            );
+    }
+
+    public function test_it_filters_by_property_type_and_listing_type_toggle(): void
+    {
+        Property::factory()->forSale()->create([
+            'name' => 'Casa en Venta',
+            'is_active' => true,
+        ]);
+        Property::factory()->forRent()->create([
+            'name' => 'Casa en Alquiler',
+            'is_active' => true,
+        ]);
+        Property::factory()->local()->forSale()->create([
+            'name' => 'Local en Venta',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('public.search', ['type' => 'property', 'listing_type' => 'sale']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Casa en Venta')
+            );
+
+        $this->get(route('public.search', ['type' => 'property', 'listing_type' => 'rent']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Casa en Alquiler')
+            );
+    }
+
+    public function test_it_filters_properties_and_projects_by_explicit_city_column(): void
+    {
+        Property::factory()->create([
+            'name' => 'Casa en Tegucigalpa',
+            'city' => 'Tegucigalpa',
+            'address' => 'Lomas del Guijarro',
+            'is_active' => true,
+        ]);
+        Property::factory()->create([
+            'name' => 'Casa en Comayagua',
+            'city' => 'Comayagua',
+            'address' => 'Bulevar Tegucigalpa, Comayagua',
+            'is_active' => true,
+        ]);
+        Project::factory()->create([
+            'name' => 'Proyecto Capital',
+            'city' => 'Tegucigalpa',
+            'location' => 'El Hatillo',
+            'is_active' => true,
+        ]);
+        Project::factory()->create([
+            'name' => 'Proyecto Valle',
+            'city' => 'Comayagua',
+            'location' => 'Salida a Tegucigalpa',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('public.search', ['q' => 'Tegucigalpa']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('search/index')
+                ->has('properties', 1)
+                ->where('properties.0.name', 'Casa en Tegucigalpa')
+                ->has('projects', 1)
+                ->where('projects.0.name', 'Proyecto Capital')
+            );
+    }
 }

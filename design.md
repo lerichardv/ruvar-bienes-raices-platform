@@ -190,6 +190,19 @@ className="text-2xl font-black tracking-tight text-[#0b1a30] dark:text-white upp
 className="text-xs font-semibold tracking-wider text-slate-500 uppercase"
 ```
 
+### 6.1 Arquitectura Estándar de Sheets y Formularios (`FormSheet`)
+
+Todos los flujos de creación y edición en el panel administrativo deben utilizar un panel lateral (`Sheet`) basado en el componente compartido **`FormSheet`** (`resources/js/components/dashboard/form-sheet.tsx`) en lugar de modales `<Dialog>` (reservando `<Dialog>` únicamente para confirmaciones destructivas).
+
+- **Estructura fija + cuerpo desplazable:**
+  - **Contenedor (`SheetContent`):** `flex w-full flex-col gap-0 bg-white p-0 dark:bg-[#0d1627]` con ancho parametrizado mediante `size` (`md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`).
+  - **Cabecera fija (`SheetHeader`):** `shrink-0 border-b border-slate-100 px-6 py-5 text-left dark:border-white/10`, título en `text-xl font-black uppercase tracking-tight text-[#0b1a30] dark:text-white` y descripción en `text-xs text-slate-500 dark:text-slate-400`.
+  - **Cuerpo desplazable:** `min-h-0 flex-1 overflow-y-auto px-6 py-5` para que el formulario haga scroll de forma independiente sin ocultar el título ni los botones de acción.
+  - **Pie de página fijo (`SheetFooter`):** `mt-0 shrink-0 border-t border-slate-100 bg-muted/20 px-6 py-4 dark:border-white/10` con contenedor de botones explícito en `flex w-full flex-row flex-wrap items-center justify-end gap-2.5` (botón secundario **Cancelar** a la izquierda y botón primario de envío **Submit** conectado por `form={formId}` a la derecha).
+- **Separación estricta de responsabilidades (`*-sheet.tsx` vs `*-form.tsx`):**
+  - **`*-sheet.tsx`**: Gestiona el estado del formulario (`useForm` / estado local), la inicialización al abrir/editar, el envío al backend, notificaciones `toast` y el contenedor `<FormSheet>`.
+  - **`*-form.tsx`**: Renderiza exclusivamente el `<form id={formId} noValidate ...>`, los campos, `aria-invalid`, estilos destructivos en rojo y mensajes `<InputError />` debajo de cada campo.
+
 ---
 
 ## 7. Buenas Prácticas de Marca
