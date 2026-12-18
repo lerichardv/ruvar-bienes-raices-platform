@@ -422,65 +422,6 @@ export function AppSidebar() {
                         ],
                     })}
 
-                    {/* Administración */}
-                    {renderCollapsibleGroup({
-                        label: "Administración",
-                        icon: <Briefcase className="size-4 shrink-0" />,
-                        active: isAdminActive,
-                        open: adminOpen,
-                        onToggle: () => setAdminOpen(!adminOpen),
-                        items: [
-                            ...(canViewPrequalifications
-                                ? [
-                                      {
-                                          href: "/dashboard/clientes",
-                                          label: "Clientes",
-                                          active: isCustomersActive,
-                                          icon: <Users className="size-3.5 shrink-0" />,
-                                      },
-                                      {
-                                          href: "/dashboard/precalificaciones",
-                                          label: "Precalificaciones",
-                                          active: isPrequalificationsActive,
-                                          icon: <ShieldCheck className="size-3.5 shrink-0" />,
-                                          badgeCount: pendingPrequalificationsCount,
-                                      },
-                                  ]
-                                : []),
-                            ...(canViewPropertyRequests
-                                ? [
-                                      {
-                                          href: "/dashboard/solicitudes",
-                                          label: "Solicitudes",
-                                          active: isPropertyRequestsActive,
-                                          icon: <Inbox className="size-3.5 shrink-0" />,
-                                          badgeCount: pendingPropertyRequestsCount,
-                                      },
-                                  ]
-                                : []),
-                            ...(canViewCalculator
-                                ? [
-                                      {
-                                          href: "/dashboard/calculadora",
-                                          label: "Calculadora",
-                                          active: isCalculatorActive,
-                                          icon: <Calculator className="size-3.5 shrink-0" />,
-                                      },
-                                  ]
-                                : []),
-                            ...(canViewConfiguration
-                                ? [
-                                      {
-                                          href: "/dashboard/configuracion",
-                                          label: "Configuración",
-                                          active: isConfigurationActive,
-                                          icon: <Settings className="size-3.5 shrink-0" />,
-                                      },
-                                  ]
-                                : []),
-                        ],
-                    })}
-
                     {/* Sliders (Root Level) */}
                     {canViewSliders &&
                         renderNavLink({
@@ -542,6 +483,65 @@ export function AppSidebar() {
                                           label: "Mi Perfil de Autor",
                                           active: isMyAuthorProfileActive,
                                           icon: <User className="size-3.5 shrink-0" />,
+                                      },
+                                  ]
+                                : []),
+                        ],
+                    })}
+
+                    {/* Administración */}
+                    {renderCollapsibleGroup({
+                        label: "Administración",
+                        icon: <Briefcase className="size-4 shrink-0" />,
+                        active: isAdminActive,
+                        open: adminOpen,
+                        onToggle: () => setAdminOpen(!adminOpen),
+                        items: [
+                            ...(canViewPrequalifications
+                                ? [
+                                      {
+                                          href: "/dashboard/clientes",
+                                          label: "Clientes",
+                                          active: isCustomersActive,
+                                          icon: <Users className="size-3.5 shrink-0" />,
+                                      },
+                                      {
+                                          href: "/dashboard/precalificaciones",
+                                          label: "Precalificaciones",
+                                          active: isPrequalificationsActive,
+                                          icon: <ShieldCheck className="size-3.5 shrink-0" />,
+                                          badgeCount: pendingPrequalificationsCount,
+                                      },
+                                  ]
+                                : []),
+                            ...(canViewPropertyRequests
+                                ? [
+                                      {
+                                          href: "/dashboard/solicitudes",
+                                          label: "Solicitudes",
+                                          active: isPropertyRequestsActive,
+                                          icon: <Inbox className="size-3.5 shrink-0" />,
+                                          badgeCount: pendingPropertyRequestsCount,
+                                      },
+                                  ]
+                                : []),
+                            ...(canViewCalculator
+                                ? [
+                                      {
+                                          href: "/dashboard/calculadora",
+                                          label: "Calculadora",
+                                          active: isCalculatorActive,
+                                          icon: <Calculator className="size-3.5 shrink-0" />,
+                                      },
+                                  ]
+                                : []),
+                            ...(canViewConfiguration
+                                ? [
+                                      {
+                                          href: "/dashboard/configuracion",
+                                          label: "Configuración",
+                                          active: isConfigurationActive,
+                                          icon: <Settings className="size-3.5 shrink-0" />,
                                       },
                                   ]
                                 : []),

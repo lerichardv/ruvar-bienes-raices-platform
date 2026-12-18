@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import type { WhatsAppNumberConfig } from "@/types/auth";
 import type { SettingItem } from "./types";
+import { WhatsAppNumbersField } from "./whatsapp-numbers-field";
 
 interface SettingFieldCardProps {
     setting: SettingItem;
@@ -26,15 +28,38 @@ function resolveInitialTextValue(setting: SettingItem): string {
     }
 
     if (setting.type === "object") {
+        if (setting.meta?.input_type === "whatsapp_numbers") {
+            return Array.isArray(setting.resolved_value)
+                ? JSON.stringify(setting.resolved_value)
+                : (setting.value ?? "[]");
+        }
         return setting.formatted_object_value ?? setting.value ?? "{}";
     }
 
     return setting.value ?? "";
 }
 
+function parseWhatsAppNumbers(setting: SettingItem): WhatsAppNumberConfig[] {
+    const raw = setting.resolved_value;
+    if (!Array.isArray(raw)) {
+        return [];
+    }
+
+    return raw.filter(
+        (item): item is WhatsAppNumberConfig =>
+            typeof item === "object" &&
+            item !== null &&
+            typeof (item as WhatsAppNumberConfig).country_code === "string" &&
+            typeof (item as WhatsAppNumberConfig).number === "string",
+    );
+}
+
 export function SettingFieldCard({ setting, canManage }: SettingFieldCardProps) {
     const [previewUrl, setPreviewUrl] = useState<string | null>(setting.file_url);
     const [jsonError, setJsonError] = useState<string | null>(null);
+    const [whatsappNumbers, setWhatsappNumbers] = useState<WhatsAppNumberConfig[]>(() =>
+        parseWhatsAppNumbers(setting),
+    );
     const [objectRecord, setObjectRecord] = useState<Record<string, string>>(() => {
         if (
             setting.type === "object" &&
@@ -63,6 +88,7 @@ export function SettingFieldCard({ setting, canManage }: SettingFieldCardProps) 
     useEffect(() => {
         clearErrors();
         setJsonError(null);
+        setWhatsappNumbers(parseWhatsAppNumbers(setting));
         setData({
             value: resolveInitialTextValue(setting),
             file: null,
@@ -265,7 +291,17 @@ export function SettingFieldCard({ setting, canManage }: SettingFieldCardProps) 
                     )}
 
                     {setting.type === "object" &&
-                        (metaFields.length > 0 ? (
+                        (setting.meta?.input_type === "whatsapp_numbers" ? (
+                            <WhatsAppNumbersField
+                                items={whatsappNumbers}
+                                canManage={canManage}
+                                onChange={(nextItems) => {
+                                    setWhatsappNumbers(nextItems);
+                                    setData("value", JSON.stringify(nextItems));
+                                    setJsonError(null);
+                                }}
+                            />
+                        ) : metaFields.length > 0 ? (
                             <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:grid-cols-2 dark:border-white/10 dark:bg-slate-900/30">
                                 {metaFields.map((field) => (
                                     <div key={field.key} className="space-y-1">

@@ -385,6 +385,18 @@ export default function PropertyShow({ property, similarProperties }: Props) {
                                                 {property.garage_capacity}
                                             </div>
                                         </div>
+                                        {property.project &&
+                                            property.quantity !== null &&
+                                            property.quantity !== undefined && (
+                                                <div className="col-span-2 border border-sky-400/20 bg-[#070e1c] p-3.5">
+                                                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                                                        <span>Unidades en el Proyecto</span>
+                                                        <strong className="text-base font-bold tabular-nums text-white">
+                                                            {property.quantity}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                            )}
                                     </div>
 
                                     <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4">

@@ -1,3 +1,4 @@
+export { FloatingWhatsAppButton } from "./floating-whatsapp-button";
 export {
     PrequalificationSheet,
     type PrequalificationSheetProps,

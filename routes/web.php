@@ -29,6 +29,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::inertia('/politica-de-privacidad', 'privacy-policy')->name('privacy-policy');
 
 Route::prefix('dashboard')->middleware(['auth'])->group(function () {
     Route::inertia('/', 'dashboard/index')->name('dashboard');

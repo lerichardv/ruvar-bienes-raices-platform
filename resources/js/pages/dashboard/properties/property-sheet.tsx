@@ -26,6 +26,7 @@ function buildInitialData(
     if (!property) {
         return {
             project_id: defaultProjectId !== null ? String(defaultProjectId) : "",
+            quantity: "1",
             property_type: propertyType,
             name: "",
             address: "",
@@ -60,6 +61,7 @@ function buildInitialData(
 
     return {
         project_id: property.project_id !== null ? String(property.project_id) : "",
+        quantity: property.quantity !== null && property.quantity !== undefined ? String(property.quantity) : "1",
         property_type: property.property_type ?? propertyType,
         name: property.name,
         address: property.address ?? "",
@@ -142,6 +144,7 @@ export function PropertySheet({
             ...(isEditing ? { _method: "put" } : {}),
             property_type: propertyType,
             project_id: resolvedProjectId,
+            quantity: resolvedProjectId ? currentData.quantity || "1" : null,
             address: currentData.address.trim() || null,
             city: currentData.city.trim() || null,
             short_description: currentData.short_description.trim() || null,

@@ -39,6 +39,7 @@ final class PropertyPresenter
         return [
             'id' => $property->id,
             'project_id' => $property->project_id,
+            'quantity' => $property->quantity,
             'project' => $property->relationLoaded('project') && $property->project !== null
                 ? ProjectPresenter::toOption($property->project)
                 : null,

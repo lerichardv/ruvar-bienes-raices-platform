@@ -313,9 +313,13 @@ export function PropertyForm({
                                     ? String(lockedProjectId)
                                     : data.project_id || "none"
                             }
-                            onValueChange={(value) =>
-                                setData("project_id", value === "none" ? "" : value)
-                            }
+                            onValueChange={(value) => {
+                                const nextProjectId = value === "none" ? "" : value;
+                                setData("project_id", nextProjectId);
+                                if (nextProjectId && !data.quantity) {
+                                    setData("quantity", "1");
+                                }
+                            }}
                             disabled={lockedProjectId !== null}
                         >
                             <SelectTrigger
@@ -343,6 +347,34 @@ export function PropertyForm({
                         {errors.project_id && (
                             <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
                                 {errors.project_id}
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                {(Boolean(data.project_id) || lockedProjectId !== null) && (
+                    <div className="space-y-1.5">
+                        <Label
+                            htmlFor="property-quantity"
+                            className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            Cantidad en el Proyecto *
+                        </Label>
+                        <Input
+                            id="property-quantity"
+                            type="number"
+                            min={1}
+                            max={10000}
+                            step={1}
+                            value={data.quantity}
+                            onChange={(e) => setData("quantity", e.target.value)}
+                            placeholder="1"
+                            aria-invalid={Boolean(errors.quantity)}
+                            className="w-full rounded-xl border-slate-200 bg-white text-xs sm:w-48 dark:border-slate-700 dark:bg-slate-800"
+                        />
+                        {errors.quantity && (
+                            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                                {errors.quantity}
                             </p>
                         )}
                     </div>

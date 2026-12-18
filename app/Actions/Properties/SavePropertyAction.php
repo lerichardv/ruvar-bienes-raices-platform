@@ -92,6 +92,7 @@ class SavePropertyAction
 
             $attributes = [
                 'project_id' => $projectId,
+                'quantity' => $projectId !== null ? (int) ($validated['quantity'] ?? 1) : null,
                 'deleted_project_name' => null,
                 'name' => trim((string) $validated['name']),
                 'address' => $address,

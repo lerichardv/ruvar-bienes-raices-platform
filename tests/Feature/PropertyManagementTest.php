@@ -487,6 +487,7 @@ class PropertyManagementTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('properties.store'), [
             'project_id' => $project->id,
+            'quantity' => 1,
             'name' => 'Residencia Asignada',
             'listing_type' => PropertyListingType::Sale->value,
             'price' => '290000',
@@ -771,5 +772,72 @@ class PropertyManagementTest extends TestCase
         $this->assertTrue($property->images[0]->is_cover);
         $this->assertNotNull($property->images[0]->thumbnail_url);
         $this->assertSame('video_link', $property->images[1]->media_type);
+    }
+
+    public function test_quantity_is_required_when_project_is_assigned_and_null_otherwise(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $project = Project::factory()->create();
+
+        // Missing quantity when project_id is provided should fail validation
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'project_id' => $project->id,
+            'name' => 'Modelo Sin Cantidad',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '180000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '300',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertSessionHasErrors('quantity');
+
+        // Valid quantity with project_id persists
+        $this->actingAs($admin)->post(route('properties.store'), [
+            'project_id' => $project->id,
+            'quantity' => 6,
+            'name' => 'Modelo Con Cantidad',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '180000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '300',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertRedirect(route('properties.index'));
+
+        $withProject = Property::where('name', 'Modelo Con Cantidad')->firstOrFail();
+        $this->assertSame(6, $withProject->quantity);
+
+        // Removing project_id clears quantity to null
+        $this->actingAs($admin)->put(route('properties.update', $withProject), [
+            'project_id' => 'none',
+            'quantity' => 6,
+            'name' => 'Modelo Independiente',
+            'listing_type' => PropertyListingType::Sale->value,
+            'price' => '180000',
+            'currency' => PropertyCurrency::Usd->value,
+            'has_deal' => false,
+            'area_source_unit' => 'v2',
+            'area_v2' => '300',
+            'bedrooms' => 3,
+            'bathrooms' => 2,
+            'floors' => 1,
+            'garage_capacity' => 2,
+            'is_active' => true,
+            'amenities' => [],
+        ])->assertRedirect(route('properties.index'));
+
+        $this->assertNull($withProject->fresh()->quantity);
     }
 }

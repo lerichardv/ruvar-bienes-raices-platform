@@ -37,6 +37,7 @@ export interface PropertyImageItem {
 export interface PropertyItem {
     id: number;
     project_id: number | null;
+    quantity: number | null;
     project: PropertyProjectSummary | null;
     deleted_project_name: string | null;
     name: string;
@@ -91,6 +92,7 @@ export interface PropertyFilters {
 
 export interface PropertyFormData {
     project_id: string;
+    quantity: string;
     property_type: PropertyType;
     name: string;
     address: string;

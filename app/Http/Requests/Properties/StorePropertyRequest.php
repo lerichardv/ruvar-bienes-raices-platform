@@ -38,6 +38,7 @@ class StorePropertyRequest extends FormRequest
 
         $this->merge([
             'project_id' => $projectId,
+            'quantity' => $projectId !== null ? $this->input('quantity') : null,
             'address' => $address,
             'property_type' => $this->input('property_type', PropertyType::Property->value),
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,

@@ -1,7 +1,73 @@
-import type { SiteSettings } from "@/types/auth";
+import type { SiteSettings, WhatsAppNumberConfig } from "@/types/auth";
+
+const WHATSAPP_RR_STORAGE_KEY = "ruvar_whatsapp_rr_index";
+let memoryRoundRobinIndex = 0;
 
 export function sanitizePhoneDigits(phone?: string | null): string {
     return (phone ?? "").trim().replace(/\D+/g, "");
+}
+
+function getValidWhatsAppNumbers(siteSettings: SiteSettings | undefined): WhatsAppNumberConfig[] {
+    const list = siteSettings?.whatsapp_numbers ?? [];
+    return list.filter(
+        (item) =>
+            sanitizePhoneDigits(item.country_code).length > 0 &&
+            sanitizePhoneDigits(item.number).length >= 6,
+    );
+}
+
+export function hasWhatsAppNumbers(siteSettings: SiteSettings | undefined): boolean {
+    return (
+        getValidWhatsAppNumbers(siteSettings).length > 0 ||
+        sanitizePhoneDigits(siteSettings?.phone).length > 0
+    );
+}
+
+function readRoundRobinIndex(): number {
+    if (typeof window === "undefined") {
+        return memoryRoundRobinIndex;
+    }
+
+    try {
+        const raw = window.localStorage.getItem(WHATSAPP_RR_STORAGE_KEY);
+        const parsed = raw !== null ? Number.parseInt(raw, 10) : 0;
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    } catch {
+        return memoryRoundRobinIndex;
+    }
+}
+
+function writeRoundRobinIndex(nextIndex: number): void {
+    memoryRoundRobinIndex = nextIndex;
+    if (typeof window === "undefined") {
+        return;
+    }
+
+    try {
+        window.localStorage.setItem(WHATSAPP_RR_STORAGE_KEY, String(nextIndex));
+    } catch {
+        // Ignore storage errors in restricted browsing contexts
+    }
+}
+
+export function buildRoundRobinWhatsAppHref(
+    siteSettings: SiteSettings | undefined,
+    message: string,
+): string | null {
+    const validNumbers = getValidWhatsAppNumbers(siteSettings);
+
+    if (validNumbers.length > 0) {
+        const currentIndex = readRoundRobinIndex();
+        const selected = validNumbers[currentIndex % validNumbers.length];
+        writeRoundRobinIndex((currentIndex + 1) % validNumbers.length);
+
+        const fullDigits = `${sanitizePhoneDigits(selected.country_code)}${sanitizePhoneDigits(selected.number)}`;
+        if (fullDigits.length > 0) {
+            return `https://wa.me/${fullDigits}?text=${encodeURIComponent(message)}`;
+        }
+    }
+
+    return buildWhatsAppChatHref(siteSettings, message);
 }
 
 export function buildWhatsAppChatHref(

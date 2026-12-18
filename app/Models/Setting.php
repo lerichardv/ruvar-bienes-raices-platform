@@ -118,7 +118,11 @@ class Setting extends Model
     /**
      * Fetch public contact settings safely for shared Inertia props.
      *
-     * @return array{phone: string|null, email: string|null}
+     * @return array{
+     *     phone: string|null,
+     *     email: string|null,
+     *     whatsapp_numbers: list<array{country_code: string, number: string}>
+     * }
      */
     public static function publicContactMap(): array
     {
@@ -126,20 +130,42 @@ class Setting extends Model
             return [
                 'phone' => null,
                 'email' => null,
+                'whatsapp_numbers' => [],
             ];
         }
 
         $rows = self::query()
-            ->whereIn('key', ['phone', 'email'])
+            ->whereIn('key', ['phone', 'email', 'whatsapp_numbers'])
             ->get()
             ->keyBy('key');
 
         $phone = $rows->get('phone')?->value;
         $email = $rows->get('email')?->value;
+        $rawWhatsapp = $rows->get('whatsapp_numbers')?->decodeObjectValue();
+
+        $whatsappNumbers = [];
+        if (is_array($rawWhatsapp)) {
+            foreach ($rawWhatsapp as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                $countryCode = is_string($item['country_code'] ?? null) ? trim($item['country_code']) : '';
+                $number = is_string($item['number'] ?? null) ? preg_replace('/\D+/', '', $item['number']) : '';
+
+                if ($countryCode !== '' && is_string($number) && $number !== '') {
+                    $whatsappNumbers[] = [
+                        'country_code' => $countryCode,
+                        'number' => $number,
+                    ];
+                }
+            }
+        }
 
         return [
             'phone' => is_string($phone) && trim($phone) !== '' ? trim($phone) : null,
             'email' => is_string($email) && trim($email) !== '' ? trim($email) : null,
+            'whatsapp_numbers' => $whatsappNumbers,
         ];
     }
 

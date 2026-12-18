@@ -1,7 +1,9 @@
-import { Head, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import {
     ArrowLeft,
     ArrowUpRight,
+    Bath,
+    BedDouble,
     Building2,
     CheckCircle2,
     ChevronDown,
@@ -9,6 +11,7 @@ import {
     HelpCircle,
     MapPin,
     MessageCircle,
+    Ruler,
     ShieldCheck,
     Sparkles,
 } from "lucide-react";
@@ -25,11 +28,10 @@ import {
     ShareDropdown,
 } from "@/components/public";
 import { GalleryStage } from "@/components/showcase/gallery-stage";
-import { PropertiesShowcase } from "@/components/showcase/properties-showcase";
 import { buildProjectSharePayload } from "@/lib/share";
 import { buildWhatsAppHref, resolvePrimaryOgImage, resolvePublicUrl } from "@/lib/whatsapp";
 import type { SiteSettings } from "@/types/auth";
-import type { ProjectItem, PropertyItem } from "@/types/real-estate";
+import { formatPropertyPrice, type ProjectItem, type PropertyItem } from "@/types/real-estate";
 
 interface ProjectShowProps {
     project: ProjectItem;
@@ -168,16 +170,14 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                         />
 
                         {/* Description & Amenities */}
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <div className="lg:col-span-2">
-                                <RuvarSurface chamfer="16px" innerClassName="space-y-4 p-6 sm:p-8">
-                                    <h2 className="text-xs font-bold uppercase tracking-widest text-sky-300">
-                                        Visión del Proyecto
-                                    </h2>
-                                    <RichTextContent
-                                        content={project.description || metaDescription}
-                                    />
-                                </RuvarSurface>
+                        <div className="flex flex-col items-stretch gap-6">
+                            <div className="space-y-4 py-2">
+                                <h2 className="text-xs font-bold uppercase tracking-widest text-sky-300">
+                                    Visión del Proyecto
+                                </h2>
+                                <RichTextContent
+                                    content={project.description || metaDescription}
+                                />
                             </div>
 
                             <div>
@@ -216,14 +216,213 @@ export default function ProjectShow({ project, properties }: ProjectShowProps) {
                         </div>
                     </div>
 
-                    {/* Project Properties Reusing PropertiesShowcase & PropertyCard */}
-                    <PropertiesShowcase
+                    {/* Project Properties Table */}
+                    <section
                         id="propiedades-proyecto"
-                        properties={properties}
-                        eyebrow="Unidades en este Desarrollo"
-                        title={`Propiedades en ${project.name}`}
-                        subtitle="Explora cada residencia o unidad disponible dentro de este proyecto y conoce sus especificaciones detalladas."
-                    />
+                        className="border-t border-white/10 py-14 md:py-20"
+                    >
+                        <div className="mx-auto w-full max-w-7xl space-y-8 px-6 md:px-12">
+                            <div className="space-y-2.5">
+                                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
+                                    <Building2 className="size-3.5" />
+                                    <span>Unidades en este Desarrollo</span>
+                                </div>
+                                <h2 className="text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
+                                    Propiedades en {project.name}
+                                </h2>
+                                <p className="max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+                                    Explora cada modelo o unidad disponible dentro de este proyecto,
+                                    su cantidad de unidades y solicita información directamente.
+                                </p>
+                            </div>
+
+                            {properties.length === 0 ? (
+                                <RuvarSurface
+                                    chamfer="16px"
+                                    innerClassName="flex flex-col items-center justify-center p-12 text-center"
+                                >
+                                    <Building2 className="size-10 text-slate-500" />
+                                    <p className="mt-3 text-sm font-semibold text-white">
+                                        Próximamente unidades disponibles en {project.name}
+                                    </p>
+                                </RuvarSurface>
+                            ) : (
+                                <RuvarSurface chamfer="16px" innerClassName="overflow-hidden p-0">
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+                                            <thead>
+                                                <tr className="border-b border-white/10 bg-[#070e1c] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                                    <th className="px-6 py-4">Propiedad</th>
+                                                    <th className="px-4 py-4 text-center">
+                                                        Cantidad
+                                                    </th>
+                                                    <th className="px-4 py-4">Especificaciones</th>
+                                                    <th className="px-4 py-4">Precio</th>
+                                                    <th className="px-6 py-4 text-right">
+                                                        Acciones
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-white/10">
+                                                {properties.map((property) => {
+                                                    const showDeal =
+                                                        property.has_deal &&
+                                                        property.deal_price !== null;
+                                                    const originalPrice = formatPropertyPrice(
+                                                        property.price,
+                                                        property.currency,
+                                                        property.listing_type,
+                                                    );
+                                                    const dealPrice =
+                                                        showDeal && property.deal_price !== null
+                                                            ? formatPropertyPrice(
+                                                                  property.deal_price,
+                                                                  property.currency,
+                                                                  property.listing_type,
+                                                              )
+                                                            : null;
+                                                    const rowContact = buildWhatsAppHref(
+                                                        siteSettings,
+                                                        `Hola, me gustaría solicitar información sobre la propiedad "${property.name}" del proyecto "${project.name}".`,
+                                                    );
+
+                                                    return (
+                                                        <tr
+                                                            key={property.id}
+                                                            className="transition-colors hover:bg-white/[0.03]"
+                                                        >
+                                                            <td className="px-6 py-4">
+                                                                <div className="flex items-center gap-3.5">
+                                                                    <div className="size-14 shrink-0 overflow-hidden border border-white/10 bg-[#070e1c]">
+                                                                        {property.cover_image_url ? (
+                                                                            <img
+                                                                                src={
+                                                                                    property.cover_image_url
+                                                                                }
+                                                                                alt={property.name}
+                                                                                className="size-full object-cover"
+                                                                            />
+                                                                        ) : (
+                                                                            <div className="flex size-full items-center justify-center text-slate-500">
+                                                                                <Building2 className="size-5" />
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                    <div className="min-w-0 space-y-1">
+                                                                        <Link
+                                                                            href={`/propiedades/${property.slug}`}
+                                                                            className="block font-bold text-white transition-colors hover:text-sky-300"
+                                                                        >
+                                                                            {property.name}
+                                                                        </Link>
+                                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                                            <RuvarBadge
+                                                                                tone={
+                                                                                    property.listing_type ===
+                                                                                    "sale"
+                                                                                        ? "emerald"
+                                                                                        : "sky"
+                                                                                }
+                                                                            >
+                                                                                {
+                                                                                    property.listing_type_label
+                                                                                }
+                                                                            </RuvarBadge>
+                                                                            {showDeal && (
+                                                                                <RuvarBadge tone="emerald">
+                                                                                    Oferta
+                                                                                </RuvarBadge>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+
+                                                            <td className="px-4 py-4 text-center">
+                                                                <span className="inline-flex min-w-10 items-center justify-center border border-sky-400/30 bg-sky-400/10 px-2.5 py-1 text-xs font-extrabold tabular-nums text-sky-300">
+                                                                    {property.quantity ?? 1}
+                                                                </span>
+                                                            </td>
+
+                                                            <td className="px-4 py-4">
+                                                                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                                                                    <span className="inline-flex items-center gap-1">
+                                                                        <BedDouble className="size-3.5 text-sky-400" />
+                                                                        {property.bedrooms} hab.
+                                                                    </span>
+                                                                    <span className="inline-flex items-center gap-1">
+                                                                        <Bath className="size-3.5 text-sky-400" />
+                                                                        {property.bathrooms} baños
+                                                                    </span>
+                                                                    <span className="inline-flex items-center gap-1">
+                                                                        <Ruler className="size-3.5 text-sky-400" />
+                                                                        {property.area_m2.toLocaleString(
+                                                                            "en-US",
+                                                                            {
+                                                                                maximumFractionDigits: 2,
+                                                                            },
+                                                                        )}{" "}
+                                                                        m²
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+
+                                                            <td className="px-4 py-4">
+                                                                {dealPrice ? (
+                                                                    <div className="flex flex-col">
+                                                                        <span className="text-[11px] line-through tabular-nums text-slate-500">
+                                                                            {originalPrice}
+                                                                        </span>
+                                                                        <span className="font-bold tabular-nums text-emerald-400">
+                                                                            {dealPrice}
+                                                                        </span>
+                                                                    </div>
+                                                                ) : (
+                                                                    <span className="font-bold tabular-nums text-white">
+                                                                        {originalPrice}
+                                                                    </span>
+                                                                )}
+                                                            </td>
+
+                                                            <td className="px-6 py-4 text-right">
+                                                                <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                                                                    <RuvarButton
+                                                                        href={`/propiedades/${property.slug}`}
+                                                                        variant="institutional"
+                                                                        size="sm"
+                                                                    >
+                                                                        <span>Ver Detalle</span>
+                                                                        <ArrowUpRight className="size-3.5" />
+                                                                    </RuvarButton>
+
+                                                                    {rowContact && (
+                                                                        <RuvarButton
+                                                                            href={rowContact.href}
+                                                                            openInNewTab={
+                                                                                rowContact.isExternal
+                                                                            }
+                                                                            variant="primary"
+                                                                            size="sm"
+                                                                        >
+                                                                            <MessageCircle className="size-3.5 text-emerald-700" />
+                                                                            <span>
+                                                                                Solicitar
+                                                                                Información
+                                                                            </span>
+                                                                        </RuvarButton>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </RuvarSurface>
+                            )}
+                        </div>
+                    </section>
 
                     {/* Project FAQs Section */}
                     {project.faqs && project.faqs.length > 0 && (

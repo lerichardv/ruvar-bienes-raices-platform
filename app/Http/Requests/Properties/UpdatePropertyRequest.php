@@ -44,6 +44,7 @@ class UpdatePropertyRequest extends FormRequest
 
         $this->merge([
             'project_id' => $projectId,
+            'quantity' => $projectId !== null ? $this->input('quantity') : null,
             'address' => $address,
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : false,
             'has_deal' => $this->has('has_deal') ? $this->boolean('has_deal') : false,

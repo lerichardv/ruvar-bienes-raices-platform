@@ -30,6 +30,18 @@ class SettingSeeder extends Seeder
                 'sort_order' => 1,
             ],
             [
+                'key' => 'whatsapp_numbers',
+                'label' => 'Números de WhatsApp (Rotación)',
+                'description' => 'Lista de números de WhatsApp que se alternan automáticamente en cada clic del botón flotante en la esquina inferior derecha.',
+                'group' => 'contacto',
+                'type' => SettingType::Object,
+                'default_value' => '[]',
+                'meta' => [
+                    'input_type' => 'whatsapp_numbers',
+                ],
+                'sort_order' => 2,
+            ],
+            [
                 'key' => 'email',
                 'label' => 'Correo Electrónico Institucional',
                 'description' => 'Correo oficial de contacto mostrado públicamente en el sitio web de RUVAR Bienes Raíces.',
@@ -40,7 +52,7 @@ class SettingSeeder extends Seeder
                     'input_type' => 'email',
                     'placeholder' => 'contacto@ruvarbienesraices.com',
                 ],
-                'sort_order' => 2,
+                'sort_order' => 3,
             ],
             [
                 'key' => 'notifications_email',
@@ -53,7 +65,7 @@ class SettingSeeder extends Seeder
                     'input_type' => 'email',
                     'placeholder' => 'notificaciones@ruvarbienesraices.com',
                 ],
-                'sort_order' => 3,
+                'sort_order' => 4,
             ],
         ];
 

@@ -35,13 +35,15 @@ class SettingManagementTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->component('dashboard/configuration/index')
-            ->has('settings', 3)
+            ->has('settings', 4)
             ->where('settings.0.key', 'phone')
             ->where('settings.0.type', 'string')
-            ->where('settings.1.key', 'email')
-            ->where('settings.1.type', 'string')
-            ->where('settings.2.key', 'notifications_email')
+            ->where('settings.1.key', 'whatsapp_numbers')
+            ->where('settings.1.type', 'object')
+            ->where('settings.2.key', 'email')
             ->where('settings.2.type', 'string')
+            ->where('settings.3.key', 'notifications_email')
+            ->where('settings.3.type', 'string')
             ->where('can.manage', true)
         );
     }
@@ -183,5 +185,48 @@ class SettingManagementTest extends TestCase
         $this->actingAs($admin)
             ->put(route('configuration.update', $objectSetting), ['value' => '{bad json'])
             ->assertSessionHasErrors('value');
+    }
+
+    public function test_admin_can_update_whatsapp_numbers_and_shares_them_publicly(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $whatsappSetting = Setting::where('key', 'whatsapp_numbers')->firstOrFail();
+
+        $payload = [
+            ['country_code' => '+504', 'number' => '99887766'],
+            ['country_code' => '+1', 'number' => '3055551234'],
+        ];
+
+        $this->actingAs($admin)
+            ->put(route('configuration.update', $whatsappSetting), [
+                'value' => json_encode($payload),
+            ])
+            ->assertRedirect(route('configuration.index'));
+
+        $contactMap = Setting::publicContactMap();
+
+        $this->assertSame($payload, $contactMap['whatsapp_numbers']);
+    }
+
+    public function test_whatsapp_numbers_rejects_non_numeric_phone_values(): void
+    {
+        $admin = User::where('email', 'ricardo.valladares.triminio@gmail.com')->firstOrFail();
+        $whatsappSetting = Setting::where('key', 'whatsapp_numbers')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->put(route('configuration.update', $whatsappSetting), [
+                'value' => json_encode([
+                    ['country_code' => '+504', 'number' => '9988-abc'],
+                ]),
+            ])
+            ->assertSessionHasErrors('value.0.number');
+
+        $this->actingAs($admin)
+            ->put(route('configuration.update', $whatsappSetting), [
+                'value' => json_encode([
+                    ['country_code' => '504', 'number' => '99887766'],
+                ]),
+            ])
+            ->assertSessionHasErrors('value.0.country_code');
     }
 }

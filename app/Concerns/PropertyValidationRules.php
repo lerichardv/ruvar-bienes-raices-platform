@@ -24,10 +24,18 @@ trait PropertyValidationRules
     {
         $isRent = $this->input('listing_type') === PropertyListingType::Rent->value;
         $hasDeal = (bool) $this->input('has_deal');
+        $hasProject = filled($this->input('project_id'));
         $sourceUnit = $this->input('area_source_unit');
 
         return [
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'quantity' => [
+                Rule::when(
+                    $hasProject,
+                    ['required', 'integer', 'min:1', 'max:10000'],
+                    ['nullable', 'integer', 'min:1', 'max:10000'],
+                ),
+            ],
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:120'],
@@ -105,6 +113,10 @@ trait PropertyValidationRules
     {
         return [
             'project_id.exists' => 'El proyecto seleccionado no existe.',
+            'quantity.required' => 'La cantidad es obligatoria cuando se asigna un proyecto.',
+            'quantity.integer' => 'La cantidad debe ser un número entero.',
+            'quantity.min' => 'La cantidad debe ser al menos 1.',
+            'quantity.max' => 'La cantidad no puede superar 10,000.',
             'name.required' => 'El nombre de la propiedad es obligatorio.',
             'address.max' => 'La dirección no debe superar los 255 caracteres.',
             'short_description.max' => 'La descripción corta no debe superar los 320 caracteres.',

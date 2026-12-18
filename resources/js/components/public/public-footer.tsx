@@ -1,5 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { home } from "@/routes";
+import { FloatingWhatsAppButton } from "./floating-whatsapp-button";
 
 export function PublicFooter() {
     return (
@@ -37,6 +38,12 @@ export function PublicFooter() {
                         <Link href="/calculadora" className="transition-colors hover:text-sky-300">
                             Calculadora
                         </Link>
+                        <Link
+                            href="/politica-de-privacidad"
+                            className="transition-colors hover:text-sky-300"
+                        >
+                            Política de Privacidad
+                        </Link>
                     </div>
                     <p className="text-xs text-slate-500">
                         © {new Date().getFullYear()} RUVAR Bienes Raíces. Todos los derechos
@@ -44,6 +51,7 @@ export function PublicFooter() {
                     </p>
                 </div>
             </div>
+            <FloatingWhatsAppButton />
         </footer>
     );
 }

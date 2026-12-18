@@ -45,9 +45,15 @@ export type AuthPermissions = {
     roles: ModulePermission;
 };
 
+export type WhatsAppNumberConfig = {
+    country_code: string;
+    number: string;
+};
+
 export type SiteSettings = {
     phone: string | null;
     email: string | null;
+    whatsapp_numbers?: WhatsAppNumberConfig[];
 };
 
 export type Auth = {

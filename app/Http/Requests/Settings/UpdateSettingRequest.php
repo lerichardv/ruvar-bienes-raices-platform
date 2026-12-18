@@ -114,9 +114,15 @@ class UpdateSettingRequest extends FormRequest
             SettingType::Boolean => [
                 'value' => ['required', 'boolean'],
             ],
-            SettingType::Object => [
-                'value' => ['nullable', 'array'],
-            ],
+            SettingType::Object => $inputType === 'whatsapp_numbers'
+                ? [
+                    'value' => ['nullable', 'array'],
+                    'value.*.country_code' => ['required', 'string', 'regex:/^\+\d{1,4}$/'],
+                    'value.*.number' => ['required', 'string', 'regex:/^\d{6,15}$/'],
+                ]
+                : [
+                    'value' => ['nullable', 'array'],
+                ],
             SettingType::Image => [
                 'file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 'clear_file' => ['nullable', 'boolean'],
@@ -158,6 +164,10 @@ class UpdateSettingRequest extends FormRequest
             'value.integer' => 'El valor debe ser un número entero válido.',
             'value.boolean' => 'El valor debe ser verdadero o falso.',
             'value.array' => 'El valor debe ser un objeto JSON válido.',
+            'value.*.country_code.required' => 'El código de país es obligatorio en cada número.',
+            'value.*.country_code.regex' => 'El código de país debe tener un formato válido (ej. +504).',
+            'value.*.number.required' => 'El número telefónico es obligatorio.',
+            'value.*.number.regex' => 'El número telefónico debe contener entre 6 y 15 dígitos numéricos.',
             'file.image' => 'El archivo seleccionado debe ser una imagen válida (JPG, PNG o WebP).',
             'file.file' => 'Debes seleccionar un archivo válido.',
             'file.max' => 'El archivo supera el tamaño máximo permitido.',

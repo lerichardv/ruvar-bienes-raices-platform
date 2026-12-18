@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int|null $project_id
+ * @property int|null $quantity
  * @property string|null $deleted_project_name
  * @property string $name
  * @property string|null $address
@@ -59,6 +60,7 @@ class Property extends Model
      */
     protected $fillable = [
         'project_id',
+        'quantity',
         'deleted_project_name',
         'name',
         'address',
@@ -94,6 +96,7 @@ class Property extends Model
     protected function casts(): array
     {
         return [
+            'quantity' => 'integer',
             'property_type' => PropertyType::class,
             'listing_type' => PropertyListingType::class,
             'currency' => PropertyCurrency::class,

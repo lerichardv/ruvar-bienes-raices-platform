@@ -36,6 +36,7 @@ export interface PropertyImageItem {
 export interface PropertyItem {
     id: number;
     project_id: number | null;
+    quantity?: number | null;
     project: PropertyProjectSummary | null;
     deleted_project_name: string | null;
     name: string;
